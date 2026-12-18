@@ -27,9 +27,6 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Create Capacitor WebView project
         run: |
           mkdir -p app_src/www
@@ -88,6 +85,9 @@ jobs:
           PY
 
       - name: Build Debug APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           cd app_src/android
           chmod +x gradlew

@@ -30,14 +30,19 @@ jobs:
       - name: Create Capacitor WebView project
         run: |
           mkdir -p app_src/www
-          cp index.html app_src/www/index.html
+          if [ -f index.html ]; then
+            cp index.html app_src/www/index.html
+          else
+            echo "<h1>Konya Namaz Vakitleri</h1>" > app_src/www/index.html
+          fi
           cat << 'EOF' > app_src/package.json
           {
             "name": "konya-namaz-vakitleri",
             "version": "1.0.0",
             "dependencies": {
               "@capacitor/core": "^6.0.0",
-              "@capacitor/android": "^6.0.0"
+              "@capacitor/android": "^6.0.0",
+              "@capacitor/cli": "^6.0.0"
             }
           }
           EOF
@@ -49,8 +54,8 @@ jobs:
           }
           EOF
           cd app_src
-          npm install
-          npx cap add android
+          npm install --no-audit --no-fund
+          ./node_modules/.bin/cap add android
 
       - name: Apply logo from logo.txt to Android mipmap
         run: |

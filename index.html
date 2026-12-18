@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <link id="dynamic-favicon" rel="icon" href="" />
+  <title>Konya Namaz Vakitleri</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card-rgb: 17, 17, 19;
+      --card-alpha: 0.42;
+      --card: rgba(var(--card-rgb), var(--card-alpha));
+      --panel-bg: #121215;
+      --panel-btn: #1f1f24;
+      --border: rgba(255, 255, 255, 0.18);
+      --text: #f4f4f5;
+      --muted: #d4d4d8;
+      --accent: #34d399;
+      --gold: #fbbf24;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --overlay: rgba(0, 0, 0, 0.25);
+      --blur: 0px;
+    }
+    body.light {
+      --bg: #f4f4f5;
+      --card-rgb: 255, 255, 255;
+      --card-alpha: 0.46;
+      --card: rgba(var(--card-rgb), var(--card-alpha));
+      --panel-bg: #ffffff;
+      --panel-btn: #f4f4f5;
+      --border: rgba(24, 24, 27, 0.2);
+      --text: #18181b;
+      --muted: #3f3f46;
+      --accent: #059669;
+      --gold: #b45309;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --overlay: rgba(244, 244, 245, 0.28);
+    }
+    body.night-soft .app { filter: brightness(0.84) contrast(0.95); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; }
+    #bg-photo {
+      position: fixed; inset: 0; z-index: 0; display: none;
+      background-size: cover; background-position: center;
+      filter: blur(var(--blur)); transform: scale(1.04);
+    }
+    #bg-overlay { position: fixed; inset: 0; z-index: 1; background: var(--overlay); pointer-events: none; }
+    .app { position: relative; z-index: 2; max-width: 540px; margin: 0 auto; padding: 20px 16px 36px; display: flex; flex-direction: column; gap: 14px; transition: filter 0.3s ease; }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 12px; letter-spacing: 0.08em; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--accent); font-weight: 600; backdrop-filter: blur(6px); }
+    .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 18px; cursor: pointer; backdrop-filter: blur(6px); }
+    .hero { text-align: center; padding: 6px 0; text-shadow: 0 2px 12px rgba(0,0,0,0.55); }
+    body.light .hero { text-shadow: 0 1px 10px rgba(255,255,255,0.75); }
+    .city-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+    .city { font-size: 32px; font-weight: 700; }
+    .jummah-pill {
+      display: none; align-items: center; gap: 6px;
+      padding: 4px 10px 4px 7px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.55);
+      color: var(--accent); font-size: 13px; font-weight: 700; backdrop-filter: blur(6px);
+    }
+    .jummah-pill.active { display: inline-flex; }
+    .jummah-pill svg, .jummah-pill img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+    .greeting { font-size: 22px; font-weight: 600; color: var(--accent); margin-top: 6px; }
+    .dates { font-size: 17px; color: var(--muted); margin-top: 6px; }
+    .card { position: relative; overflow: hidden; border: 1px solid var(--border); background: var(--card); border-radius: 20px; padding: 18px; backdrop-filter: blur(8px); }
+    .card.kerahat-alert { border-color: rgba(239, 68, 68, 0.65); background: linear-gradient(180deg, var(--card), var(--danger-soft)); }
+    .next-label { text-align: center; font-size: 20px; font-weight: 600; color: var(--muted); }
+    .countdown { text-align: center; font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 8px 0; }
+    .next-time { text-align: center; font-size: 16px; color: var(--muted); }
+    .kerahat-alert .next-label,
+    .kerahat-alert .countdown,
+    .kerahat-alert .next-time { color: var(--danger); }
+    .progress-track { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 255, 255, 0.12); }
+    body.light .progress-track { background: rgba(24, 24, 27, 0.12); }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.35s linear; }
+    .kerahat-alert .progress-bar { background: var(--danger); }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 14px; font-size: 17px; }
+    .row.active { background: rgba(52, 211, 153, 0.2); border: 1px solid rgba(52, 211, 153, 0.55); font-weight: 700; }
+    .row.kerahat-target { color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.5); background: var(--danger-soft); font-weight: 700; }
+    .kerahat { height: 1px; background: var(--gold); opacity: 0.75; margin: 6px 14px; }
+    .tomorrow-line { margin-top: 8px; padding: 10px 14px 2px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+    .quote { cursor: pointer; user-select: none; -webkit-user-select: none; }
+    .quote-text { font-size: 18px; line-height: 1.55; }
+    .quote-src { margin-top: 8px; font-size: 13px; color: var(--gold); }
+    .footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); padding: 0 4px; }
+    .footer-actions { display: flex; align-items: center; gap: 12px; }
+    .link-btn { background: none; border: none; color: var(--accent); font-size: 12px; cursor: pointer; text-decoration: underline; }
+    .warn-tag { color: var(--gold); font-weight: 600; }
+    .modal { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,0.72); }
+    .modal.open { display: flex; }
+    .modal-box { width: 100%; max-width: 440px; max-height: 88vh; overflow: auto; border-radius: 20px; border: 1px solid var(--border); background: var(--panel-bg); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .opt-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 14px; }
+    .btn { padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-btn); color: var(--text); cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; }
+    .btn.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .num-input { width: 72px; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-btn); color: var(--text); }
+    .backup-box { width: 100%; min-height: 68px; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-btn); color: var(--text); font-size: 12px; font-family: ui-monospace, monospace; resize: vertical; }
+    #toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 30; display: none; padding: 10px 18px; border-radius: 999px; background: var(--accent); color: #000; font-weight: 700; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="bg-photo"></div>
+  <div id="bg-overlay"></div>
+  <div id="toast"></div>
+
+  <div class="app">
+    <div class="top">
+      <span class="badge">● DİYANET UYUMLU (METHOD 13)</span>
+      <button class="icon-btn" id="open-settings" aria-label="Ayarlar">⚙</button>
+    </div>
+
+    <div class="hero">
+      <div class="city-wrap">
+        <div class="city">Konya</div>
+        <div class="jummah-pill" id="jummah-badge" title="Cuma Vakti">
+          <img id="jummah-logo-img" alt="Cuma Logosu" style="display:none;" />
+          <svg id="jummah-logo-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="11" r="6.5" fill="currentColor" />
+            <path d="M50 20 L25 46 L35 45 L18 60 L50 56 L82 60 L65 45 L75 46 Z" fill="currentColor" />
+            <path d="M50 32 A22 22 0 1 0 72 54 A17 17 0 1 1 50 32 Z" fill="currentColor" />
+            <path d="M16 68 Q34 89 65 89 L65 98 L49 83 Q30 82 16 68 Z" fill="currentColor" />
+          </svg>
+          <span>Cuma</span>
+        </div>
+      </div>
+      <div class="greeting" id="greeting">Hayırlı geceler</div>
+      <div class="dates" id="dates">18 Aralık 2026</div>
+    </div>
+
+    <div class="card" id="countdown-card">
+      <div class="next-label" id="next-label">Sıradaki Vakit: --</div>
+      <div class="countdown" id="countdown">00:00:00</div>
+      <div class="next-time" id="next-time">Vakit saati: --:--</div>
+      <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+    </div>
+
+    <div class="card">
+      <div id="times-list"></div>
+      <div class="tomorrow-line" id="tomorrow-line">
+        <span>Yarın</span>
+        <span id="tomorrow-times">İmsak --:-- · Güneş --:--</span>
+      </div>
+    </div>
+
+    <div class="card quote" id="quote-card" title="Sonraki kayıt için dokun · Kopyalamak için basılı tut">
+      <div class="quote-text" id="quote-text"></div>
+      <div class="quote-src" id="quote-src"></div>
+    </div>
+
+    <div class="footer">
+      <span id="status">Konya · yerleşik yedek hazır</span>
+      <div class="footer-actions">
+        <button class="link-btn" id="copy-day-btn">Vakitleri Kopyala</button>
+        <button class="link-btn" id="refresh-btn">Yenile</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="settings-modal">
+    <div class="modal-box">
+      <div class="opt-row"><strong>Ayarlar</strong><button class="btn" id="close-settings">Kapat</button></div>
+      <div class="opt-row">
+        <span>Tema</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="theme-dark">Koyu (OLED)</button>
+          <button class="btn" id="theme-light">Açık</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Otomatik Gece Karartma</span>
+        <input type="checkbox" id="night-toggle" />
+      </div>
+      <div class="opt-row">
+        <span>Saniye Ofseti</span>
+        <input type="number" id="sec-offset" min="-10" max="10" class="num-input" />
+      </div>
+      <div class="opt-row">
+        <span>Dakika Ofseti</span>
+        <input type="number" id="min-offset" min="-5" max="5" class="num-input" />
+      </div>
+      <div class="opt-row">
+        <span>Vakit Giriş Sesi</span>
+        <input type="checkbox" id="sound-toggle" />
+      </div>
+      <div class="opt-row">
+        <span>Arka Plan Resmi</span>
+        <div style="display:flex;gap:8px;">
+          <label class="btn" for="bg-file">Resim Seç</label>
+          <input type="file" id="bg-file" accept="image/*" hidden />
+          <button class="btn" id="bg-clear">Sıfırla</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span>Karartma / Perde</span>
+        <input type="range" id="bg-opacity" min="0" max="90" />
+      </div>
+      <div class="opt-row">
+        <span>Kart Şeffaflığı</span>
+        <input type="range" id="card-alpha" min="15" max="92" />
+      </div>
+      <div class="opt-row">
+        <span>Bulanıklık</span>
+        <input type="range" id="bg-blur" min="0" max="12" />
+      </div>
+      <div class="opt-row">
+        <span>Kütüphane JSON</span>
+        <div style="display:flex;gap:8px;">
+          <label class="btn" for="lib-file">İçe Aktar</label>
+          <input type="file" id="lib-file" accept="application/json" hidden />
+          <button class="btn" id="lib-reset">365 Gün Sıfırla</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="opt-row">
+          <span>Ayarlar Yedeği</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" id="export-cfg">Kopyala</button>
+            <button class="btn" id="import-cfg">Uygula</button>
+            <button class="btn" id="undo-cfg">Geri Al</button>
+            <button class="btn" id="clear-cfg">Temizle</button>
+          </div>
+        </div>
+        <textarea class="backup-box" id="cfg-box" placeholder="Ayar yedeği buraya kopyalanır veya yapıştırılır..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Yeşil sarık/kubbe logosunun base64 data URL'si (ör: "data:image/jpeg;base64,...")
+    const EMBEDDED_LOGO = "";
+    const EMBEDDED_BG = "";
+
+    const PRAYER_KEYS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
+    const PRAYER_LABELS = { Fajr: "İmsak", Sunrise: "Güneş", Dhuhr: "Öğle", Asr: "İkindi", Maghrib: "Akşam", Isha: "Yatsı" };
+    const FALLBACK_TIMINGS = { Fajr: "06:26", Sunrise: "07:53", Dhuhr: "12:52", Asr: "15:19", Maghrib: "17:40", Isha: "19:02" };
+
+    const DEFAULT_QUOTES = [
+      { id: "a1", t: "Şüphesiz namaz, müminlere vakitleri belirlenmiş bir farzdır.", s: "Nisâ, 4/103 · Diyanet Meali" },
+      { id: "a2", t: "Sabır ve namazla Allah'tan yardım isteyin.", s: "Bakara, 2/45 · Diyanet Meali" },
+      { id: "a3", t: "Rabbinize gizlice ve yalvararak dua edin.", s: "A'râf, 7/55 · Diyanet Meali" },
+      { id: "a4", t: "Unutmayın; kalpler ancak Allah'ı anmakla huzur bulur.", s: "Ra'd, 13/28 · Diyanet Meali" },
+      { id: "a5", t: "Şükrederseniz elbette size daha da fazlasını veririm.", s: "İbrâhîm, 14/7 · Diyanet Meali" },
+      { id: "a6", t: "Allah, güzel amel işleyenleri sever.", s: "Bakara, 2/195 · Diyanet Meali" },
+      { id: "a7", t: "Her zorluğun yanında mutlaka bir kolaylık vardır.", s: "İnşirâh, 94/5-6 · Diyanet Meali" },
+      { id: "a8", t: "Geceleyin kalkıp namaz kıl; sana mahsus bir nafile olmak üzere.", s: "İsrâ, 17/79 · Diyanet Meali" },
+      { id: "a9", t: "İyilikle kötülük bir olmaz. Kötülüğü en güzel olan şeyle sav.", s: "Fussilet, 41/34 · Diyanet Meali" },
+      { id: "a10", t: "Kim bir iyilik yaparsa ona on katı vardır.", s: "En'âm, 6/160 · Diyanet Meali" },
+      { id: "a11", t: "Allah'ın rahmetinden ümit kesmeyin.", s: "Zümer, 39/53 · Diyanet Meali" },
+      { id: "a12", t: "Doğru olanlarla beraber olun.", s: "Tevbe, 9/119 · Diyanet Meali" },
+      { id: "a13", t: "Kim Allah'a tevekkül ederse O kendisine yeter.", s: "Talâk, 65/3 · Diyanet Meali" },
+      { id: "a14", t: "Sabredenlere mükafatları hesapsız verilir.", s: "Zümer, 39/10 · Diyanet Meali" },
+      { id: "h1", t: "Ameller niyetlere göredir.", s: "Buhârî, Bed'ü'l-Vahy 1 · Kütüb-i Sitte" },
+      { id: "h2", t: "Kulun Rabbine en yakın olduğu an secdede olduğu andır.", s: "Müslim, Salât 215 · Kütüb-i Sitte" },
+      { id: "h3", t: "Sizin en hayırlınız, Kur'an'ı öğrenen ve öğretendir.", s: "Buhârî, Fedâilü'l-Kur'an 21 · Kütüb-i Sitte" },
+      { id: "h4", t: "Kolaylaştırınız, zorlaştırmayınız; müjdeleyiniz, nefret ettirmeyiniz.", s: "Buhârî, İlm 11 · Kütüb-i Sitte" },
+      { id: "h5", t: "Mümin, müminin kardeşidir.", s: "Buhârî, Mezâlim 3 · Kütüb-i Sitte" },
+      { id: "h6", t: "Temizlik imanın yarısıdır.", s: "Müslim, Tahâret 1 · Kütüb-i Sitte" },
+      { id: "h7", t: "Kişi sevdiğiyle beraberdir.", s: "Buhârî, Edeb 96 · Kütüb-i Sitte" },
+      { id: "h8", t: "Veren el, alan elden üstündür.", s: "Buhârî, Zekât 18 · Kütüb-i Sitte" },
+      { id: "h9", t: "Sadaka malı eksiltmez.", s: "Müslim, Birr 69 · Kütüb-i Sitte" },
+      { id: "h10", t: "Dilini tut, evin sana geniş gelsin ve hatana ağla.", s: "Tirmizî, Zühd 61 · Kütüb-i Sitte" },
+      { id: "h11", t: "Kötü zandan sakının; çünkü zan sözlerin en yalanıdır.", s: "Buhârî, Edeb 57 · Kütüb-i Sitte" },
+      { id: "h12", t: "Haya imandandır.", s: "Buhârî, Îmân 16 · Kütüb-i Sitte" },
+      { id: "h13", t: "Dua ibadetin özüdür.", s: "Tirmizî, Daavât 1 · Kütüb-i Sitte" },
+      { id: "h14", t: "Tevbe eden, hiç günah işlememiş gibidir.", s: "İbn Mâce, Zühd 30 · Kütüb-i Sitte" }
+    ];
+
+    const storage = {
+      get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    };
+
+    const state = {
+      theme: storage.get("nv_theme", "dark"),
+      nightAuto: Boolean(storage.get("nv_night_auto", true)),
+      secOffset: Number(storage.get("nv_sec", 1)) || 0,
+      minOffset: Number(storage.get("nv_min", 0)) || 0,
+      sound: Boolean(storage.get("nv_sound", false)),
+      bgImage: storage.get("nv_bg", EMBEDDED_BG),
+      bgCleared: Boolean(storage.get("nv_bg_cleared", false)),
+      bgOpacity: Number(storage.get("nv_op", 25)),
+      cardAlpha: Number(storage.get("nv_card_alpha", 42)),
+      bgBlur: Number(storage.get("nv_blur", 0)),
+      monthCache: storage.get("nv_month_cache", {}),
+      timings: storage.get("nv_timings", FALLBACK_TIMINGS),
+      quotes: storage.get("nv_quotes", DEFAULT_QUOTES),
+      seen365: storage.get("nv_seen_365", []),
+      todayQuoteId: storage.get("nv_today_quote", null),
+      lastCfgSnapshot: null,
+      lastEnteredKey: ""
+    };
+
+    function applyLogo() {
+      if (!EMBEDDED_LOGO) return;
+      const img = document.getElementById("jummah-logo-img");
+      const svg = document.getElementById("jummah-logo-svg");
+      const fav = document.getElementById("dynamic-favicon");
+      img.src = EMBEDDED_LOGO;
+      img.style.display = "block";
+      svg.style.display = "none";
+      if (fav) fav.href = EMBEDDED_LOGO;
+    }
+
+    function activeBg() {
+      if (state.bgImage) return state.bgImage;
+      if (!state.bgCleared && EMBEDDED_BG) return EMBEDDED_BG;
+      return "";
+    }
+
+    function dayKey(d = new Date()) {
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function monthKey(d = new Date()) {
+      return `${d.getFullYear()}-${d.getMonth() + 1}`;
+    }
+
+    function getTimingsForDate(d = new Date()) {
+      const mk = monthKey(d);
+      const dayTimings = state.monthCache?.[mk]?.[String(d.getDate())];
+      if (dayTimings) return dayTimings;
+      return state.timings || FALLBACK_TIMINGS;
+    }
+
+    function pickQuoteForToday(forceNext = false) {
+      const nowTs = Date.now();
+      const yearMs = 365 * 24 * 60 * 60 * 1000;
+      state.seen365 = state.seen365.filter(x => nowTs - x.ts < yearMs);
+      const seenSet = new Set(state.seen365.map(x => x.id));
+
+      const dk = dayKey();
+      if (!forceNext && state.todayQuoteId?.day === dk) {
+        const found = state.quotes.find(q => q.id === state.todayQuoteId.id);
+        if (found) return found;
+      }
+
+      let pool = state.quotes.filter(q => !seenSet.has(q.id));
+      if (!pool.length) {
+        state.seen365 = [];
+        pool = state.quotes;
+      }
+
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      state.todayQuoteId = { day: dk, id: chosen.id };
+      state.seen365.push({ id: chosen.id, ts: nowTs });
+      storage.set("nv_today_quote", state.todayQuoteId);
+      storage.set("nv_seen_365", state.seen365);
+      return chosen;
+    }
+
+    function renderQuote(forceNext = false) {
+      const q = pickQuoteForToday(forceNext);
+      document.getElementById("quote-text").textContent = `“${q.t}”`;
+      document.getElementById("quote-src").textContent = q.s;
+    }
+
+    function applyAppearance() {
+      document.body.classList.toggle("light", state.theme === "light");
+      document.getElementById("theme-dark").classList.toggle("active", state.theme === "dark");
+      document.getElementById("theme-light").classList.toggle("active", state.theme === "light");
+      document.documentElement.style.setProperty("--blur", `${state.bgBlur}px`);
+      document.documentElement.style.setProperty("--card-alpha", String(state.cardAlpha / 100));
+      const alpha = Math.min(0.92, Math.max(0, state.bgOpacity / 100));
+      document.documentElement.style.setProperty("--overlay", state.theme === "light" ? `rgba(244,244,245,${alpha})` : `rgba(0,0,0,${alpha})`);
+      const bg = activeBg();
+      const bgEl = document.getElementById("bg-photo");
+      if (bg) {
+        bgEl.style.backgroundImage = `url("${bg}")`;
+        bgEl.style.display = "block";
+      } else {
+        bgEl.style.display = "none";
+      }
+    }
+
+    function parseTimeToDate(hhmm, dayOffset = 0, baseTimings = null) {
+      const source = baseTimings || getTimingsForDate(new Date());
+      const [h, m] = (hhmm || "00:00").split(":").map(Number);
+      const d = new Date();
+      d.setDate(d.getDate() + dayOffset);
+      d.setHours(h, m + state.minOffset, state.secOffset, 0);
+      if (baseTimings && dayOffset !== 0) {
+        const [nh, nm] = (source.Fajr || "06:26").split(":").map(Number);
+        d.setHours(nh, nm + state.minOffset, state.secOffset, 0);
+      }
+      return d;
+    }
+
+    function fmt(d) {
+      return d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function playChime() {
+      if (!state.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 528;
+        gain.gain.value = 0.06;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 600);
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function isJummahWindow(now, maghribDate) {
+      const day = now.getDay();
+      if (day === 4 && now >= maghribDate) return true;
+      if (day === 5 && now < maghribDate) return true;
+      return false;
+    }
+
+    function updateStatusWarning(now) {
+      const mk = monthKey(now);
+      const cachedMonth = state.monthCache?.[mk];
+      const statusEl = document.getElementById("status");
+      if (!cachedMonth) {
+        statusEl.innerHTML = 'Konya · <span class="warn-tag">yeni ay çekilmeli</span>';
+        return;
+      }
+      const daysCount = Object.keys(cachedMonth).length;
+      statusEl.textContent = `Konya · Diyanet (${daysCount} gün önbellekte)`;
+    }
+
+    let lastKerahatState = { inLastHour: false, targetKey: "", jummah: false };
+
+    function tick() {
+      const now = new Date();
+      const todayTimings = getTimingsForDate(now);
+      const tomorrow = new Date(now);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const tomorrowTimings = getTimingsForDate(tomorrow);
+
+      document.getElementById("dates").textContent = now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+      const entries = PRAYER_KEYS.map(k => ({ key: k, label: PRAYER_LABELS[k], date: parseTimeToDate(todayTimings[k], 0) }));
+      const fajr = entries[0].date, sunrise = entries[1].date, maghrib = entries[4].date, isha = entries[5].date;
+
+      const isNightWindow = now >= isha || now < fajr;
+      document.body.classList.toggle("night-soft", state.nightAuto && state.theme === "dark" && isNightWindow);
+
+      const jummahActive = isJummahWindow(now, maghrib);
+      document.getElementById("jummah-badge").classList.toggle("active", jummahActive);
+      document.getElementById("greeting").textContent = (now >= maghrib || now < fajr) ? "Hayırlı geceler" : "Hayırlı sabahlar";
+
+      let prevDate = null;
+      let next = null;
+      let currentIdx = -1;
+
+      for (let i = entries.length - 1; i >= 0; i--) {
+        if (now >= entries[i].date) {
+          currentIdx = i;
+          prevDate = entries[i].date;
+          break;
+        }
+      }
+
+      if (currentIdx >= 0 && currentIdx < entries.length - 1) {
+        next = entries[currentIdx + 1];
+      } else if (currentIdx === entries.length - 1) {
+        next = { key: "Fajr", label: "İmsak", date: parseTimeToDate(tomorrowTimings.Fajr, 1, tomorrowTimings) };
+      } else {
+        const yesterday = new Date(now);
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yTimings = getTimingsForDate(yesterday);
+        prevDate = new Date(yesterday);
+        const [yh, ym] = (yTimings.Isha || "19:02").split(":").map(Number);
+        prevDate.setHours(yh, ym + state.minOffset, state.secOffset, 0);
+        next = entries[0];
+      }
+
+      if (currentIdx >= 0) {
+        const curKey = entries[currentIdx].key;
+        if (state.lastEnteredKey && state.lastEnteredKey !== curKey && (now - entries[currentIdx].date) < 5000) {
+          showToast(`${PRAYER_LABELS[curKey]} vakti girdi`);
+          playChime();
+        }
+        state.lastEnteredKey = curKey;
+      }
+
+      const diffMs = Math.max(0, next.date - now);
+      const oneHourMs = 60 * 60 * 1000;
+      const isKerahatLastHour = (next.key === "Sunrise" || next.key === "Maghrib") && diffMs > 0 && diffMs <= oneHourMs;
+      const targetKey = isKerahatLastHour ? next.key : "";
+
+      document.getElementById("countdown-card").classList.toggle("kerahat-alert", isKerahatLastHour);
+      lastKerahatState = { inLastHour: isKerahatLastHour, targetKey, jummah: jummahActive };
+
+      const totalSec = Math.ceil(diffMs / 1000);
+      const hh = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const ss = String(totalSec % 60).padStart(2, "0");
+
+      document.getElementById("next-label").textContent = isKerahatLastHour
+        ? `Kerahat (Son 1 Saat) · ${next.label}`
+        : `Sıradaki Vakit: ${next.label}`;
+      document.getElementById("countdown").textContent = `${hh}:${mm}:${ss}`;
+      document.getElementById("next-time").textContent = `Vakit saati: ${fmt(next.date)}`;
+
+      const spanMs = Math.max(1, next.date - prevDate);
+      const elapsedMs = Math.min(spanMs, Math.max(0, now - prevDate));
+      const pct = Math.min(100, Math.max(0, (elapsedMs / spanMs) * 100));
+      document.getElementById("progress-bar").style.width = `${pct.toFixed(2)}%`;
+
+      const kerahatAfterSunrise = now >= sunrise && now <= new Date(sunrise.getTime() + 45 * 60000);
+      const kerahatBeforeMaghrib = now >= new Date(maghrib.getTime() - 45 * 60000) && now < maghrib;
+
+      const listEl = document.getElementById("times-list");
+      listEl.innerHTML = entries.map((e, idx) => {
+        const active = idx === currentIdx ? "active" : "";
+        const kerahatTarget = e.key === targetKey ? "kerahat-target" : "";
+        const lineAfter = (e.key === "Sunrise" && kerahatAfterSunrise) || (e.key === "Asr" && kerahatBeforeMaghrib) ? '<div class="kerahat"></div>' : "";
+        return `<div class="row ${active} ${kerahatTarget}"><span>${e.label}</span><span>${fmt(e.date)}</span></div>${lineAfter}`;
+      }).join("");
+
+      const tFajr = parseTimeToDate(tomorrowTimings.Fajr, 1, tomorrowTimings);
+      const tSunrise = new Date(tFajr);
+      const [sh, sm] = (tomorrowTimings.Sunrise || "07:53").split(":").map(Number);
+      tSunrise.setHours(sh, sm + state.minOffset, state.secOffset, 0);
+      document.getElementById("tomorrow-times").textContent = `İmsak ${fmt(tFajr)} · Güneş ${fmt(tSunrise)}`;
+    }
+
+    async function fetchMonthCalendar(year, month) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 7000);
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/calendarByCity/${year}/${month}?city=Konya&country=Turkey&method=13`, { signal: ctrl.signal });
+        const json = await res.json();
+        if (Array.isArray(json?.data) && json.data.length > 0) {
+          const map = {};
+          json.data.forEach((item, idx) => {
+            const t = item.timings || {};
+            const dayNum = String(idx + 1);
+            map[dayNum] = {
+              Fajr: (t.Fajr || FALLBACK_TIMINGS.Fajr).slice(0, 5),
+              Sunrise: (t.Sunrise || FALLBACK_TIMINGS.Sunrise).slice(0, 5),
+              Dhuhr: (t.Dhuhr || FALLBACK_TIMINGS.Dhuhr).slice(0, 5),
+              Asr: (t.Asr || FALLBACK_TIMINGS.Asr).slice(0, 5),
+              Maghrib: (t.Maghrib || FALLBACK_TIMINGS.Maghrib).slice(0, 5),
+              Isha: (t.Isha || FALLBACK_TIMINGS.Isha).slice(0, 5)
+            };
+          });
+          state.monthCache[`${year}-${month}`] = map;
+          storage.set("nv_month_cache", state.monthCache);
+          return map;
+        }
+      } catch {}
+      finally { clearTimeout(timer); }
+      return null;
+    }
+
+    async function fetchKonyaMonth() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth() + 1;
+      const statusEl = document.getElementById("status");
+      statusEl.textContent = "Konya · aylık takvim güncelleniyor...";
+
+      const currentMap = await fetchMonthCalendar(year, month);
+      if (currentMap) {
+        if (currentMap[String(now.getDate())]) {
+          state.timings = currentMap[String(now.getDate())];
+          storage.set("nv_timings", state.timings);
+        }
+        updateStatusWarning(now);
+        tick();
+
+        const nextDate = new Date(year, month, 1);
+        fetchMonthCalendar(nextDate.getFullYear(), nextDate.getMonth() + 1);
+        return;
+      }
+      updateStatusWarning(now);
+    }
+
+    async function copyText(text, msg = "Kopyalandı") {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(msg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast(msg);
+      }
+    }
+
+    const quoteCard = document.getElementById("quote-card");
+    let pressTimer = null;
+    let longPressed = false;
+
+    quoteCard.addEventListener("pointerdown", () => {
+      longPressed = false;
+      pressTimer = setTimeout(() => {
+        longPressed = true;
+        copyText(`${document.getElementById("quote-text").textContent} — ${document.getElementById("quote-src").textContent}`);
+      }, 550);
+    });
+    quoteCard.addEventListener("pointerup", () => {
+      clearTimeout(pressTimer);
+      if (!longPressed) renderQuote(true);
+    });
+    quoteCard.addEventListener("pointerleave", () => clearTimeout(pressTimer));
+    quoteCard.addEventListener("contextmenu", e => {
+      e.preventDefault();
+      copyText(`${document.getElementById("quote-text").textContent} — ${document.getElementById("quote-src").textContent}`);
+    });
+
+    document.getElementById("copy-day-btn").onclick = () => {
+      const now = new Date();
+      const t = getTimingsForDate(now);
+      const dateStr = now.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+      const lines = [
+        `Konya Namaz Vakitleri (${dateStr})`,
+        ...(lastKerahatState.jummah ? ["Cuma"] : []),
+        ...PRAYER_KEYS.map(k => `${PRAYER_LABELS[k]}: ${fmt(parseTimeToDate(t[k], 0, t))}`),
+        ...(lastKerahatState.inLastHour ? [`Uyarı: ${PRAYER_LABELS[lastKerahatState.targetKey]} öncesi son 1 saat (kerahat)`] : [])
+      ].join("\n");
+      copyText(lines, "Vakitler kopyalandı");
+    };
+
+    function snapshotConfig() {
+      return {
+        theme: state.theme, nightAuto: state.nightAuto, secOffset: state.secOffset,
+        minOffset: state.minOffset, sound: state.sound, bgOpacity: state.bgOpacity,
+        cardAlpha: state.cardAlpha, bgBlur: state.bgBlur
+      };
+    }
+
+    function applyConfigSnapshot(cfg) {
+      if (cfg.theme === "dark" || cfg.theme === "light") state.theme = cfg.theme;
+      if (typeof cfg.nightAuto === "boolean") state.nightAuto = cfg.nightAuto;
+      if (cfg.secOffset !== undefined) state.secOffset = Number(cfg.secOffset) || 0;
+      if (cfg.minOffset !== undefined) state.minOffset = Number(cfg.minOffset) || 0;
+      if (typeof cfg.sound === "boolean") state.sound = cfg.sound;
+      if (cfg.bgOpacity !== undefined) state.bgOpacity = Number(cfg.bgOpacity);
+      if (cfg.cardAlpha !== undefined) state.cardAlpha = Number(cfg.cardAlpha);
+      if (cfg.bgBlur !== undefined) state.bgBlur = Number(cfg.bgBlur);
+
+      storage.set("nv_theme", state.theme);
+      storage.set("nv_night_auto", state.nightAuto);
+      storage.set("nv_sec", state.secOffset);
+      storage.set("nv_min", state.minOffset);
+      storage.set("nv_sound", state.sound);
+      storage.set("nv_op", state.bgOpacity);
+      storage.set("nv_card_alpha", state.cardAlpha);
+      storage.set("nv_blur", state.bgBlur);
+
+      document.getElementById("sec-offset").value = state.secOffset;
+      document.getElementById("min-offset").value = state.minOffset;
+      document.getElementById("sound-toggle").checked = state.sound;
+      document.getElementById("night-toggle").checked = state.nightAuto;
+      document.getElementById("bg-opacity").value = state.bgOpacity;
+      document.getElementById("card-alpha").value = state.cardAlpha;
+      document.getElementById("bg-blur").value = state.bgBlur;
+      applyAppearance();
+      tick();
+    }
+
+    document.getElementById("open-settings").onclick = () => {
+      document.getElementById("sec-offset").value = state.secOffset;
+      document.getElementById("min-offset").value = state.minOffset;
+      document.getElementById("sound-toggle").checked = state.sound;
+      document.getElementById("night-toggle").checked = state.nightAuto;
+      document.getElementById("bg-opacity").value = state.bgOpacity;
+      document.getElementById("card-alpha").value = state.cardAlpha;
+      document.getElementById("bg-blur").value = state.bgBlur;
+      document.getElementById("settings-modal").classList.add("open");
+    };
+    document.getElementById("close-settings").onclick = () => document.getElementById("settings-modal").classList.remove("open");
+    document.getElementById("theme-dark").onclick = () => { state.theme = "dark"; storage.set("nv_theme", "dark"); applyAppearance(); tick(); };
+    document.getElementById("theme-light").onclick = () => { state.theme = "light"; storage.set("nv_theme", "light"); applyAppearance(); tick(); };
+    document.getElementById("night-toggle").onchange = e => { state.nightAuto = e.target.checked; storage.set("nv_night_auto", state.nightAuto); tick(); };
+    document.getElementById("sec-offset").onchange = e => { state.secOffset = Number(e.target.value) || 0; storage.set("nv_sec", state.secOffset); tick(); };
+    document.getElementById("min-offset").onchange = e => { state.minOffset = Number(e.target.value) || 0; storage.set("nv_min", state.minOffset); tick(); };
+    document.getElementById("sound-toggle").onchange = e => { state.sound = e.target.checked; storage.set("nv_sound", state.sound); };
+    document.getElementById("bg-opacity").oninput = e => { state.bgOpacity = Number(e.target.value); storage.set("nv_op", state.bgOpacity); applyAppearance(); };
+    document.getElementById("card-alpha").oninput = e => { state.cardAlpha = Number(e.target.value); storage.set("nv_card_alpha", state.cardAlpha); applyAppearance(); };
+    document.getElementById("bg-blur").oninput = e => { state.bgBlur = Number(e.target.value); storage.set("nv_blur", state.bgBlur); applyAppearance(); };
+    document.getElementById("bg-clear").onclick = () => {
+      state.bgImage = "";
+      state.bgCleared = true;
+      storage.set("nv_bg", "");
+      storage.set("nv_bg_cleared", true);
+      applyAppearance();
+    };
+    document.getElementById("bg-file").onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.bgImage = canvas.toDataURL("image/jpeg", 0.8);
+          state.bgCleared = false;
+          storage.set("nv_bg", state.bgImage);
+          storage.set("nv_bg_cleared", false);
+          applyAppearance();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+    document.getElementById("lib-file").onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(x => x.t && x.s)) {
+            state.quotes = parsed.map((x, i) => ({ id: x.id || `ext_${i}_${x.s}`, t: x.t, s: x.s }));
+            storage.set("nv_quotes", state.quotes);
+            state.todayQuoteId = null;
+            renderQuote(true);
+            showToast(`${state.quotes.length} kayıt yüklendi`);
+          }
+        } catch { showToast("JSON formatı geçersiz"); }
+      };
+      reader.readAsText(file);
+    };
+    document.getElementById("lib-reset").onclick = () => {
+      state.seen365 = [];
+      state.todayQuoteId = null;
+      storage.set("nv_seen_365", []);
+      storage.set("nv_today_quote", null);
+      renderQuote(true);
+      showToast("365 günlük geçmiş sıfırlandı");
+    };
+    document.getElementById("export-cfg").onclick = () => {
+      const payload = JSON.stringify(snapshotConfig());
+      document.getElementById("cfg-box").value = payload;
+      copyText(payload, "Ayar yedeği kopyalandı");
+    };
+    document.getElementById("import-cfg").onclick = () => {
+      try {
+        const cfg = JSON.parse(document.getElementById("cfg-box").value);
+        state.lastCfgSnapshot = snapshotConfig();
+        applyConfigSnapshot(cfg);
+        showToast("Ayarlar uygulandı");
+      } catch { showToast("Yedek metni geçersiz"); }
+    };
+    document.getElementById("undo-cfg").onclick = () => {
+      if (!state.lastCfgSnapshot) {
+        showToast("Geri alınacak ayar yok");
+        return;
+      }
+      applyConfigSnapshot(state.lastCfgSnapshot);
+      state.lastCfgSnapshot = null;
+      showToast("Önceki ayarlara dönüldü");
+    };
+    document.getElementById("clear-cfg").onclick = () => {
+      document.getElementById("cfg-box").value = "";
+      showToast("Yedek kutusu temizlendi");
+    };
+    document.getElementById("refresh-btn").onclick = fetchKonyaMonth;
+
+    applyLogo();
+    applyAppearance();
+    renderQuote(false);
+    updateStatusWarning(new Date());
+    tick();
+    setInterval(tick, 250);
+    fetchKonyaMonth();
+  </script>
+</body>
+</html>

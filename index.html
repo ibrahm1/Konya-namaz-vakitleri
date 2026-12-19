@@ -14,6 +14,8 @@
       --accent: #34d399;
       --accent-soft: rgba(52, 211, 153, 0.18);
       --warn: #f59e0b;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.22);
       --modal-bg: #101c17;
       --btn-bg: rgba(14, 24, 19, 0.58);
       --header-bg: rgba(10, 19, 15, 0.42);
@@ -22,6 +24,7 @@
       --tint-color: rgba(16, 185, 129, 0.06);
       --glass-blur: 10px;
       --text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
+      --script-font: "Snell Roundhand", "Edwardian Script ITC", "Lucida Handwriting", "Brush Script MT", "Segoe Script", cursive;
     }
 
     body[data-theme="light"] {
@@ -31,6 +34,8 @@
       --muted: rgba(12, 28, 21, 0.84);
       --accent: #047857;
       --accent-soft: rgba(4, 120, 87, 0.16);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.16);
       --modal-bg: #f3f8f5;
       --btn-bg: rgba(255, 255, 255, 0.68);
       --header-bg: rgba(255, 255, 255, 0.52);
@@ -96,19 +101,19 @@
       position: relative;
       z-index: 3;
       height: 100dvh;
-      padding: max(env(safe-area-inset-top), 10px) 13px calc(env(safe-area-inset-bottom) + 8px);
+      padding: max(env(safe-area-inset-top), 10px) 13px calc(env(safe-area-inset-bottom) + 10px);
       display: grid;
-      grid-template-rows: auto auto minmax(76px, 0.66fr) minmax(112px, 0.92fr) minmax(0, 1.18fr) auto;
+      grid-template-rows: auto auto minmax(76px, 0.64fr) minmax(108px, 0.88fr) minmax(0, 1.24fr) auto;
       gap: 7px;
     }
 
     .header {
       text-align: center;
-      line-height: 1.25;
+      line-height: 1.26;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
       padding: 6px 12px;
       border-radius: 16px;
       background: var(--header-bg);
@@ -118,9 +123,8 @@
       transform: translateZ(0);
     }
 
-    .header .date,
-    .header .greeting {
-      font-size: clamp(0.96rem, 2.35vh, 1.16rem);
+    .header .date {
+      font-size: clamp(0.92rem, 2.25vh, 1.12rem);
       font-weight: 600;
       letter-spacing: 0.01em;
       text-shadow: var(--text-shadow);
@@ -128,10 +132,23 @@
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
+      color: var(--text);
     }
 
-    .header .date { color: var(--text); }
-    .header .greeting { color: var(--accent); }
+    .header .greeting {
+      font-family: var(--script-font);
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(1.12rem, 2.75vh, 1.42rem);
+      letter-spacing: 0.04em;
+      transform: skewX(-6deg);
+      text-shadow: var(--text-shadow);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      color: var(--accent);
+    }
 
     body[data-greeting="off"] .header .greeting { display: none; }
 
@@ -154,6 +171,19 @@
     }
 
     .next-card.urgent { border-color: rgba(245, 158, 11, 0.72); }
+    .next-card.critical {
+      border-color: rgba(239, 68, 68, 0.85);
+      background: linear-gradient(180deg, var(--bg-card), var(--danger-soft));
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.68; }
+    }
+
+    .next-card.pulse .countdown {
+      animation: gentlePulse 1.6s ease-in-out infinite;
+    }
 
     .next-title { font-size: clamp(0.98rem, 2.35vh, 1.18rem); font-weight: 600; text-shadow: var(--text-shadow); }
 
@@ -164,6 +194,11 @@
       line-height: 1.05;
       font-variant-numeric: tabular-nums;
       text-shadow: var(--text-shadow);
+    }
+
+    .next-card.critical .countdown,
+    .next-card.critical .next-title {
+      color: var(--danger);
     }
 
     .next-sub { font-size: clamp(0.84rem, 1.95vh, 0.98rem); color: var(--muted); font-weight: 500; }
@@ -185,6 +220,7 @@
     }
 
     .next-card.urgent .progress > div { background: var(--warn); }
+    .next-card.critical .progress > div { background: var(--danger); }
 
     .edep-card {
       display: flex;
@@ -199,7 +235,7 @@
     }
 
     .edep-calligraphy {
-      font-family: "Snell Roundhand", "Edwardian Script ITC", "Lucida Handwriting", "Brush Script MT", "Segoe Script", cursive;
+      font-family: var(--script-font);
       font-style: italic;
       font-weight: 700;
       font-size: clamp(1.38rem, 3.5vh, 1.9rem);
@@ -231,7 +267,7 @@
       align-items: center;
       text-align: center;
       pointer-events: none;
-      padding: 11px 14px;
+      padding: 10px 14px;
       gap: 4px;
       min-height: 0;
     }
@@ -255,16 +291,17 @@
       flex-direction: column;
       justify-content: space-between;
       min-height: 0;
+      padding: 8px 12px 10px;
     }
 
     .row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 3px 8px;
+      padding: 2.5px 8px;
       border-radius: 10px;
       border-left: 3px solid transparent;
-      font-size: clamp(1rem, 2.35vh, 1.18rem);
+      font-size: clamp(0.96rem, 2.22vh, 1.14rem);
       font-variant-numeric: tabular-nums;
       text-shadow: var(--text-shadow);
     }
@@ -278,11 +315,11 @@
 
     .ramadan-bar {
       display: none;
-      margin-top: 3px;
-      padding-top: 5px;
+      margin-top: 2px;
+      padding-top: 4px;
       border-top: 1px dashed var(--border);
       justify-content: space-between;
-      font-size: clamp(0.78rem, 1.75vh, 0.92rem);
+      font-size: clamp(0.76rem, 1.65vh, 0.88rem);
       color: var(--accent);
       font-weight: 600;
     }
@@ -290,16 +327,17 @@
     body[data-ramadan="on"] .ramadan-bar { display: flex; }
 
     .tomorrow {
-      margin-top: 5px;
-      padding-top: 6px;
+      margin-top: 4px;
+      padding-top: 5px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
-      font-size: clamp(0.8rem, 1.8vh, 0.94rem);
+      gap: 6px;
+      font-size: clamp(0.76rem, 1.68vh, 0.9rem);
       color: var(--muted);
       font-weight: 500;
+      white-space: nowrap;
     }
 
     .footer {
@@ -307,10 +345,10 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: clamp(0.76rem, 1.7vh, 0.86rem);
+      font-size: clamp(0.74rem, 1.65vh, 0.84rem);
       color: var(--text);
       font-weight: 500;
-      padding: 0 3px;
+      padding: 2px 4px;
       text-shadow: var(--text-shadow);
     }
 
@@ -321,15 +359,15 @@
       cursor: pointer;
     }
 
-    .footer-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .footer-actions { display: flex; gap: 4px; flex-shrink: 0; }
 
     .btn {
       background: var(--btn-bg);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 9px;
-      padding: 4px 8px;
-      font-size: 0.76rem;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -459,7 +497,7 @@
 
   <main class="app">
     <header class="header">
-      <div class="date" id="dateText">19 Aralık · 10 Recep</div>
+      <div class="date" id="dateText">19 Aralık 2026 · 10 Recep</div>
       <div class="greeting" id="greetingText">Hayırlı akşamlar dervişan</div>
     </header>
 
@@ -600,7 +638,7 @@
 
   <script>
     const STORAGE_KEY = "konya_vakitler_cache_v1";
-    const SETTINGS_KEY = "konya_vakitler_settings_v8";
+    const SETTINGS_KEY = "konya_vakitler_settings_v10";
     const CUSTOM_BG_KEY = "konya_custom_bg_v1";
     const ORDER = ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"];
     const HIJRI_MONTHS_TR = {
@@ -611,7 +649,7 @@
       "Dhu al-Hijjah": "Zilhicce"
     };
     const FALLBACK_TODAY = {
-      date: "19 Aralık · 10 Recep",
+      date: "19 Aralık 2026 · 10 Recep",
       times: { İmsak: "06:26", Güneş: "07:54", Öğle: "12:52", İkindi: "15:20", Akşam: "17:40", Yatsı: "19:02" },
       tomorrow: { İmsak: "06:27", Güneş: "07:54" },
       updatedAt: ""
@@ -833,7 +871,7 @@
     function formatTurkishDate(apiDate) {
       const now = new Date();
       const nowTr = new Intl.DateTimeFormat("tr-TR", {
-        day: "numeric", month: "long"
+        day: "numeric", month: "long", year: "numeric"
       }).format(now);
       const hMonth = HIJRI_MONTHS_TR[apiDate?.hijri?.month?.en] || apiDate?.hijri?.month?.en || "";
       const hDay = apiDate?.hijri?.day || "";
@@ -883,12 +921,21 @@
       });
 
       const diff = Math.max(0, targetSec - nowSec);
-      nextCardEl.classList.toggle("urgent", diff <= 900);
+      const isCritical = diff <= 3600;
+      nextCardEl.classList.toggle("critical", isCritical);
+      nextCardEl.classList.toggle("pulse", diff <= 900);
+      nextCardEl.classList.toggle("urgent", !isCritical && diff <= 5400);
       const h = String(Math.floor(diff / 3600)).padStart(2, "0");
       const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
       const s = String(diff % 60).padStart(2, "0");
 
-      nextTitleEl.textContent = settings.ramadan && nextName === "Akşam" ? "İftara Kalan Süre" : `Sıradaki Vakit: ${nextName}`;
+      let titleText = `Sıradaki Vakit: ${nextName}`;
+      if (settings.ramadan && nextName === "Akşam") {
+        titleText = isCritical ? "İftara son 1 saat" : "İftara Kalan Süre";
+      } else if (settings.ramadan && nextName === "İmsak" && isCritical) {
+        titleText = "Sahura son 1 saat";
+      }
+      nextTitleEl.textContent = titleText;
       countdownEl.textContent = `${h}:${m}:${s}`;
       nextTimeEl.textContent = `Vakit saati: ${nextTime}`;
 

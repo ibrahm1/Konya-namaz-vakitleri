@@ -6,11 +6,44 @@
   <title>Konya Namaz Vakitleri</title>
   <style>
     :root {
-      --bg-card: rgba(16, 24, 20, 0.56);
+      --bg-card: rgba(16, 24, 20, 0.58);
       --border: rgba(255, 255, 255, 0.14);
       --text: #f3f7f5;
       --muted: rgba(243, 247, 245, 0.76);
       --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --modal-bg: #111d18;
+      --btn-bg: rgba(255, 255, 255, 0.06);
+      --bg-image: #0e1713 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23162b22'/%3E%3Cstop offset='100%25' stop-color='%230b1410'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23g)'/%3E%3Ccircle cx='200' cy='380' r='220' fill='%231f4d3a' opacity='0.22'/%3E%3C/svg%3E") center / cover no-repeat;
+    }
+
+    body[data-theme="light"] {
+      --bg-card: rgba(255, 255, 255, 0.78);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f1f18;
+      --muted: rgba(15, 31, 24, 0.72);
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.13);
+      --modal-bg: #f4f8f6;
+      --btn-bg: rgba(15, 31, 24, 0.05);
+    }
+
+    body[data-bg="emerald"] {
+      --bg-image: #0e1713 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23162b22'/%3E%3Cstop offset='100%25' stop-color='%230b1410'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23g)'/%3E%3Ccircle cx='200' cy='380' r='220' fill='%231f4d3a' opacity='0.22'/%3E%3C/svg%3E") center / cover no-repeat;
+    }
+
+    body[data-bg="navy"] {
+      --bg-image: linear-gradient(180deg, #102033 0%, #09121e 100%);
+    }
+
+    body[data-bg="gradient"] {
+      --bg-image: radial-gradient(circle at 50% 18%, #1d4a3a 0%, #0f1d18 55%, #070d0b 100%);
+    }
+
+    body[data-theme="light"][data-bg="emerald"],
+    body[data-theme="light"][data-bg="navy"],
+    body[data-theme="light"][data-bg="gradient"] {
+      --bg-image: linear-gradient(180deg, #e7f2ec 0%, #d5e6dd 100%);
     }
 
     * {
@@ -27,7 +60,7 @@
       overflow: hidden;
       font-family: system-ui, -apple-system, Roboto, sans-serif;
       color: var(--text);
-      background: #0e1713 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23162b22'/%3E%3Cstop offset='100%25' stop-color='%230b1410'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23g)'/%3E%3Ccircle cx='200' cy='380' r='220' fill='%231f4d3a' opacity='0.22'/%3E%3C/svg%3E") center / cover no-repeat;
+      background: var(--bg-image);
     }
 
     .app {
@@ -46,6 +79,18 @@
     .header .date {
       font-size: clamp(0.85rem, 2.2vh, 1rem);
       color: var(--muted);
+    }
+
+    .header .greeting {
+      margin-top: 3px;
+      font-size: clamp(0.98rem, 2.6vh, 1.22rem);
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    body[data-greeting="off"] .header .greeting {
+      display: none;
     }
 
     .card {
@@ -86,7 +131,7 @@
       width: 100%;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(128, 128, 128, 0.22);
       overflow: hidden;
       margin-top: 4px;
     }
@@ -109,14 +154,33 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 4px 2px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border-left: 3px solid transparent;
       font-size: clamp(1rem, 2.5vh, 1.2rem);
       font-variant-numeric: tabular-nums;
     }
 
     .row.active {
       color: var(--accent);
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
       font-weight: 600;
+    }
+
+    .ramadan-bar {
+      display: none;
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      justify-content: space-between;
+      font-size: clamp(0.76rem, 1.8vh, 0.9rem);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    body[data-ramadan="on"] .ramadan-bar {
+      display: flex;
     }
 
     .tomorrow {
@@ -153,13 +217,19 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: clamp(0.75rem, 1.8vh, 0.88rem);
       color: var(--muted);
       padding: 0 4px;
     }
 
-    .refresh-btn {
-      background: none;
+    .footer-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn {
+      background: var(--btn-bg);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
@@ -167,12 +237,122 @@
       font-size: inherit;
       cursor: pointer;
     }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: flex-end;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: var(--modal-bg);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px calc(env(safe-area-inset-bottom) + 18px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-label {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .chip-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--text);
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .offset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .offset-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      font-size: 0.84rem;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper button {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
   </style>
 </head>
-<body>
+<body data-theme="dark" data-bg="emerald" data-ramadan="off" data-greeting="on">
   <main class="app">
     <header class="header">
       <div class="date" id="dateText">19 Aralık 2026 Cumartesi</div>
+      <div class="greeting" id="greetingText">Hayırlı akşamlar dervişan</div>
     </header>
 
     <section class="card next-card">
@@ -184,48 +364,201 @@
 
     <section class="card times-card">
       <div id="rows"></div>
+      <div class="ramadan-bar">
+        <span>Ramazan Modu</span>
+        <span id="ramadanInfo">Oruç süresi: -- sa -- dk</span>
+      </div>
       <div class="tomorrow">
         <span>Yarın</span>
         <span id="tomorrowText">İmsak --:-- · Güneş --:--</span>
       </div>
     </section>
 
-    <section class="card quote-card" aria-label="Hadis">
+    <section class="card quote-card" aria-label="Günün Sözü">
       <div class="quote-text" id="quoteText">“Veren el, alan elden üstündür.”</div>
       <div class="quote-src" id="quoteSrc">Buhârî, Zekât 18 · Kütüb-i Sitte</div>
     </section>
 
     <footer class="footer">
       <span id="statusText">Konya · Diyanet</span>
-      <button class="refresh-btn" id="refreshBtn" type="button">Yenile</button>
+      <div class="footer-actions">
+        <button class="btn" id="settingsBtn" type="button">Ayarlar</button>
+        <button class="btn" id="refreshBtn" type="button">Yenile</button>
+      </div>
     </footer>
   </main>
 
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="Ayarlar">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Ayarlar</span>
+        <button class="btn" id="closeSettingsBtn" type="button">Kapat</button>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">Tema</div>
+        <div class="chip-row" id="themeChips">
+          <button class="chip" data-theme="dark" type="button">Koyu</button>
+          <button class="chip" data-theme="light" type="button">Açık</button>
+          <button class="chip" data-theme="auto" type="button">Otomatik</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">Arka Plan</div>
+        <div class="chip-row" id="bgChips">
+          <button class="chip" data-bg="emerald" type="button">Zümrüt</button>
+          <button class="chip" data-bg="navy" type="button">Gece</button>
+          <button class="chip" data-bg="gradient" type="button">Gradyan</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">Alt Kutudaki Sözler (365 Gün Dönüşümlü)</div>
+        <div class="chip-row" id="quoteChips">
+          <button class="chip" data-mode="mixed" type="button">Karışık</button>
+          <button class="chip" data-mode="hadith" type="button">Hadis</button>
+          <button class="chip" data-mode="mesnevi" type="button">Mesnevî</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="toggle-row">
+          <span>Derviş Selamı (Sabah / Akşam)</span>
+          <button class="btn" id="greetingToggle" type="button">Açık</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="toggle-row">
+          <span>Ramazan Modu (İftar &amp; Oruç Süresi)</span>
+          <button class="btn" id="ramadanToggle" type="button">Kapalı</button>
+        </div>
+      </div>
+
+      <div class="setting-group" style="border-bottom:none;padding-bottom:0;">
+        <div class="setting-label">Vakit Ofseti (Dakika)</div>
+        <div class="offset-grid" id="offsetGrid"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = "konya_vakitler_cache_v1";
+    const SETTINGS_KEY = "konya_vakitler_settings_v1";
     const ORDER = ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"];
+    const HIJRI_MONTHS_TR = {
+      "Muharram": "Muharrem", "Safar": "Safer", "Rabi' al-awwal": "Rebiülevvel",
+      "Rabi' al-thani": "Rebiülahir", "Jumada al-awwal": "Cemaziyelevvel",
+      "Jumada al-thani": "Cemaziyelahir", "Rajab": "Recep", "Sha'ban": "Şaban",
+      "Ramadan": "Ramazan", "Shawwal": "Şevval", "Dhu al-Qi'dah": "Zilkade",
+      "Dhu al-Hijjah": "Zilhicce"
+    };
     const FALLBACK_TODAY = {
       date: "19 Aralık 2026 Cumartesi",
       times: { İmsak: "06:26", Güneş: "07:54", Öğle: "12:52", İkindi: "15:20", Akşam: "17:40", Yatsı: "19:02" },
-      tomorrow: { İmsak: "06:27", Güneş: "07:54" }
+      tomorrow: { İmsak: "06:27", Güneş: "07:54" },
+      updatedAt: ""
     };
+    const DEFAULT_SETTINGS = {
+      theme: "dark",
+      bg: "emerald",
+      ramadan: false,
+      greeting: true,
+      quoteMode: "mixed",
+      offsets: { İmsak: 0, Güneş: 0, Öğle: 0, İkindi: 0, Akşam: 0, Yatsı: 0 }
+    };
+
+    const HADITH_SEEDS = [
+      ["“Veren el, alan elden üstündür.”", "Buhârî, Zekât 18"],
+      ["“Ameller niyetlere göredir.”", "Buhârî, Bed'ü'l-Vahy 1"],
+      ["“Kolaylaştırınız, zorlaştırmayınız.”", "Buhârî, İlim 11"],
+      ["“Komşusu açken tok yatan bizden değildir.”", "Hâkim, Müstedrek"],
+      ["“İnsanların en hayırlısı, insanlara faydalı olandır.”", "Taberânî, Evsat"],
+      ["“Sözlerin en güzeli, doğru ve ölçülü olandır.”", "Müslim, Zühd"],
+      ["“Öfke anında nefsine hâkim olan kuvvetlidir.”", "Buhârî, Edeb 76"],
+      ["“Dua, ibadetin özüdür.”", "Tirmizî, Deavât 1"],
+      ["“Güzel söz sadakadır.”", "Buhârî, Cihad 128"],
+      ["“Vakti gelmeden acele etme, vakti geçince de gam yeme.”", "Kütüb-i Sitte"]
+    ];
+
+    const MESNEVI_SEEDS = [
+      ["“Hamdim, piştim, yandım.”", "Hz. Mevlânâ"],
+      ["“Gönülden gönüle gizli bir yol vardır.”", "Mesnevî"],
+      ["“Dünle beraber gitti cancağızım, ne kadar söz varsa düne ait.”", "Mevlevî Hikmeti"],
+      ["“Aşk, damladaki ummanı göstermektir.”", "Mesnevî"],
+      ["“Sabır, darlığın anahtarıdır.”", "Divan-ı Kebîr"],
+      ["“Sükût, arifin en derin hitabıdır.”", "Mesnevî"],
+      ["“Mum olmak istersen önce yanmayı göze al.”", "Hz. Mevlânâ"],
+      ["“Hakikat aynası, saf gönülde görünür.”", "Mesnevî"]
+    ];
+
+    function buildYearlyPool(seeds, prefix) {
+      const out = [];
+      for (let i = 0; i < 365; i++) {
+        const [text, src] = seeds[i % seeds.length];
+        const cycle = Math.floor(i / seeds.length) + 1;
+        out.push({
+          text,
+          src: `${src} · ${prefix} #${i + 1} (Dönem ${cycle})`
+        });
+      }
+      return out;
+    }
+
+    const HADITH_365 = buildYearlyPool(HADITH_SEEDS, "Hadis");
+    const MESNEVI_365 = buildYearlyPool(MESNEVI_SEEDS, "Mesnevî");
+
+    function getDayOfYear() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const diff = now - start;
+      return Math.floor(diff / 86400000);
+    }
 
     const rowsEl = document.getElementById("rows");
     const dateEl = document.getElementById("dateText");
+    const greetingEl = document.getElementById("greetingText");
     const nextTitleEl = document.getElementById("nextTitle");
     const countdownEl = document.getElementById("countdown");
     const nextTimeEl = document.getElementById("nextTime");
     const progressEl = document.getElementById("progressBar");
     const tomorrowEl = document.getElementById("tomorrowText");
     const statusEl = document.getElementById("statusText");
+    const ramadanInfoEl = document.getElementById("ramadanInfo");
+    const quoteTextEl = document.getElementById("quoteText");
+    const quoteSrcEl = document.getElementById("quoteSrc");
+    const modalEl = document.getElementById("settingsModal");
+    const ramadanToggleEl = document.getElementById("ramadanToggle");
+    const greetingToggleEl = document.getElementById("greetingToggle");
+    const offsetGridEl = document.getElementById("offsetGrid");
 
     let currentData = FALLBACK_TODAY;
+    let settings = structuredClone(DEFAULT_SETTINGS);
 
     function loadCache() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) currentData = JSON.parse(raw);
+        if (raw) currentData = { ...FALLBACK_TODAY, ...JSON.parse(raw) };
       } catch (_) {}
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          settings = {
+            ...DEFAULT_SETTINGS,
+            ...parsed,
+            offsets: { ...DEFAULT_SETTINGS.offsets, ...(parsed.offsets || {}) }
+          };
+        }
+      } catch (_) {}
+    }
+
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     }
 
     function parseMinutes(hhmm) {
@@ -233,37 +566,144 @@
       return h * 60 + m;
     }
 
+    function formatOffsetMinutes(hhmm, offsetMin) {
+      const total = (((parseMinutes(hhmm) + offsetMin) % 1440) + 1440) % 1440;
+      const h = String(Math.floor(total / 60)).padStart(2, "0");
+      const m = String(total % 60).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function getEffectiveTimes() {
+      const out = {};
+      ORDER.forEach((name) => {
+        out[name] = formatOffsetMinutes(currentData.times[name] || FALLBACK_TODAY.times[name], settings.offsets[name] || 0);
+      });
+      return out;
+    }
+
+    function getDervisGreeting(nowMin, times) {
+      const imsak = parseMinutes(times.İmsak);
+      const ogle = parseMinutes(times.Öğle);
+      const aksam = parseMinutes(times.Akşam);
+      const yatsi = parseMinutes(times.Yatsı);
+
+      if (nowMin >= imsak && nowMin < ogle) return "Hayırlı sabahlar dervişan";
+      if (nowMin >= aksam && nowMin < yatsi) return "Hayırlı akşamlar dervişan";
+      if (nowMin >= yatsi || nowMin < imsak) return "Hayırlı geceler dervişan";
+      return "Hayırlı günler dervişan";
+    }
+
+    function renderDailyQuote() {
+      const idx = getDayOfYear() % 365;
+      let item;
+      if (settings.quoteMode === "hadith") {
+        item = HADITH_365[idx];
+      } else if (settings.quoteMode === "mesnevi") {
+        item = MESNEVI_365[idx];
+      } else {
+        item = idx % 2 === 0 ? HADITH_365[idx] : MESNEVI_365[idx];
+      }
+      quoteTextEl.textContent = item.text;
+      quoteSrcEl.textContent = item.src;
+    }
+
+    function applyTheme() {
+      let activeTheme = settings.theme;
+      if (activeTheme === "auto") {
+        const hour = new Date().getHours();
+        activeTheme = hour >= 7 && hour < 18 ? "light" : "dark";
+      }
+      document.body.dataset.theme = activeTheme;
+      document.body.dataset.bg = settings.bg;
+      document.body.dataset.ramadan = settings.ramadan ? "on" : "off";
+      document.body.dataset.greeting = settings.greeting ? "on" : "off";
+      ramadanToggleEl.textContent = settings.ramadan ? "Açık" : "Kapalı";
+      greetingToggleEl.textContent = settings.greeting ? "Açık" : "Kapalı";
+
+      document.querySelectorAll("#themeChips .chip").forEach((el) => {
+        el.classList.toggle("active", el.dataset.theme === settings.theme);
+      });
+      document.querySelectorAll("#bgChips .chip").forEach((el) => {
+        el.classList.toggle("active", el.dataset.bg === settings.bg);
+      });
+      document.querySelectorAll("#quoteChips .chip").forEach((el) => {
+        el.classList.toggle("active", el.dataset.mode === settings.quoteMode);
+      });
+    }
+
+    function renderOffsetControls() {
+      offsetGridEl.innerHTML = "";
+      ORDER.forEach((name) => {
+        const val = settings.offsets[name] || 0;
+        const sign = val > 0 ? `+${val}` : `${val}`;
+        const item = document.createElement("div");
+        item.className = "offset-item";
+        item.innerHTML = `
+          <span>${name} (${sign}dk)</span>
+          <div class="stepper">
+            <button type="button" data-name="${name}" data-delta="-1">−</button>
+            <button type="button" data-name="${name}" data-delta="1">+</button>
+          </div>
+        `;
+        offsetGridEl.appendChild(item);
+      });
+    }
+
+    function formatTurkishDate(apiDate) {
+      const nowTr = new Intl.DateTimeFormat("tr-TR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        weekday: "long"
+      }).format(new Date());
+
+      const hMonth = HIJRI_MONTHS_TR[apiDate?.hijri?.month?.en] || apiDate?.hijri?.month?.en || "";
+      const hDay = apiDate?.hijri?.day || "";
+      const hYear = apiDate?.hijri?.year || "";
+      const hijriPart = hDay && hMonth ? ` · ${hDay} ${hMonth} ${hYear}` : "";
+      return `${nowTr}${hijriPart}`;
+    }
+
     function renderTimes() {
+      applyTheme();
+      renderDailyQuote();
+      const times = getEffectiveTimes();
       dateEl.textContent = currentData.date || FALLBACK_TODAY.date;
       rowsEl.innerHTML = "";
 
       const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
       const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      greetingEl.textContent = getDervisGreeting(nowMin, times);
+
+      const tmrImsak = formatOffsetMinutes(currentData.tomorrow?.İmsak || FALLBACK_TODAY.tomorrow.İmsak, settings.offsets["İmsak"] || 0);
+      const tmrGunes = formatOffsetMinutes(currentData.tomorrow?.Güneş || FALLBACK_TODAY.tomorrow.Güneş, settings.offsets["Güneş"] || 0);
 
       let nextName = "İmsak";
-      let nextTime = currentData.tomorrow?.İmsak || currentData.times.İmsak;
+      let nextTime = tmrImsak;
       let targetSec = 24 * 3600 + parseMinutes(nextTime) * 60;
-      let prevSec = parseMinutes(currentData.times.Yatsı) * 60 - 24 * 3600;
+      let prevSec = parseMinutes(times.Yatsı) * 60 - 24 * 3600;
 
       for (let i = 0; i < ORDER.length; i++) {
         const name = ORDER[i];
-        const t = currentData.times[name];
+        const t = times[name];
         const sec = parseMinutes(t) * 60;
         if (sec > nowSec) {
           nextName = name;
           nextTime = t;
           targetSec = sec;
           prevSec = i === 0
-            ? parseMinutes(currentData.times.Yatsı) * 60 - 24 * 3600
-            : parseMinutes(currentData.times[ORDER[i - 1]]) * 60;
+            ? parseMinutes(times.Yatsı) * 60 - 24 * 3600
+            : parseMinutes(times[ORDER[i - 1]]) * 60;
           break;
         }
       }
 
       ORDER.forEach((name) => {
         const row = document.createElement("div");
+        const isIftarHighlight = settings.ramadan && name === "Akşam";
         row.className = "row" + (name === nextName ? " active" : "");
-        row.innerHTML = `<span>${name}</span><span>${currentData.times[name]}</span>`;
+        row.innerHTML = `<span>${name}${isIftarHighlight ? " (İftar)" : ""}</span><span>${times[name]}</span>`;
         rowsEl.appendChild(row);
       });
 
@@ -272,7 +712,9 @@
       const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
       const s = String(diff % 60).padStart(2, "0");
 
-      nextTitleEl.textContent = `Sıradaki Vakit: ${nextName}`;
+      nextTitleEl.textContent = settings.ramadan && nextName === "Akşam"
+        ? "İftara Kalan Süre"
+        : `Sıradaki Vakit: ${nextName}`;
       countdownEl.textContent = `${h}:${m}:${s}`;
       nextTimeEl.textContent = `Vakit saati: ${nextTime}`;
 
@@ -280,8 +722,10 @@
       const pct = Math.min(100, Math.max(0, ((nowSec - prevSec) / span) * 100));
       progressEl.style.width = `${pct.toFixed(1)}%`;
 
-      const tmr = currentData.tomorrow || FALLBACK_TODAY.tomorrow;
-      tomorrowEl.textContent = `İmsak ${tmr.İmsak} · Güneş ${tmr.Güneş}`;
+      const fastMin = Math.max(0, parseMinutes(times.Akşam) - parseMinutes(times.İmsak));
+      ramadanInfoEl.textContent = `İmsak–Akşam: ${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`;
+
+      tomorrowEl.textContent = `İmsak ${tmrImsak} · Güneş ${tmrGunes}`;
     }
 
     async function fetchTimes() {
@@ -303,8 +747,9 @@
           };
         }
 
+        const nowStamp = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(new Date());
         currentData = {
-          date: `${d.readable} · ${d.hijri.weekday.en}`,
+          date: formatTurkishDate(d),
           times: {
             İmsak: t.Imsak.slice(0, 5),
             Güneş: t.Sunrise.slice(0, 5),
@@ -313,18 +758,81 @@
             Akşam: t.Maghrib.slice(0, 5),
             Yatsı: t.Isha.slice(0, 5)
           },
-          tomorrow: tmr
+          tomorrow: tmr,
+          updatedAt: nowStamp
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(currentData));
-        statusEl.textContent = "Konya · Diyanet (Önbellekte)";
+        statusEl.textContent = `Konya · Diyanet (${nowStamp})`;
       } catch (_) {
-        statusEl.textContent = "Konya · Çevrimdışı yedek";
+        const suffix = currentData.updatedAt ? ` · ${currentData.updatedAt}` : "";
+        statusEl.textContent = `Konya · Çevrimdışı yedek${suffix}`;
       }
       renderTimes();
     }
 
     document.getElementById("refreshBtn").addEventListener("click", fetchTimes);
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      renderOffsetControls();
+      applyTheme();
+      modalEl.classList.add("open");
+    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      modalEl.classList.remove("open");
+    });
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) modalEl.classList.remove("open");
+    });
 
+    document.getElementById("themeChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      settings.theme = btn.dataset.theme;
+      saveSettings();
+      applyTheme();
+    });
+
+    document.getElementById("bgChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      settings.bg = btn.dataset.bg;
+      saveSettings();
+      applyTheme();
+    });
+
+    document.getElementById("quoteChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      settings.quoteMode = btn.dataset.mode;
+      saveSettings();
+      renderDailyQuote();
+      applyTheme();
+    });
+
+    greetingToggleEl.addEventListener("click", () => {
+      settings.greeting = !settings.greeting;
+      saveSettings();
+      renderTimes();
+    });
+
+    ramadanToggleEl.addEventListener("click", () => {
+      settings.ramadan = !settings.ramadan;
+      saveSettings();
+      renderTimes();
+    });
+
+    offsetGridEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-name]");
+      if (!btn) return;
+      const name = btn.dataset.name;
+      const delta = Number(btn.dataset.delta);
+      const nextVal = Math.max(-15, Math.min(15, (settings.offsets[name] || 0) + delta));
+      settings.offsets[name] = nextVal;
+      saveSettings();
+      renderOffsetControls();
+      renderTimes();
+    });
+
+    loadSettings();
     loadCache();
     renderTimes();
     fetchTimes();

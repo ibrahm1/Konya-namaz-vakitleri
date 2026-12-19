@@ -68,23 +68,27 @@ jobs:
           PY
 
           python3 - << 'PY'
-          import glob, os
+          import glob
 
           matches = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
           assert matches, "MainActivity.java bulunamadı"
           path = matches[0]
           src = open(path, encoding="utf-8").read()
 
-          imports = """
-          import android.os.Build;
-          import android.os.Bundle;
-          import android.view.View;
-          import android.view.WindowInsets;
-          import android.view.WindowInsetsController;
-          """
-          for line in imports.strip().splitlines():
+          imports = [
+              "import android.os.Build;",
+              "import android.os.Bundle;",
+              "import android.view.View;",
+              "import android.view.WindowInsets;",
+              "import android.view.WindowInsetsController;"
+          ]
+          for line in imports:
               if line not in src:
-                  src = src.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\n" + line, 1)
+                  src = src.replace(
+                      "import com.getcapacitor.BridgeActivity;",
+                      "import com.getcapacitor.BridgeActivity;\n" + line,
+                      1
+                  )
 
           helper = """
               private void enableImmersiveMode() {
@@ -220,23 +224,26 @@ jobs:
               keystoreProps.load(new FileInputStream(keystorePropsFile))
           }
 
-          android.signingConfigs {
-              release {
-                  if (keystorePropsFile.exists()) {
-                      storeFile = file(keystorePropsFile.getProperty("storeFile"))
-                      storePassword = keystorePropsFile.getProperty("storePassword")
-                      keyAlias = keystorePropsFile.getProperty("keyAlias")
-                      keyPassword = keystorePropsFile.getProperty("keyPassword")
+          android {
+              signingConfigs {
+                  maybeCreate("release")
+                  release {
+                      if (keystorePropsFile.exists()) {
+                          storeFile = file(keystorePropsFile.getProperty("storeFile"))
+                          storePassword = keystoreProps.getProperty("storePassword")
+                          keyAlias = keystoreProps.getProperty("keyAlias")
+                          keyPassword = keystoreProps.getProperty("keyPassword")
+                      }
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig = signingConfigs.getByName("release")
                   }
               }
           }
-          android.buildTypes.configureEach { t ->
-              if (t.name == "release") {
-                  t.signingConfig = android.signingConfigs.release
-              }
-          }
           """
-          if "keystorePropsFile" not in src:
+          if 'maybeCreate("release")' not in src:
               src = src + "\n" + block
           open(path, "w", encoding="utf-8").write(src)
           PY

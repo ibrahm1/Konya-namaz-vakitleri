@@ -98,7 +98,7 @@
       height: 100dvh;
       padding: max(env(safe-area-inset-top), 10px) 13px calc(env(safe-area-inset-bottom) + 8px);
       display: grid;
-      grid-template-rows: auto auto minmax(0, 1.02fr) minmax(156px, 0.98fr) auto;
+      grid-template-rows: auto auto minmax(76px, 0.66fr) minmax(112px, 0.92fr) minmax(0, 1.18fr) auto;
       gap: 7px;
     }
 
@@ -186,6 +186,70 @@
 
     .next-card.urgent .progress > div { background: var(--warn); }
 
+    .edep-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 0;
+      overflow: hidden;
+      padding: 7px 10px;
+      background: linear-gradient(180deg, var(--bg-card), var(--accent-soft));
+    }
+
+    .edep-calligraphy {
+      font-family: "Snell Roundhand", "Edwardian Script ITC", "Lucida Handwriting", "Brush Script MT", "Segoe Script", cursive;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(1.38rem, 3.5vh, 1.9rem);
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      text-shadow: var(--text-shadow);
+      line-height: 1.12;
+      white-space: nowrap;
+      transform: skewX(-6deg);
+    }
+
+    .edep-sub {
+      font-size: clamp(0.56rem, 1.28vh, 0.7rem);
+      color: var(--muted);
+      letter-spacing: 0.004em;
+      font-weight: 600;
+      text-align: center;
+      text-shadow: var(--text-shadow);
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    body[data-edep="off"] .edep-card { display: none; }
+
+    .quote-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 11px 14px;
+      gap: 4px;
+      min-height: 0;
+    }
+
+    .quote-text {
+      font-size: clamp(0.95rem, 2.25vh, 1.14rem);
+      font-style: italic;
+      font-weight: 500;
+      line-height: 1.35;
+      text-shadow: var(--text-shadow);
+    }
+
+    .quote-src {
+      font-size: clamp(0.75rem, 1.65vh, 0.88rem);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
     .times-card {
       display: flex;
       flex-direction: column;
@@ -232,83 +296,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: clamp(0.82rem, 1.85vh, 0.96rem);
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .bottom-panel {
-      display: grid;
-      grid-template-rows: minmax(116px, 1.32fr) minmax(76px, 0.68fr);
-      gap: 7px;
-      min-height: 0;
-    }
-
-    .quote-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      pointer-events: none;
-      padding: 12px 15px;
       gap: 4px;
-    }
-
-    .quote-text {
-      font-size: clamp(0.96rem, 2.3vh, 1.15rem);
-      font-style: italic;
-      font-weight: 500;
-      line-height: 1.36;
-      text-shadow: var(--text-shadow);
-    }
-
-    .quote-src {
-      font-size: clamp(0.76rem, 1.7vh, 0.9rem);
+      font-size: clamp(0.8rem, 1.8vh, 0.94rem);
       color: var(--muted);
       font-weight: 500;
     }
-
-    .edep-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      min-height: 0;
-      overflow: hidden;
-      padding: 7px 10px;
-      background: linear-gradient(180deg, var(--bg-card), var(--accent-soft));
-    }
-
-    .edep-calligraphy {
-      font-family: "Lucida Handwriting", "Brush Script MT", "Segoe Script", Georgia, serif;
-      font-style: italic;
-      font-weight: 600;
-      font-size: clamp(1.24rem, 3.2vh, 1.72rem);
-      letter-spacing: 0.03em;
-      color: var(--accent);
-      text-shadow: var(--text-shadow);
-      line-height: 1.15;
-      white-space: nowrap;
-    }
-
-    .edep-sub {
-      font-size: clamp(0.66rem, 1.45vh, 0.78rem);
-      color: var(--muted);
-      letter-spacing: 0.02em;
-      font-weight: 600;
-      text-align: center;
-      text-shadow: var(--text-shadow);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    body[data-edep="off"] .edep-card { display: none; }
-    body[data-edep="off"] .bottom-panel { grid-template-rows: 1fr; }
 
     .footer {
       display: flex;
@@ -478,6 +470,16 @@
       <div class="progress"><div id="progressBar"></div></div>
     </section>
 
+    <section class="card edep-card" aria-label="Edep Yâ Hû">
+      <div class="edep-calligraphy">Edep Yâ Hû</div>
+      <div class="edep-sub">Hâdimü'l-Fukarâ Abdullah Baba · Konya Mevlevî Dergâhı</div>
+    </section>
+
+    <section class="card quote-card" aria-label="Günün Sözü">
+      <div class="quote-text" id="quoteText">“Veren el, alan elden üstündür.”</div>
+      <div class="quote-src" id="quoteSrc">Buhârî, Zekât 18</div>
+    </section>
+
     <section class="card times-card">
       <div id="rows"></div>
       <div class="ramadan-bar">
@@ -487,17 +489,6 @@
       <div class="tomorrow">
         <span>Yarın</span>
         <span id="tomorrowText">İmsak --:-- · Güneş --:--</span>
-      </div>
-    </section>
-
-    <section class="bottom-panel">
-      <div class="card quote-card" aria-label="Günün Sözü">
-        <div class="quote-text" id="quoteText">“Veren el, alan elden üstündür.”</div>
-        <div class="quote-src" id="quoteSrc">Buhârî, Zekât 18</div>
-      </div>
-      <div class="card edep-card" aria-label="Edep Yâ Hû">
-        <div class="edep-calligraphy">Edep Yâ Hû</div>
-        <div class="edep-sub">Hâdimü'l-Fukarâ Abdullah Baba · Konya Mevlevî Dergâhı</div>
       </div>
     </section>
 
@@ -609,7 +600,7 @@
 
   <script>
     const STORAGE_KEY = "konya_vakitler_cache_v1";
-    const SETTINGS_KEY = "konya_vakitler_settings_v6";
+    const SETTINGS_KEY = "konya_vakitler_settings_v8";
     const CUSTOM_BG_KEY = "konya_custom_bg_v1";
     const ORDER = ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"];
     const HIJRI_MONTHS_TR = {

@@ -27,18 +27,6 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: ONE-TIME Generate Keystore
-        env:
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias "$KEY_ALIAS" -storepass "$STORE_PASSWORD" -keypass "$KEY_PASSWORD" -dname "CN=Ibrahim, OU=Konya, O=Konya, L=Konya, S=Konya, C=TR"
-          echo "===KEYSTORE_START==="
-          base64 -w 0 release.jks
-          echo ""
-          echo "===KEYSTORE_END==="
-
       - name: Create Capacitor WebView project
         run: |
           mkdir -p app_src/www
@@ -122,17 +110,72 @@ jobs:
                               f.write(data)
           PY
 
-      - name: Build Debug APK
+      - name: Decode release keystore
         env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > app_src/android/app/release.jks
+          test -s app_src/android/app/release.jks
+
+      - name: Configure signing and build Release APK
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
+          cat << EOF > app_src/android/keystore.properties
+          storeFile=release.jks
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+          python3 - << 'PY'
+          path = "app_src/android/app/build.gradle"
+          src = open(path, encoding="utf-8").read()
+
+          signing_block = """
+              signingConfigs {
+                  release {
+                      def propsFile = rootProject.file("keystore.properties")
+                      if (propsFile.exists()) {
+                          def props = new Properties()
+                          props.load(new FileInputStream(propsFile))
+                          storeFile file(props['storeFile'])
+                          storePassword props['storePassword']
+                          keyAlias props['keyAlias']
+                          keyPassword props['keyPassword']
+                      }
+                  }
+              }
+          """
+
+          if "signingConfigs {" not in src and "buildTypes {" in src:
+              src = src.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
+
+          if "release {" in src and "signingConfig signingConfigs.release" not in src:
+              src = src.replace(
+                  "release {",
+                  "release {\n                signingConfig signingConfigs.release",
+                  1,
+              )
+
+          open(path, "w", encoding="utf-8").write(src)
+          PY
+
           cd app_src/android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Upload APK artifact
+      - name: Clean up temporary signing files
+        if: always()
+        run: |
+          rm -f app_src/android/app/release.jks app_src/android/keystore.properties
+
+      - name: Upload Release APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Konya-Namaz-Vakitleri-APK
-          path: app_src/android/app/build/outputs/apk/debug/app-debug.apk
+          name: Konya-Namaz-Vakitleri-Release-APK
+          path: app_src/android/app/build/outputs/apk/release/app-release.apk

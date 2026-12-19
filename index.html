@@ -6,31 +6,36 @@
   <title>Konya Namaz Vakitleri</title>
   <style>
     :root {
-      --bg-card: rgba(14, 24, 19, 0.62);
-      --border: rgba(255, 255, 255, 0.16);
-      --text: #f3f7f5;
-      --muted: rgba(243, 247, 245, 0.78);
+      --glass-alpha: 0.36;
+      --bg-card: rgba(14, 24, 19, var(--glass-alpha));
+      --border: rgba(255, 255, 255, 0.22);
+      --text: #f6faf8;
+      --muted: rgba(246, 250, 248, 0.86);
       --accent: #34d399;
-      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-soft: rgba(52, 211, 153, 0.18);
       --warn: #f59e0b;
       --modal-bg: #101c17;
-      --btn-bg: rgba(255, 255, 255, 0.08);
-      --bg-blur: 2px;
-      --veil-color: rgba(8, 16, 12, 0.45);
+      --btn-bg: rgba(14, 24, 19, 0.58);
+      --header-bg: rgba(10, 19, 15, 0.42);
+      --bg-blur: 1px;
+      --veil-color: rgba(8, 16, 12, 0.24);
       --tint-color: rgba(16, 185, 129, 0.08);
-      --glass-blur: 14px;
+      --glass-blur: 7px;
+      --text-shadow: 0 1px 8px rgba(0, 0, 0, 0.62);
     }
 
     body[data-theme="light"] {
-      --bg-card: rgba(255, 255, 255, 0.72);
-      --border: rgba(15, 31, 24, 0.14);
-      --text: #0f1f18;
-      --muted: rgba(15, 31, 24, 0.74);
-      --accent: #059669;
-      --accent-soft: rgba(5, 150, 105, 0.14);
+      --bg-card: rgba(255, 255, 255, var(--glass-alpha));
+      --border: rgba(15, 31, 24, 0.18);
+      --text: #0c1c15;
+      --muted: rgba(12, 28, 21, 0.84);
+      --accent: #047857;
+      --accent-soft: rgba(4, 120, 87, 0.16);
       --modal-bg: #f3f8f5;
-      --btn-bg: rgba(15, 31, 24, 0.06);
-      --veil-color: rgba(244, 249, 246, 0.42);
+      --btn-bg: rgba(255, 255, 255, 0.68);
+      --header-bg: rgba(255, 255, 255, 0.52);
+      --veil-color: rgba(244, 249, 246, 0.18);
+      --text-shadow: 0 1px 6px rgba(255, 255, 255, 0.82);
     }
 
     body[data-tint="amber"] { --tint-color: rgba(245, 158, 11, 0.14); }
@@ -50,21 +55,24 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      font-family: system-ui, -apple-system, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       background: #0b1410;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     .bg-layer {
       position: fixed;
-      inset: -18px;
+      inset: -14px;
       z-index: 0;
       background-position: center;
       background-size: cover;
       background-repeat: no-repeat;
-      filter: blur(var(--bg-blur));
-      transform: scale(1.04);
-      transition: filter 0.25s ease;
+      filter: blur(var(--bg-blur)) contrast(1.05);
+      transform: scale(1.03) translateZ(0);
+      transition: filter 0.2s ease;
     }
 
     .bg-veil {
@@ -88,38 +96,49 @@
       position: relative;
       z-index: 3;
       height: 100dvh;
-      padding: calc(env(safe-area-inset-top) + 8px) 13px calc(env(safe-area-inset-bottom) + 8px);
+      padding: max(env(safe-area-inset-top), 10px) 13px calc(env(safe-area-inset-bottom) + 8px);
       display: grid;
-      grid-template-rows: auto auto minmax(0, 1.15fr) minmax(0, 0.85fr) auto;
+      grid-template-rows: auto auto minmax(0, 1.02fr) minmax(156px, 0.98fr) auto;
       gap: 7px;
     }
 
     .header {
       text-align: center;
-      line-height: 1.22;
+      line-height: 1.28;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 12px;
+      border-radius: 16px;
+      background: var(--header-bg);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      transform: translateZ(0);
     }
 
-    .header .date {
-      font-size: clamp(0.82rem, 2.05vh, 0.98rem);
-      color: var(--muted);
-    }
-
+    .header .date,
     .header .greeting {
-      margin-top: 2px;
-      font-size: clamp(0.98rem, 2.55vh, 1.2rem);
-      color: var(--accent);
+      font-size: clamp(1.04rem, 2.6vh, 1.24rem);
       font-weight: 600;
+      letter-spacing: 0.01em;
+      text-shadow: var(--text-shadow);
     }
+
+    .header .date { color: var(--text); }
+    .header .greeting { color: var(--accent); }
 
     body[data-greeting="off"] .header .greeting { display: none; }
 
     .card {
       background: var(--bg-card);
-      backdrop-filter: blur(var(--glass-blur)) saturate(135%);
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(135%);
+      backdrop-filter: blur(var(--glass-blur)) saturate(125%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(125%);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 9px 13px;
+      transform: translateZ(0);
     }
 
     .next-card {
@@ -129,27 +148,26 @@
       gap: 3px;
     }
 
-    .next-card.urgent {
-      border-color: rgba(245, 158, 11, 0.65);
-    }
+    .next-card.urgent { border-color: rgba(245, 158, 11, 0.72); }
 
-    .next-title { font-size: clamp(0.95rem, 2.3vh, 1.15rem); font-weight: 500; }
+    .next-title { font-size: clamp(0.98rem, 2.35vh, 1.18rem); font-weight: 600; text-shadow: var(--text-shadow); }
 
     .countdown {
-      font-size: clamp(2rem, 5.8vh, 3.15rem);
+      font-size: clamp(2.05rem, 5.8vh, 3.2rem);
       font-weight: 700;
       letter-spacing: 0.04em;
       line-height: 1.05;
       font-variant-numeric: tabular-nums;
+      text-shadow: var(--text-shadow);
     }
 
-    .next-sub { font-size: clamp(0.8rem, 1.9vh, 0.94rem); color: var(--muted); }
+    .next-sub { font-size: clamp(0.84rem, 1.95vh, 0.98rem); color: var(--muted); font-weight: 500; }
 
     .progress {
       width: 100%;
       height: 4px;
       border-radius: 999px;
-      background: rgba(128, 128, 128, 0.24);
+      background: rgba(128, 128, 128, 0.28);
       overflow: hidden;
       margin-top: 3px;
     }
@@ -177,15 +195,16 @@
       padding: 3px 8px;
       border-radius: 10px;
       border-left: 3px solid transparent;
-      font-size: clamp(0.98rem, 2.35vh, 1.16rem);
+      font-size: clamp(1rem, 2.35vh, 1.18rem);
       font-variant-numeric: tabular-nums;
+      text-shadow: var(--text-shadow);
     }
 
     .row.active {
       color: var(--accent);
       background: var(--accent-soft);
       border-left-color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .ramadan-bar {
@@ -194,9 +213,9 @@
       padding-top: 5px;
       border-top: 1px dashed var(--border);
       justify-content: space-between;
-      font-size: clamp(0.74rem, 1.7vh, 0.88rem);
+      font-size: clamp(0.78rem, 1.75vh, 0.92rem);
       color: var(--accent);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     body[data-ramadan="on"] .ramadan-bar { display: flex; }
@@ -209,33 +228,41 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: clamp(0.76rem, 1.8vh, 0.92rem);
+      font-size: clamp(0.82rem, 1.85vh, 0.96rem);
       color: var(--muted);
+      font-weight: 500;
     }
 
     .bottom-panel {
       display: grid;
-      grid-template-rows: auto 1fr;
+      grid-template-rows: minmax(126px, 1.38fr) minmax(72px, 0.62fr);
       gap: 7px;
       min-height: 0;
     }
 
     .quote-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
       text-align: center;
       pointer-events: none;
-      padding: 9px 12px;
+      padding: 13px 15px;
+      gap: 5px;
     }
 
     .quote-text {
-      font-size: clamp(0.86rem, 2.05vh, 1.02rem);
+      font-size: clamp(0.98rem, 2.4vh, 1.18rem);
       font-style: italic;
-      line-height: 1.28;
+      font-weight: 500;
+      line-height: 1.4;
+      text-shadow: var(--text-shadow);
     }
 
     .quote-src {
-      margin-top: 2px;
-      font-size: clamp(0.7rem, 1.6vh, 0.82rem);
+      font-size: clamp(0.78rem, 1.75vh, 0.92rem);
       color: var(--muted);
+      font-weight: 500;
     }
 
     .edep-card {
@@ -243,7 +270,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       min-height: 0;
       padding: 8px 12px;
       background: linear-gradient(180deg, var(--bg-card), var(--accent-soft));
@@ -253,18 +280,20 @@
       font-family: "Lucida Handwriting", "Brush Script MT", "Segoe Script", Georgia, serif;
       font-style: italic;
       font-weight: 600;
-      font-size: clamp(1.5rem, 4.3vh, 2.3rem);
-      letter-spacing: 0.06em;
+      font-size: clamp(1.45rem, 3.9vh, 2.15rem);
+      letter-spacing: 0.05em;
       color: var(--accent);
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
-      line-height: 1.15;
+      text-shadow: var(--text-shadow);
+      line-height: 1.12;
     }
 
     .edep-sub {
-      font-size: clamp(0.72rem, 1.65vh, 0.84rem);
+      font-size: clamp(0.74rem, 1.65vh, 0.88rem);
       color: var(--muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-weight: 600;
+      text-align: center;
+      text-shadow: var(--text-shadow);
     }
 
     body[data-edep="off"] .edep-card { display: none; }
@@ -275,9 +304,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: clamp(0.74rem, 1.75vh, 0.86rem);
-      color: var(--muted);
+      font-size: clamp(0.78rem, 1.8vh, 0.9rem);
+      color: var(--text);
+      font-weight: 500;
       padding: 0 3px;
+      text-shadow: var(--text-shadow);
     }
 
     .footer-actions { display: flex; gap: 6px; }
@@ -287,8 +318,9 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 4px 10px;
+      padding: 5px 10px;
       font-size: inherit;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -320,8 +352,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-weight: 600;
-      font-size: 1.04rem;
+      font-weight: 700;
+      font-size: 1.06rem;
     }
 
     .setting-group {
@@ -332,12 +364,16 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .setting-label { font-size: 0.84rem; color: var(--muted); }
+    .setting-label { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
 
     .chip-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
+    }
+
+    .chip-row.two {
+      grid-template-columns: repeat(2, 1fr);
     }
 
     .chip {
@@ -346,14 +382,14 @@
       border: 1px solid var(--border);
       background: var(--btn-bg);
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.84rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
     .chip.active {
       border-color: var(--accent);
       color: var(--accent);
-      font-weight: 600;
     }
 
     .slider-row {
@@ -362,6 +398,7 @@
       align-items: center;
       gap: 10px;
       font-size: 0.84rem;
+      font-weight: 600;
     }
 
     input[type="range"] { width: 100%; accent-color: var(--accent); }
@@ -400,6 +437,7 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.88rem;
+      font-weight: 600;
     }
   </style>
 </head>
@@ -440,13 +478,14 @@
       </div>
       <div class="card edep-card" aria-label="Edep Yâ Hû">
         <div class="edep-calligraphy">Edep Yâ Hû</div>
-        <div class="edep-sub">Mevlevî Âsitânesi · Konya</div>
+        <div class="edep-sub">Hâdimü'l-Fukarâ Abdullah Baba · Konya Mevlevî Dergâhı</div>
       </div>
     </section>
 
     <footer class="footer">
-      <span id="statusText">Konya · Diyanet</span>
+      <span id="statusText">Konya · Diyanet · v1.1</span>
       <div class="footer-actions">
+        <button class="btn" id="glassQuickBtn" type="button" title="Cam Yoğunluğu">Cam</button>
         <button class="btn" id="settingsBtn" type="button">Ayarlar</button>
         <button class="btn" id="refreshBtn" type="button">Yenile</button>
       </div>
@@ -456,7 +495,7 @@
   <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="Ayarlar">
     <div class="modal">
       <div class="modal-head">
-        <span>Ayarlar</span>
+        <span>Ayarlar · v1.1</span>
         <button class="btn" id="closeSettingsBtn" type="button">Kapat</button>
       </div>
 
@@ -479,8 +518,8 @@
           <button class="chip" data-bg="sema" type="button">Semazen</button>
           <button class="chip" data-bg="calligraphy" type="button">Hat</button>
         </div>
-        <div style="display:flex;gap:6px;margin-top:2px;">
-          <label class="btn" style="flex:1;text-align:center;">
+        <div class="chip-row two" style="margin-top:2px;">
+          <label class="btn" style="text-align:center;">
             Özel Resim Seç
             <input type="file" id="customBgInput" accept="image/*" style="display:none;" />
           </label>
@@ -489,14 +528,22 @@
       </div>
 
       <div class="setting-group">
-        <div class="setting-label">Arka Plan Bulanıklık, Koyu/Açık Perde ve Ton</div>
-        <div class="slider-row">
-          <input type="range" id="blurSlider" min="0" max="16" step="1" value="2" />
-          <span id="blurVal">2px</span>
+        <div class="setting-label">Buzlu Cam Yoğunluğu, Perde ve Bulanıklık</div>
+        <div class="chip-row two" id="glassPresets">
+          <button class="chip" data-glass="22" type="button">Net Cam (%22)</button>
+          <button class="chip" data-glass="48" type="button">Buzlu Cam (%48)</button>
         </div>
         <div class="slider-row">
-          <input type="range" id="veilSlider" min="15" max="85" step="5" value="45" />
-          <span id="veilVal">45%</span>
+          <input type="range" id="glassSlider" min="5" max="85" step="5" value="36" />
+          <span id="glassVal">36%</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="blurSlider" min="0" max="14" step="1" value="1" />
+          <span id="blurVal">1px</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="veilSlider" min="0" max="75" step="5" value="24" />
+          <span id="veilVal">24%</span>
         </div>
         <div class="chip-row" id="tintChips">
           <button class="chip" data-tint="emerald" type="button">Zümrüt Ton</button>
@@ -544,7 +591,7 @@
 
   <script>
     const STORAGE_KEY = "konya_vakitler_cache_v1";
-    const SETTINGS_KEY = "konya_vakitler_settings_v2";
+    const SETTINGS_KEY = "konya_vakitler_settings_v4";
     const CUSTOM_BG_KEY = "konya_custom_bg_v1";
     const ORDER = ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"];
     const HIJRI_MONTHS_TR = {
@@ -564,8 +611,9 @@
       theme: "dark",
       bg: "emerald",
       tint: "emerald",
-      blur: 2,
-      veil: 45,
+      glass: 36,
+      blur: 1,
+      veil: 24,
       ramadan: false,
       greeting: true,
       edep: true,
@@ -637,10 +685,13 @@
     const greetingToggleEl = document.getElementById("greetingToggle");
     const edepToggleEl = document.getElementById("edepToggle");
     const offsetGridEl = document.getElementById("offsetGrid");
+    const glassSliderEl = document.getElementById("glassSlider");
     const blurSliderEl = document.getElementById("blurSlider");
     const veilSliderEl = document.getElementById("veilSlider");
+    const glassValEl = document.getElementById("glassVal");
     const blurValEl = document.getElementById("blurVal");
     const veilValEl = document.getElementById("veilVal");
+    const glassQuickBtnEl = document.getElementById("glassQuickBtn");
 
     let currentData = FALLBACK_TODAY;
     let settings = structuredClone(DEFAULT_SETTINGS);
@@ -724,16 +775,23 @@
         : (SCENE_SVG[settings.bg] || SCENE_SVG.emerald);
       bgLayerEl.style.backgroundImage = `url("${bgUrl}")`;
 
-      const veilAlpha = Math.min(0.85, Math.max(0.15, Number(settings.veil) / 100));
+      const glassAlpha = Math.min(0.85, Math.max(0.05, Number(settings.glass) / 100));
+      const veilAlpha = Math.min(0.75, Math.max(0, Number(settings.veil) / 100));
+      document.documentElement.style.setProperty("--glass-alpha", glassAlpha.toFixed(2));
+      document.documentElement.style.setProperty("--glass-blur", `${Math.max(2, Math.round(settings.blur * 4 + 3))}px`);
+      document.documentElement.style.setProperty("--bg-blur", `${settings.blur}px`);
+
       bgVeilEl.style.background = activeTheme === "light"
         ? `rgba(244, 249, 246, ${veilAlpha.toFixed(2)})`
         : `rgba(8, 16, 12, ${veilAlpha.toFixed(2)})`;
 
-      document.documentElement.style.setProperty("--bg-blur", `${settings.blur}px`);
+      glassSliderEl.value = settings.glass;
       blurSliderEl.value = settings.blur;
       veilSliderEl.value = settings.veil;
+      glassValEl.textContent = `${settings.glass}%`;
       blurValEl.textContent = `${settings.blur}px`;
       veilValEl.textContent = `${settings.veil}%`;
+      glassQuickBtnEl.textContent = `Cam %${settings.glass}`;
 
       ramadanToggleEl.textContent = settings.ramadan ? "Açık" : "Kapalı";
       greetingToggleEl.textContent = settings.greeting ? "Açık" : "Kapalı";
@@ -743,6 +801,7 @@
       document.querySelectorAll("#bgChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.bg === settings.bg));
       document.querySelectorAll("#tintChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.tint === settings.tint));
       document.querySelectorAll("#quoteChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.mode === settings.quoteMode));
+      document.querySelectorAll("#glassPresets .chip").forEach((el) => el.classList.toggle("active", Number(el.dataset.glass) === Number(settings.glass)));
     }
 
     function renderOffsetControls() {
@@ -836,7 +895,7 @@
     }
 
     async function fetchTimes() {
-      statusEl.textContent = "Konya · Güncelleniyor...";
+      statusEl.textContent = "Konya · Güncelleniyor... · v1.1";
       try {
         const res = await fetch("https://api.aladhan.com/v1/timingsByCity?city=Konya&country=Turkey&method=13");
         if (!res.ok) throw new Error("HTTP");
@@ -862,13 +921,27 @@
           updatedAt: nowStamp
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(currentData));
-        statusEl.textContent = `Konya · Diyanet (${nowStamp})`;
+        statusEl.textContent = `Konya · Diyanet (${nowStamp}) · v1.1`;
       } catch (_) {
         const suffix = currentData.updatedAt ? ` · ${currentData.updatedAt}` : "";
-        statusEl.textContent = `Konya · Çevrimdışı yedek${suffix}`;
+        statusEl.textContent = `Konya · Çevrimdışı yedek${suffix} · v1.1`;
       }
       renderTimes();
     }
+
+    glassQuickBtnEl.addEventListener("click", () => {
+      settings.glass = settings.glass <= 25 ? 48 : 22;
+      saveSettings();
+      applyTheme();
+    });
+
+    document.getElementById("glassPresets").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      settings.glass = Number(btn.dataset.glass);
+      saveSettings();
+      applyTheme();
+    });
 
     document.getElementById("refreshBtn").addEventListener("click", fetchTimes);
     document.getElementById("settingsBtn").addEventListener("click", () => {
@@ -904,6 +977,10 @@
       saveSettings(); renderDailyQuote(); applyTheme();
     });
 
+    glassSliderEl.addEventListener("input", () => {
+      settings.glass = Number(glassSliderEl.value);
+      saveSettings(); applyTheme();
+    });
     blurSliderEl.addEventListener("input", () => {
       settings.blur = Number(blurSliderEl.value);
       saveSettings(); applyTheme();

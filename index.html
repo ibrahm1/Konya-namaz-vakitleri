@@ -6,45 +6,37 @@
   <title>Konya Namaz Vakitleri</title>
   <style>
     :root {
-      --bg-card: rgba(16, 24, 20, 0.58);
-      --border: rgba(255, 255, 255, 0.14);
+      --bg-card: rgba(14, 24, 19, 0.62);
+      --border: rgba(255, 255, 255, 0.16);
       --text: #f3f7f5;
-      --muted: rgba(243, 247, 245, 0.76);
+      --muted: rgba(243, 247, 245, 0.78);
       --accent: #34d399;
-      --accent-soft: rgba(52, 211, 153, 0.14);
-      --modal-bg: #111d18;
-      --btn-bg: rgba(255, 255, 255, 0.06);
-      --bg-image: #0e1713 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23162b22'/%3E%3Cstop offset='100%25' stop-color='%230b1410'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23g)'/%3E%3Ccircle cx='200' cy='380' r='220' fill='%231f4d3a' opacity='0.22'/%3E%3C/svg%3E") center / cover no-repeat;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --warn: #f59e0b;
+      --modal-bg: #101c17;
+      --btn-bg: rgba(255, 255, 255, 0.08);
+      --bg-blur: 2px;
+      --veil-color: rgba(8, 16, 12, 0.45);
+      --tint-color: rgba(16, 185, 129, 0.08);
+      --glass-blur: 14px;
     }
 
     body[data-theme="light"] {
-      --bg-card: rgba(255, 255, 255, 0.78);
-      --border: rgba(15, 23, 42, 0.12);
+      --bg-card: rgba(255, 255, 255, 0.72);
+      --border: rgba(15, 31, 24, 0.14);
       --text: #0f1f18;
-      --muted: rgba(15, 31, 24, 0.72);
+      --muted: rgba(15, 31, 24, 0.74);
       --accent: #059669;
-      --accent-soft: rgba(5, 150, 105, 0.13);
-      --modal-bg: #f4f8f6;
-      --btn-bg: rgba(15, 31, 24, 0.05);
+      --accent-soft: rgba(5, 150, 105, 0.14);
+      --modal-bg: #f3f8f5;
+      --btn-bg: rgba(15, 31, 24, 0.06);
+      --veil-color: rgba(244, 249, 246, 0.42);
     }
 
-    body[data-bg="emerald"] {
-      --bg-image: #0e1713 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23162b22'/%3E%3Cstop offset='100%25' stop-color='%230b1410'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23g)'/%3E%3Ccircle cx='200' cy='380' r='220' fill='%231f4d3a' opacity='0.22'/%3E%3C/svg%3E") center / cover no-repeat;
-    }
-
-    body[data-bg="navy"] {
-      --bg-image: linear-gradient(180deg, #102033 0%, #09121e 100%);
-    }
-
-    body[data-bg="gradient"] {
-      --bg-image: radial-gradient(circle at 50% 18%, #1d4a3a 0%, #0f1d18 55%, #070d0b 100%);
-    }
-
-    body[data-theme="light"][data-bg="emerald"],
-    body[data-theme="light"][data-bg="navy"],
-    body[data-theme="light"][data-bg="gradient"] {
-      --bg-image: linear-gradient(180deg, #e7f2ec 0%, #d5e6dd 100%);
-    }
+    body[data-tint="amber"] { --tint-color: rgba(245, 158, 11, 0.14); }
+    body[data-tint="emerald"] { --tint-color: rgba(16, 185, 129, 0.13); }
+    body[data-tint="navy"] { --tint-color: rgba(30, 64, 175, 0.16); }
+    body[data-tint="none"] { --tint-color: transparent; }
 
     * {
       box-sizing: border-box;
@@ -60,80 +52,106 @@
       overflow: hidden;
       font-family: system-ui, -apple-system, Roboto, sans-serif;
       color: var(--text);
-      background: var(--bg-image);
+      background: #0b1410;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: -18px;
+      z-index: 0;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      filter: blur(var(--bg-blur));
+      transform: scale(1.04);
+      transition: filter 0.25s ease;
+    }
+
+    .bg-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: var(--veil-color);
+      pointer-events: none;
+    }
+
+    .bg-tint {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      background: var(--tint-color);
+      mix-blend-mode: soft-light;
+      pointer-events: none;
     }
 
     .app {
+      position: relative;
+      z-index: 3;
       height: 100dvh;
-      padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 10px);
+      padding: calc(env(safe-area-inset-top) + 8px) 13px calc(env(safe-area-inset-bottom) + 8px);
       display: grid;
-      grid-template-rows: auto auto 1fr auto auto;
-      gap: 8px;
+      grid-template-rows: auto auto minmax(0, 1.15fr) minmax(0, 0.85fr) auto;
+      gap: 7px;
     }
 
     .header {
       text-align: center;
-      line-height: 1.25;
+      line-height: 1.22;
     }
 
     .header .date {
-      font-size: clamp(0.85rem, 2.2vh, 1rem);
+      font-size: clamp(0.82rem, 2.05vh, 0.98rem);
       color: var(--muted);
     }
 
     .header .greeting {
-      margin-top: 3px;
-      font-size: clamp(0.98rem, 2.6vh, 1.22rem);
+      margin-top: 2px;
+      font-size: clamp(0.98rem, 2.55vh, 1.2rem);
       color: var(--accent);
       font-weight: 600;
-      letter-spacing: 0.02em;
     }
 
-    body[data-greeting="off"] .header .greeting {
-      display: none;
-    }
+    body[data-greeting="off"] .header .greeting { display: none; }
 
     .card {
       background: var(--bg-card);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(var(--glass-blur)) saturate(135%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(135%);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 10px 14px;
+      padding: 9px 13px;
     }
 
     .next-card {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
     }
 
-    .next-title {
-      font-size: clamp(1rem, 2.5vh, 1.2rem);
-      font-weight: 500;
-      color: var(--text);
+    .next-card.urgent {
+      border-color: rgba(245, 158, 11, 0.65);
     }
+
+    .next-title { font-size: clamp(0.95rem, 2.3vh, 1.15rem); font-weight: 500; }
 
     .countdown {
-      font-size: clamp(2.1rem, 6.2vh, 3.3rem);
+      font-size: clamp(2rem, 5.8vh, 3.15rem);
       font-weight: 700;
       letter-spacing: 0.04em;
       line-height: 1.05;
       font-variant-numeric: tabular-nums;
     }
 
-    .next-sub {
-      font-size: clamp(0.82rem, 2vh, 0.96rem);
-      color: var(--muted);
-    }
+    .next-sub { font-size: clamp(0.8rem, 1.9vh, 0.94rem); color: var(--muted); }
 
     .progress {
       width: 100%;
       height: 4px;
       border-radius: 999px;
-      background: rgba(128, 128, 128, 0.22);
+      background: rgba(128, 128, 128, 0.24);
       overflow: hidden;
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
     .progress > div {
@@ -142,6 +160,8 @@
       background: var(--accent);
       transition: width 0.4s linear;
     }
+
+    .next-card.urgent .progress > div { background: var(--warn); }
 
     .times-card {
       display: flex;
@@ -154,10 +174,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 10px;
       border-left: 3px solid transparent;
-      font-size: clamp(1rem, 2.5vh, 1.2rem);
+      font-size: clamp(0.98rem, 2.35vh, 1.16rem);
       font-variant-numeric: tabular-nums;
     }
 
@@ -170,63 +190,97 @@
 
     .ramadan-bar {
       display: none;
-      margin-top: 4px;
-      padding-top: 6px;
+      margin-top: 3px;
+      padding-top: 5px;
       border-top: 1px dashed var(--border);
       justify-content: space-between;
-      font-size: clamp(0.76rem, 1.8vh, 0.9rem);
+      font-size: clamp(0.74rem, 1.7vh, 0.88rem);
       color: var(--accent);
       font-weight: 500;
     }
 
-    body[data-ramadan="on"] .ramadan-bar {
-      display: flex;
-    }
+    body[data-ramadan="on"] .ramadan-bar { display: flex; }
 
     .tomorrow {
-      margin-top: 6px;
-      padding-top: 7px;
+      margin-top: 5px;
+      padding-top: 6px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: clamp(0.78rem, 1.9vh, 0.94rem);
+      font-size: clamp(0.76rem, 1.8vh, 0.92rem);
       color: var(--muted);
+    }
+
+    .bottom-panel {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 7px;
+      min-height: 0;
     }
 
     .quote-card {
       text-align: center;
-      cursor: default;
       pointer-events: none;
+      padding: 9px 12px;
     }
 
     .quote-text {
-      font-size: clamp(0.86rem, 2.1vh, 1.02rem);
+      font-size: clamp(0.86rem, 2.05vh, 1.02rem);
       font-style: italic;
-      line-height: 1.3;
+      line-height: 1.28;
     }
 
     .quote-src {
-      margin-top: 3px;
-      font-size: clamp(0.72rem, 1.7vh, 0.85rem);
+      margin-top: 2px;
+      font-size: clamp(0.7rem, 1.6vh, 0.82rem);
       color: var(--muted);
     }
+
+    .edep-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 0;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, var(--bg-card), var(--accent-soft));
+    }
+
+    .edep-calligraphy {
+      font-family: "Lucida Handwriting", "Brush Script MT", "Segoe Script", Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(1.5rem, 4.3vh, 2.3rem);
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
+      line-height: 1.15;
+    }
+
+    .edep-sub {
+      font-size: clamp(0.72rem, 1.65vh, 0.84rem);
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    body[data-edep="off"] .edep-card { display: none; }
+    body[data-edep="off"] .bottom-panel { grid-template-rows: 1fr; }
 
     .footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: clamp(0.75rem, 1.8vh, 0.88rem);
+      font-size: clamp(0.74rem, 1.75vh, 0.86rem);
       color: var(--muted);
-      padding: 0 4px;
+      padding: 0 3px;
     }
 
-    .footer-actions {
-      display: flex;
-      gap: 6px;
-    }
+    .footer-actions { display: flex; gap: 6px; }
 
     .btn {
       background: var(--btn-bg);
@@ -241,27 +295,25 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.62);
       display: none;
       align-items: flex-end;
       z-index: 50;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       width: 100%;
-      max-height: 82dvh;
+      max-height: 86dvh;
       overflow-y: auto;
       background: var(--modal-bg);
       border-top: 1px solid var(--border);
       border-radius: 20px 20px 0 0;
-      padding: 16px 16px calc(env(safe-area-inset-bottom) + 18px);
+      padding: 15px 15px calc(env(safe-area-inset-bottom) + 18px);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .modal-head {
@@ -269,21 +321,18 @@
       justify-content: space-between;
       align-items: center;
       font-weight: 600;
-      font-size: 1.05rem;
+      font-size: 1.04rem;
     }
 
     .setting-group {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      padding-bottom: 10px;
+      padding-bottom: 9px;
       border-bottom: 1px solid var(--border);
     }
 
-    .setting-label {
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
+    .setting-label { font-size: 0.84rem; color: var(--muted); }
 
     .chip-row {
       display: grid;
@@ -297,7 +346,7 @@
       border: 1px solid var(--border);
       background: var(--btn-bg);
       color: var(--text);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       cursor: pointer;
     }
 
@@ -306,6 +355,16 @@
       color: var(--accent);
       font-weight: 600;
     }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
 
     .offset-grid {
       display: grid;
@@ -321,14 +380,10 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--btn-bg);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
 
-    .stepper {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .stepper { display: flex; align-items: center; gap: 5px; }
 
     .stepper button {
       width: 24px;
@@ -344,18 +399,22 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
   </style>
 </head>
-<body data-theme="dark" data-bg="emerald" data-ramadan="off" data-greeting="on">
+<body data-theme="dark" data-bg="emerald" data-tint="emerald" data-ramadan="off" data-greeting="on" data-edep="on">
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="bg-veil" id="bgVeil"></div>
+  <div class="bg-tint"></div>
+
   <main class="app">
     <header class="header">
       <div class="date" id="dateText">19 Aralık 2026 Cumartesi</div>
       <div class="greeting" id="greetingText">Hayırlı akşamlar dervişan</div>
     </header>
 
-    <section class="card next-card">
+    <section class="card next-card" id="nextCard">
       <div class="next-title" id="nextTitle">Sıradaki Vakit: İmsak</div>
       <div class="countdown" id="countdown">--:--:--</div>
       <div class="next-sub" id="nextTime">Vakit saati: --:--</div>
@@ -374,9 +433,15 @@
       </div>
     </section>
 
-    <section class="card quote-card" aria-label="Günün Sözü">
-      <div class="quote-text" id="quoteText">“Veren el, alan elden üstündür.”</div>
-      <div class="quote-src" id="quoteSrc">Buhârî, Zekât 18 · Kütüb-i Sitte</div>
+    <section class="bottom-panel">
+      <div class="card quote-card" aria-label="Günün Sözü">
+        <div class="quote-text" id="quoteText">“Veren el, alan elden üstündür.”</div>
+        <div class="quote-src" id="quoteSrc">Buhârî, Zekât 18</div>
+      </div>
+      <div class="card edep-card" aria-label="Edep Yâ Hû">
+        <div class="edep-calligraphy">Edep Yâ Hû</div>
+        <div class="edep-sub">Mevlevî Âsitânesi · Konya</div>
+      </div>
     </section>
 
     <footer class="footer">
@@ -405,11 +470,38 @@
       </div>
 
       <div class="setting-group">
-        <div class="setting-label">Arka Plan</div>
+        <div class="setting-label">Arka Plan Sahnesi</div>
         <div class="chip-row" id="bgChips">
           <button class="chip" data-bg="emerald" type="button">Zümrüt</button>
           <button class="chip" data-bg="navy" type="button">Gece</button>
           <button class="chip" data-bg="gradient" type="button">Gradyan</button>
+          <button class="chip" data-bg="mosque" type="button">Cami</button>
+          <button class="chip" data-bg="sema" type="button">Semazen</button>
+          <button class="chip" data-bg="calligraphy" type="button">Hat</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:2px;">
+          <label class="btn" style="flex:1;text-align:center;">
+            Özel Resim Seç
+            <input type="file" id="customBgInput" accept="image/*" style="display:none;" />
+          </label>
+          <button class="btn" id="clearCustomBgBtn" type="button">Resmi Sil</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">Arka Plan Bulanıklık, Koyu/Açık Perde ve Ton</div>
+        <div class="slider-row">
+          <input type="range" id="blurSlider" min="0" max="16" step="1" value="2" />
+          <span id="blurVal">2px</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="veilSlider" min="15" max="85" step="5" value="45" />
+          <span id="veilVal">45%</span>
+        </div>
+        <div class="chip-row" id="tintChips">
+          <button class="chip" data-tint="emerald" type="button">Zümrüt Ton</button>
+          <button class="chip" data-tint="amber" type="button">Kehribar</button>
+          <button class="chip" data-tint="none" type="button">Sade</button>
         </div>
       </div>
 
@@ -431,6 +523,13 @@
 
       <div class="setting-group">
         <div class="toggle-row">
+          <span>Edep Yâ Hû Hat Alanı</span>
+          <button class="btn" id="edepToggle" type="button">Açık</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="toggle-row">
           <span>Ramazan Modu (İftar &amp; Oruç Süresi)</span>
           <button class="btn" id="ramadanToggle" type="button">Kapalı</button>
         </div>
@@ -445,7 +544,8 @@
 
   <script>
     const STORAGE_KEY = "konya_vakitler_cache_v1";
-    const SETTINGS_KEY = "konya_vakitler_settings_v1";
+    const SETTINGS_KEY = "konya_vakitler_settings_v2";
+    const CUSTOM_BG_KEY = "konya_custom_bg_v1";
     const ORDER = ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"];
     const HIJRI_MONTHS_TR = {
       "Muharram": "Muharrem", "Safar": "Safer", "Rabi' al-awwal": "Rebiülevvel",
@@ -463,10 +563,23 @@
     const DEFAULT_SETTINGS = {
       theme: "dark",
       bg: "emerald",
+      tint: "emerald",
+      blur: 2,
+      veil: 45,
       ramadan: false,
       greeting: true,
+      edep: true,
       quoteMode: "mixed",
       offsets: { İmsak: 0, Güneş: 0, Öğle: 0, İkindi: 0, Akşam: 0, Yatsı: 0 }
+    };
+
+    const SCENE_SVG = {
+      emerald: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b3a2e'/%3E%3Cstop offset='100%25' stop-color='%230b1410'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23g)'/%3E%3Ccircle cx='200' cy='340' r='220' fill='%2334d399' opacity='0.18'/%3E%3C/svg%3E`,
+      navy: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23172c48'/%3E%3Cstop offset='100%25' stop-color='%2308111c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23g)'/%3E%3Ccircle cx='310' cy='150' r='42' fill='%23fde68a' opacity='0.28'/%3E%3C/svg%3E`,
+      gradient: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cdefs%3E%3CradialGradient id='r' cx='50%25' cy='25%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%232e7d62'/%3E%3Cstop offset='60%25' stop-color='%2312241d'/%3E%3Cstop offset='100%25' stop-color='%23070d0b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23r)'/%3E%3C/svg%3E`,
+      mosque: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Crect width='400' height='800' fill='%2310221b'/%3E%3Ccircle cx='200' cy='220' r='110' fill='%2334d399' opacity='0.14'/%3E%3Cpath d='M40 620 Q200 360 360 620 L360 800 L40 800 Z' fill='%231e3d31'/%3E%3Crect x='72' y='300' width='18' height='500' fill='%231e3d31'/%3E%3Crect x='310' y='300' width='18' height='500' fill='%231e3d31'/%3E%3C/svg%3E`,
+      sema: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Crect width='400' height='800' fill='%23121c18'/%3E%3Ccircle cx='200' cy='380' r='175' fill='none' stroke='%23f59e0b' stroke-opacity='0.22' stroke-width='2'/%3E%3Cpath d='M200 265 L200 420 M120 355 L280 355 M200 420 L145 640 L255 640 Z' stroke='%23ecfdf5' stroke-opacity='0.34' stroke-width='10' fill='%23ecfdf5' fill-opacity='0.14' stroke-linecap='round'/%3E%3Ccircle cx='200' cy='240' r='22' fill='%23ecfdf5' fill-opacity='0.35'/%3E%3C/svg%3E`,
+      calligraphy: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Crect width='400' height='800' fill='%230f1b16'/%3E%3Cpath d='M50 220 Q200 120 350 240 T70 460 T340 620' fill='none' stroke='%2334d399' stroke-opacity='0.22' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='200' cy='400' r='140' fill='none' stroke='%23f59e0b' stroke-opacity='0.16' stroke-width='3'/%3E%3C/svg%3E`
     };
 
     const HADITH_SEEDS = [
@@ -481,7 +594,6 @@
       ["“Güzel söz sadakadır.”", "Buhârî, Cihad 128"],
       ["“Vakti gelmeden acele etme, vakti geçince de gam yeme.”", "Kütüb-i Sitte"]
     ];
-
     const MESNEVI_SEEDS = [
       ["“Hamdim, piştim, yandım.”", "Hz. Mevlânâ"],
       ["“Gönülden gönüle gizli bir yol vardır.”", "Mesnevî"],
@@ -497,11 +609,7 @@
       const out = [];
       for (let i = 0; i < 365; i++) {
         const [text, src] = seeds[i % seeds.length];
-        const cycle = Math.floor(i / seeds.length) + 1;
-        out.push({
-          text,
-          src: `${src} · ${prefix} #${i + 1} (Dönem ${cycle})`
-        });
+        out.push({ text, src: `${src} · ${prefix} #${i + 1}` });
       }
       return out;
     }
@@ -509,16 +617,12 @@
     const HADITH_365 = buildYearlyPool(HADITH_SEEDS, "Hadis");
     const MESNEVI_365 = buildYearlyPool(MESNEVI_SEEDS, "Mesnevî");
 
-    function getDayOfYear() {
-      const now = new Date();
-      const start = new Date(now.getFullYear(), 0, 0);
-      const diff = now - start;
-      return Math.floor(diff / 86400000);
-    }
-
+    const bgLayerEl = document.getElementById("bgLayer");
+    const bgVeilEl = document.getElementById("bgVeil");
     const rowsEl = document.getElementById("rows");
     const dateEl = document.getElementById("dateText");
     const greetingEl = document.getElementById("greetingText");
+    const nextCardEl = document.getElementById("nextCard");
     const nextTitleEl = document.getElementById("nextTitle");
     const countdownEl = document.getElementById("countdown");
     const nextTimeEl = document.getElementById("nextTime");
@@ -531,7 +635,12 @@
     const modalEl = document.getElementById("settingsModal");
     const ramadanToggleEl = document.getElementById("ramadanToggle");
     const greetingToggleEl = document.getElementById("greetingToggle");
+    const edepToggleEl = document.getElementById("edepToggle");
     const offsetGridEl = document.getElementById("offsetGrid");
+    const blurSliderEl = document.getElementById("blurSlider");
+    const veilSliderEl = document.getElementById("veilSlider");
+    const blurValEl = document.getElementById("blurVal");
+    const veilValEl = document.getElementById("veilVal");
 
     let currentData = FALLBACK_TODAY;
     let settings = structuredClone(DEFAULT_SETTINGS);
@@ -547,11 +656,11 @@
       try {
         const raw = localStorage.getItem(SETTINGS_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
+          const p = JSON.parse(raw);
           settings = {
             ...DEFAULT_SETTINGS,
-            ...parsed,
-            offsets: { ...DEFAULT_SETTINGS.offsets, ...(parsed.offsets || {}) }
+            ...p,
+            offsets: { ...DEFAULT_SETTINGS.offsets, ...(p.offsets || {}) }
           };
         }
       } catch (_) {}
@@ -568,41 +677,30 @@
 
     function formatOffsetMinutes(hhmm, offsetMin) {
       const total = (((parseMinutes(hhmm) + offsetMin) % 1440) + 1440) % 1440;
-      const h = String(Math.floor(total / 60)).padStart(2, "0");
-      const m = String(total % 60).padStart(2, "0");
-      return `${h}:${m}`;
+      return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
     }
 
     function getEffectiveTimes() {
       const out = {};
-      ORDER.forEach((name) => {
-        out[name] = formatOffsetMinutes(currentData.times[name] || FALLBACK_TODAY.times[name], settings.offsets[name] || 0);
+      ORDER.forEach((n) => {
+        out[n] = formatOffsetMinutes(currentData.times[n] || FALLBACK_TODAY.times[n], settings.offsets[n] || 0);
       });
       return out;
     }
 
     function getDervisGreeting(nowMin, times) {
-      const imsak = parseMinutes(times.İmsak);
-      const ogle = parseMinutes(times.Öğle);
-      const aksam = parseMinutes(times.Akşam);
-      const yatsi = parseMinutes(times.Yatsı);
-
-      if (nowMin >= imsak && nowMin < ogle) return "Hayırlı sabahlar dervişan";
-      if (nowMin >= aksam && nowMin < yatsi) return "Hayırlı akşamlar dervişan";
-      if (nowMin >= yatsi || nowMin < imsak) return "Hayırlı geceler dervişan";
+      if (nowMin >= parseMinutes(times.İmsak) && nowMin < parseMinutes(times.Öğle)) return "Hayırlı sabahlar dervişan";
+      if (nowMin >= parseMinutes(times.Akşam) && nowMin < parseMinutes(times.Yatsı)) return "Hayırlı akşamlar dervişan";
+      if (nowMin >= parseMinutes(times.Yatsı) || nowMin < parseMinutes(times.İmsak)) return "Hayırlı geceler dervişan";
       return "Hayırlı günler dervişan";
     }
 
     function renderDailyQuote() {
-      const idx = getDayOfYear() % 365;
-      let item;
-      if (settings.quoteMode === "hadith") {
-        item = HADITH_365[idx];
-      } else if (settings.quoteMode === "mesnevi") {
-        item = MESNEVI_365[idx];
-      } else {
-        item = idx % 2 === 0 ? HADITH_365[idx] : MESNEVI_365[idx];
-      }
+      const now = new Date();
+      const idx = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000) % 365;
+      const item = settings.quoteMode === "hadith" ? HADITH_365[idx]
+        : settings.quoteMode === "mesnevi" ? MESNEVI_365[idx]
+        : (idx % 2 === 0 ? HADITH_365[idx] : MESNEVI_365[idx]);
       quoteTextEl.textContent = item.text;
       quoteSrcEl.textContent = item.src;
     }
@@ -615,20 +713,36 @@
       }
       document.body.dataset.theme = activeTheme;
       document.body.dataset.bg = settings.bg;
+      document.body.dataset.tint = settings.tint;
       document.body.dataset.ramadan = settings.ramadan ? "on" : "off";
       document.body.dataset.greeting = settings.greeting ? "on" : "off";
+      document.body.dataset.edep = settings.edep ? "on" : "off";
+
+      const customBg = localStorage.getItem(CUSTOM_BG_KEY);
+      const bgUrl = (settings.bg === "custom" && customBg)
+        ? customBg
+        : (SCENE_SVG[settings.bg] || SCENE_SVG.emerald);
+      bgLayerEl.style.backgroundImage = `url("${bgUrl}")`;
+
+      const veilAlpha = Math.min(0.85, Math.max(0.15, Number(settings.veil) / 100));
+      bgVeilEl.style.background = activeTheme === "light"
+        ? `rgba(244, 249, 246, ${veilAlpha.toFixed(2)})`
+        : `rgba(8, 16, 12, ${veilAlpha.toFixed(2)})`;
+
+      document.documentElement.style.setProperty("--bg-blur", `${settings.blur}px`);
+      blurSliderEl.value = settings.blur;
+      veilSliderEl.value = settings.veil;
+      blurValEl.textContent = `${settings.blur}px`;
+      veilValEl.textContent = `${settings.veil}%`;
+
       ramadanToggleEl.textContent = settings.ramadan ? "Açık" : "Kapalı";
       greetingToggleEl.textContent = settings.greeting ? "Açık" : "Kapalı";
+      edepToggleEl.textContent = settings.edep ? "Açık" : "Kapalı";
 
-      document.querySelectorAll("#themeChips .chip").forEach((el) => {
-        el.classList.toggle("active", el.dataset.theme === settings.theme);
-      });
-      document.querySelectorAll("#bgChips .chip").forEach((el) => {
-        el.classList.toggle("active", el.dataset.bg === settings.bg);
-      });
-      document.querySelectorAll("#quoteChips .chip").forEach((el) => {
-        el.classList.toggle("active", el.dataset.mode === settings.quoteMode);
-      });
+      document.querySelectorAll("#themeChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.theme === settings.theme));
+      document.querySelectorAll("#bgChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.bg === settings.bg));
+      document.querySelectorAll("#tintChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.tint === settings.tint));
+      document.querySelectorAll("#quoteChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.mode === settings.quoteMode));
     }
 
     function renderOffsetControls() {
@@ -650,18 +764,16 @@
     }
 
     function formatTurkishDate(apiDate) {
+      const now = new Date();
       const nowTr = new Intl.DateTimeFormat("tr-TR", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        weekday: "long"
-      }).format(new Date());
-
+        day: "numeric", month: "long", year: "numeric", weekday: "long"
+      }).format(now);
       const hMonth = HIJRI_MONTHS_TR[apiDate?.hijri?.month?.en] || apiDate?.hijri?.month?.en || "";
       const hDay = apiDate?.hijri?.day || "";
       const hYear = apiDate?.hijri?.year || "";
       const hijriPart = hDay && hMonth ? ` · ${hDay} ${hMonth} ${hYear}` : "";
-      return `${nowTr}${hijriPart}`;
+      const cumaPart = now.getDay() === 5 ? " · Cumâ-i Şerîf" : "";
+      return `${nowTr}${hijriPart}${cumaPart}`;
     }
 
     function renderTimes() {
@@ -686,15 +798,12 @@
 
       for (let i = 0; i < ORDER.length; i++) {
         const name = ORDER[i];
-        const t = times[name];
-        const sec = parseMinutes(t) * 60;
+        const sec = parseMinutes(times[name]) * 60;
         if (sec > nowSec) {
           nextName = name;
-          nextTime = t;
+          nextTime = times[name];
           targetSec = sec;
-          prevSec = i === 0
-            ? parseMinutes(times.Yatsı) * 60 - 24 * 3600
-            : parseMinutes(times[ORDER[i - 1]]) * 60;
+          prevSec = i === 0 ? parseMinutes(times.Yatsı) * 60 - 24 * 3600 : parseMinutes(times[ORDER[i - 1]]) * 60;
           break;
         }
       }
@@ -708,13 +817,12 @@
       });
 
       const diff = Math.max(0, targetSec - nowSec);
+      nextCardEl.classList.toggle("urgent", diff <= 900);
       const h = String(Math.floor(diff / 3600)).padStart(2, "0");
       const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
       const s = String(diff % 60).padStart(2, "0");
 
-      nextTitleEl.textContent = settings.ramadan && nextName === "Akşam"
-        ? "İftara Kalan Süre"
-        : `Sıradaki Vakit: ${nextName}`;
+      nextTitleEl.textContent = settings.ramadan && nextName === "Akşam" ? "İftara Kalan Süre" : `Sıradaki Vakit: ${nextName}`;
       countdownEl.textContent = `${h}:${m}:${s}`;
       nextTimeEl.textContent = `Vakit saati: ${nextTime}`;
 
@@ -724,7 +832,6 @@
 
       const fastMin = Math.max(0, parseMinutes(times.Akşam) - parseMinutes(times.İmsak));
       ramadanInfoEl.textContent = `İmsak–Akşam: ${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`;
-
       tomorrowEl.textContent = `İmsak ${tmrImsak} · Güneş ${tmrGunes}`;
     }
 
@@ -741,22 +848,15 @@
         let tmr = FALLBACK_TODAY.tomorrow;
         if (tmrRes.ok) {
           const tj = await tmrRes.json();
-          tmr = {
-            İmsak: tj.data.timings.Imsak.slice(0, 5),
-            Güneş: tj.data.timings.Sunrise.slice(0, 5)
-          };
+          tmr = { İmsak: tj.data.timings.Imsak.slice(0, 5), Güneş: tj.data.timings.Sunrise.slice(0, 5) };
         }
 
         const nowStamp = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(new Date());
         currentData = {
           date: formatTurkishDate(d),
           times: {
-            İmsak: t.Imsak.slice(0, 5),
-            Güneş: t.Sunrise.slice(0, 5),
-            Öğle: t.Dhuhr.slice(0, 5),
-            İkindi: t.Asr.slice(0, 5),
-            Akşam: t.Maghrib.slice(0, 5),
-            Yatsı: t.Isha.slice(0, 5)
+            İmsak: t.Imsak.slice(0, 5), Güneş: t.Sunrise.slice(0, 5), Öğle: t.Dhuhr.slice(0, 5),
+            İkindi: t.Asr.slice(0, 5), Akşam: t.Maghrib.slice(0, 5), Yatsı: t.Isha.slice(0, 5)
           },
           tomorrow: tmr,
           updatedAt: nowStamp
@@ -776,60 +876,72 @@
       applyTheme();
       modalEl.classList.add("open");
     });
-    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
-      modalEl.classList.remove("open");
-    });
-    modalEl.addEventListener("click", (e) => {
-      if (e.target === modalEl) modalEl.classList.remove("open");
-    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => modalEl.classList.remove("open"));
+    modalEl.addEventListener("click", (e) => { if (e.target === modalEl) modalEl.classList.remove("open"); });
 
     document.getElementById("themeChips").addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
       settings.theme = btn.dataset.theme;
-      saveSettings();
-      applyTheme();
+      saveSettings(); applyTheme();
     });
-
     document.getElementById("bgChips").addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
       settings.bg = btn.dataset.bg;
-      saveSettings();
-      applyTheme();
+      saveSettings(); applyTheme();
     });
-
+    document.getElementById("tintChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      settings.tint = btn.dataset.tint;
+      saveSettings(); applyTheme();
+    });
     document.getElementById("quoteChips").addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
       settings.quoteMode = btn.dataset.mode;
-      saveSettings();
-      renderDailyQuote();
-      applyTheme();
+      saveSettings(); renderDailyQuote(); applyTheme();
     });
 
-    greetingToggleEl.addEventListener("click", () => {
-      settings.greeting = !settings.greeting;
-      saveSettings();
-      renderTimes();
+    blurSliderEl.addEventListener("input", () => {
+      settings.blur = Number(blurSliderEl.value);
+      saveSettings(); applyTheme();
+    });
+    veilSliderEl.addEventListener("input", () => {
+      settings.veil = Number(veilSliderEl.value);
+      saveSettings(); applyTheme();
     });
 
-    ramadanToggleEl.addEventListener("click", () => {
-      settings.ramadan = !settings.ramadan;
-      saveSettings();
-      renderTimes();
+    document.getElementById("customBgInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          localStorage.setItem(CUSTOM_BG_KEY, String(reader.result));
+          settings.bg = "custom";
+          saveSettings(); applyTheme();
+        } catch (_) {}
+      };
+      reader.readAsDataURL(file);
     });
+    document.getElementById("clearCustomBgBtn").addEventListener("click", () => {
+      localStorage.removeItem(CUSTOM_BG_KEY);
+      if (settings.bg === "custom") settings.bg = "emerald";
+      saveSettings(); applyTheme();
+    });
+
+    greetingToggleEl.addEventListener("click", () => { settings.greeting = !settings.greeting; saveSettings(); renderTimes(); });
+    edepToggleEl.addEventListener("click", () => { settings.edep = !settings.edep; saveSettings(); renderTimes(); });
+    ramadanToggleEl.addEventListener("click", () => { settings.ramadan = !settings.ramadan; saveSettings(); renderTimes(); });
 
     offsetGridEl.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-name]");
       if (!btn) return;
       const name = btn.dataset.name;
-      const delta = Number(btn.dataset.delta);
-      const nextVal = Math.max(-15, Math.min(15, (settings.offsets[name] || 0) + delta));
-      settings.offsets[name] = nextVal;
-      saveSettings();
-      renderOffsetControls();
-      renderTimes();
+      settings.offsets[name] = Math.max(-15, Math.min(15, (settings.offsets[name] || 0) + Number(btn.dataset.delta)));
+      saveSettings(); renderOffsetControls(); renderTimes();
     });
 
     loadSettings();

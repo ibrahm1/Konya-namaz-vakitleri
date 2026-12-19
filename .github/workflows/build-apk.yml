@@ -74,7 +74,7 @@ jobs:
           }
 
           try:
-              from PIL import Image
+              from PIL import Image, ImageOps
               if os.path.exists(path):
                   raw = open(path, encoding="utf-8").read().strip()
                   b64_data = raw.split(",", 1)[-1].replace("\n", "").replace("\r", "").replace(" ", "")
@@ -85,9 +85,17 @@ jobs:
               for folder, px in sizes.items():
                   out_dir = os.path.join(res, folder)
                   os.makedirs(out_dir, exist_ok=True)
-                  resized = img.resize((px, px), Image.Resampling.LANCZOS)
-                  for fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
-                      resized.save(os.path.join(out_dir, fname))
+
+                  full_img = ImageOps.fit(img, (px, px), method=Image.Resampling.LANCZOS)
+                  full_img.save(os.path.join(out_dir, "ic_launcher.png"))
+                  full_img.save(os.path.join(out_dir, "ic_launcher_round.png"))
+
+                  fg_px = max(1, int(px * 0.68))
+                  fg_inner = ImageOps.fit(img, (fg_px, fg_px), method=Image.Resampling.LANCZOS)
+                  fg_canvas = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+                  offset = (px - fg_px) // 2
+                  fg_canvas.paste(fg_inner, (offset, offset), fg_inner)
+                  fg_canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
           except Exception as e:
               print("PIL fallback:", e)
               if os.path.exists(path):

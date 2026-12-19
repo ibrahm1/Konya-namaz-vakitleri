@@ -214,37 +214,53 @@ jobs:
           EOF
 
           python3 - << 'PY'
+          import re
+
           path = "app_src/android/app/build.gradle"
           src = open(path, encoding="utf-8").read()
 
-          block = """
+          props_loader = """
           def keystorePropsFile = rootProject.file("keystore.properties")
           def keystoreProps = new Properties()
           if (keystorePropsFile.exists()) {
               keystoreProps.load(new FileInputStream(keystorePropsFile))
           }
+          """
+          if "keystorePropsFile" not in src:
+              src = props_loader + "\n" + src
 
-          android {
+          signing_cfg = """
               signingConfigs {
-                  maybeCreate("release")
                   release {
                       if (keystorePropsFile.exists()) {
-                          storeFile = file(keystorePropsFile.getProperty("storeFile"))
-                          storePassword = keystoreProps.getProperty("storePassword")
-                          keyAlias = keystoreProps.getProperty("keyAlias")
-                          keyPassword = keystoreProps.getProperty("keyPassword")
+                          storeFile file(keystoreProps.getProperty("storeFile"))
+                          storePassword keystoreProps.getProperty("storePassword")
+                          keyAlias keystoreProps.getProperty("keyAlias")
+                          keyPassword keystoreProps.getProperty("keyPassword")
                       }
                   }
               }
-              buildTypes {
-                  release {
-                      signingConfig = signingConfigs.getByName("release")
+          """
+          if "signingConfigs {" not in src:
+              src = re.sub(r"(android\s*\{)", r"\1\n" + signing_cfg, src, count=1)
+
+          if "buildTypes {" in src:
+              if "signingConfig signingConfigs.release" not in src:
+                  src = re.sub(
+                      r"(buildTypes\s*\{\s*\n\s*release\s*\{)",
+                      r"\1\n                signingConfig signingConfigs.release",
+                      src,
+                      count=1
+                  )
+          else:
+              src += """
+              android.buildTypes.configureEach { t ->
+                  if (t.name == "release") {
+                      t.signingConfig = android.signingConfigs.release
                   }
               }
-          }
-          """
-          if 'maybeCreate("release")' not in src:
-              src = src + "\n" + block
+              """
+
           open(path, "w", encoding="utf-8").write(src)
           PY
 

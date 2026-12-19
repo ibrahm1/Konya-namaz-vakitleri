@@ -17,11 +17,11 @@
       --modal-bg: #101c17;
       --btn-bg: rgba(14, 24, 19, 0.58);
       --header-bg: rgba(10, 19, 15, 0.42);
-      --bg-blur: 1px;
-      --veil-color: rgba(8, 16, 12, 0.24);
-      --tint-color: rgba(16, 185, 129, 0.08);
-      --glass-blur: 7px;
-      --text-shadow: 0 1px 8px rgba(0, 0, 0, 0.62);
+      --bg-blur: 0px;
+      --veil-color: rgba(8, 16, 12, 0.18);
+      --tint-color: rgba(16, 185, 129, 0.06);
+      --glass-blur: 10px;
+      --text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
     }
 
     body[data-theme="light"] {
@@ -34,7 +34,7 @@
       --modal-bg: #f3f8f5;
       --btn-bg: rgba(255, 255, 255, 0.68);
       --header-bg: rgba(255, 255, 255, 0.52);
-      --veil-color: rgba(244, 249, 246, 0.18);
+      --veil-color: rgba(244, 249, 246, 0.14);
       --text-shadow: 0 1px 6px rgba(255, 255, 255, 0.82);
     }
 
@@ -65,13 +65,13 @@
 
     .bg-layer {
       position: fixed;
-      inset: -14px;
+      inset: -12px;
       z-index: 0;
       background-position: center;
       background-size: cover;
       background-repeat: no-repeat;
-      filter: blur(var(--bg-blur)) contrast(1.05);
-      transform: scale(1.03) translateZ(0);
+      filter: blur(var(--bg-blur)) contrast(1.06);
+      transform: scale(1.02) translateZ(0);
       transition: filter 0.2s ease;
     }
 
@@ -104,11 +104,11 @@
 
     .header {
       text-align: center;
-      line-height: 1.28;
+      line-height: 1.25;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       padding: 6px 12px;
       border-radius: 16px;
       background: var(--header-bg);
@@ -120,10 +120,14 @@
 
     .header .date,
     .header .greeting {
-      font-size: clamp(1.04rem, 2.6vh, 1.24rem);
+      font-size: clamp(0.96rem, 2.35vh, 1.16rem);
       font-weight: 600;
       letter-spacing: 0.01em;
       text-shadow: var(--text-shadow);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .header .date { color: var(--text); }
@@ -133,8 +137,8 @@
 
     .card {
       background: var(--bg-card);
-      backdrop-filter: blur(var(--glass-blur)) saturate(125%);
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(125%);
+      backdrop-filter: blur(var(--glass-blur)) saturate(130%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(130%);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 9px 13px;
@@ -146,6 +150,7 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
+      cursor: pointer;
     }
 
     .next-card.urgent { border-color: rgba(245, 158, 11, 0.72); }
@@ -235,7 +240,7 @@
 
     .bottom-panel {
       display: grid;
-      grid-template-rows: minmax(126px, 1.38fr) minmax(72px, 0.62fr);
+      grid-template-rows: minmax(116px, 1.32fr) minmax(76px, 0.68fr);
       gap: 7px;
       min-height: 0;
     }
@@ -247,20 +252,20 @@
       align-items: center;
       text-align: center;
       pointer-events: none;
-      padding: 13px 15px;
-      gap: 5px;
+      padding: 12px 15px;
+      gap: 4px;
     }
 
     .quote-text {
-      font-size: clamp(0.98rem, 2.4vh, 1.18rem);
+      font-size: clamp(0.96rem, 2.3vh, 1.15rem);
       font-style: italic;
       font-weight: 500;
-      line-height: 1.4;
+      line-height: 1.36;
       text-shadow: var(--text-shadow);
     }
 
     .quote-src {
-      font-size: clamp(0.78rem, 1.75vh, 0.92rem);
+      font-size: clamp(0.76rem, 1.7vh, 0.9rem);
       color: var(--muted);
       font-weight: 500;
     }
@@ -272,7 +277,8 @@
       justify-content: center;
       gap: 3px;
       min-height: 0;
-      padding: 8px 12px;
+      overflow: hidden;
+      padding: 7px 10px;
       background: linear-gradient(180deg, var(--bg-card), var(--accent-soft));
     }
 
@@ -280,20 +286,25 @@
       font-family: "Lucida Handwriting", "Brush Script MT", "Segoe Script", Georgia, serif;
       font-style: italic;
       font-weight: 600;
-      font-size: clamp(1.45rem, 3.9vh, 2.15rem);
-      letter-spacing: 0.05em;
+      font-size: clamp(1.24rem, 3.2vh, 1.72rem);
+      letter-spacing: 0.03em;
       color: var(--accent);
       text-shadow: var(--text-shadow);
-      line-height: 1.12;
+      line-height: 1.15;
+      white-space: nowrap;
     }
 
     .edep-sub {
-      font-size: clamp(0.74rem, 1.65vh, 0.88rem);
+      font-size: clamp(0.66rem, 1.45vh, 0.78rem);
       color: var(--muted);
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       font-weight: 600;
       text-align: center;
       text-shadow: var(--text-shadow);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     body[data-edep="off"] .edep-card { display: none; }
@@ -304,24 +315,32 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: clamp(0.78rem, 1.8vh, 0.9rem);
+      font-size: clamp(0.76rem, 1.7vh, 0.86rem);
       color: var(--text);
       font-weight: 500;
       padding: 0 3px;
       text-shadow: var(--text-shadow);
     }
 
-    .footer-actions { display: flex; gap: 6px; }
+    #statusText {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .footer-actions { display: flex; gap: 5px; flex-shrink: 0; }
 
     .btn {
       background: var(--btn-bg);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 10px;
-      padding: 5px 10px;
-      font-size: inherit;
+      border-radius: 9px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .modal-backdrop {
@@ -448,11 +467,11 @@
 
   <main class="app">
     <header class="header">
-      <div class="date" id="dateText">19 Aralık 2026 Cumartesi</div>
+      <div class="date" id="dateText">19 Aralık · 10 Recep</div>
       <div class="greeting" id="greetingText">Hayırlı akşamlar dervişan</div>
     </header>
 
-    <section class="card next-card" id="nextCard">
+    <section class="card next-card" id="nextCard" title="Ayarları açmak için dokun">
       <div class="next-title" id="nextTitle">Sıradaki Vakit: İmsak</div>
       <div class="countdown" id="countdown">--:--:--</div>
       <div class="next-sub" id="nextTime">Vakit saati: --:--</div>
@@ -483,9 +502,8 @@
     </section>
 
     <footer class="footer">
-      <span id="statusText">Konya · Diyanet · v1.1</span>
+      <span id="statusText" title="Yenilemek için dokun">Konya · Diyanet · v1.1</span>
       <div class="footer-actions">
-        <button class="btn" id="glassQuickBtn" type="button" title="Cam Yoğunluğu">Cam</button>
         <button class="btn" id="settingsBtn" type="button">Ayarlar</button>
         <button class="btn" id="refreshBtn" type="button">Yenile</button>
       </div>
@@ -514,9 +532,9 @@
           <button class="chip" data-bg="emerald" type="button">Zümrüt</button>
           <button class="chip" data-bg="navy" type="button">Gece</button>
           <button class="chip" data-bg="gradient" type="button">Gradyan</button>
-          <button class="chip" data-bg="mosque" type="button">Cami</button>
-          <button class="chip" data-bg="sema" type="button">Semazen</button>
-          <button class="chip" data-bg="calligraphy" type="button">Hat</button>
+          <button class="chip" data-bg="amber" type="button">Kehribar</button>
+          <button class="chip" data-bg="sapphire" type="button">Safir</button>
+          <button class="chip" data-bg="silk" type="button">İpek</button>
         </div>
         <div class="chip-row two" style="margin-top:2px;">
           <label class="btn" style="text-align:center;">
@@ -538,12 +556,12 @@
           <span id="glassVal">36%</span>
         </div>
         <div class="slider-row">
-          <input type="range" id="blurSlider" min="0" max="14" step="1" value="1" />
-          <span id="blurVal">1px</span>
+          <input type="range" id="blurSlider" min="0" max="14" step="1" value="0" />
+          <span id="blurVal">0px</span>
         </div>
         <div class="slider-row">
-          <input type="range" id="veilSlider" min="0" max="75" step="5" value="24" />
-          <span id="veilVal">24%</span>
+          <input type="range" id="veilSlider" min="0" max="75" step="5" value="18" />
+          <span id="veilVal">18%</span>
         </div>
         <div class="chip-row" id="tintChips">
           <button class="chip" data-tint="emerald" type="button">Zümrüt Ton</button>
@@ -591,7 +609,7 @@
 
   <script>
     const STORAGE_KEY = "konya_vakitler_cache_v1";
-    const SETTINGS_KEY = "konya_vakitler_settings_v4";
+    const SETTINGS_KEY = "konya_vakitler_settings_v6";
     const CUSTOM_BG_KEY = "konya_custom_bg_v1";
     const ORDER = ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"];
     const HIJRI_MONTHS_TR = {
@@ -602,7 +620,7 @@
       "Dhu al-Hijjah": "Zilhicce"
     };
     const FALLBACK_TODAY = {
-      date: "19 Aralık 2026 Cumartesi",
+      date: "19 Aralık · 10 Recep",
       times: { İmsak: "06:26", Güneş: "07:54", Öğle: "12:52", İkindi: "15:20", Akşam: "17:40", Yatsı: "19:02" },
       tomorrow: { İmsak: "06:27", Güneş: "07:54" },
       updatedAt: ""
@@ -612,8 +630,8 @@
       bg: "emerald",
       tint: "emerald",
       glass: 36,
-      blur: 1,
-      veil: 24,
+      blur: 0,
+      veil: 18,
       ramadan: false,
       greeting: true,
       edep: true,
@@ -621,13 +639,13 @@
       offsets: { İmsak: 0, Güneş: 0, Öğle: 0, İkindi: 0, Akşam: 0, Yatsı: 0 }
     };
 
-    const SCENE_SVG = {
-      emerald: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b3a2e'/%3E%3Cstop offset='100%25' stop-color='%230b1410'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23g)'/%3E%3Ccircle cx='200' cy='340' r='220' fill='%2334d399' opacity='0.18'/%3E%3C/svg%3E`,
-      navy: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23172c48'/%3E%3Cstop offset='100%25' stop-color='%2308111c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23g)'/%3E%3Ccircle cx='310' cy='150' r='42' fill='%23fde68a' opacity='0.28'/%3E%3C/svg%3E`,
-      gradient: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cdefs%3E%3CradialGradient id='r' cx='50%25' cy='25%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%232e7d62'/%3E%3Cstop offset='60%25' stop-color='%2312241d'/%3E%3Cstop offset='100%25' stop-color='%23070d0b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23r)'/%3E%3C/svg%3E`,
-      mosque: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Crect width='400' height='800' fill='%2310221b'/%3E%3Ccircle cx='200' cy='220' r='110' fill='%2334d399' opacity='0.14'/%3E%3Cpath d='M40 620 Q200 360 360 620 L360 800 L40 800 Z' fill='%231e3d31'/%3E%3Crect x='72' y='300' width='18' height='500' fill='%231e3d31'/%3E%3Crect x='310' y='300' width='18' height='500' fill='%231e3d31'/%3E%3C/svg%3E`,
-      sema: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Crect width='400' height='800' fill='%23121c18'/%3E%3Ccircle cx='200' cy='380' r='175' fill='none' stroke='%23f59e0b' stroke-opacity='0.22' stroke-width='2'/%3E%3Cpath d='M200 265 L200 420 M120 355 L280 355 M200 420 L145 640 L255 640 Z' stroke='%23ecfdf5' stroke-opacity='0.34' stroke-width='10' fill='%23ecfdf5' fill-opacity='0.14' stroke-linecap='round'/%3E%3Ccircle cx='200' cy='240' r='22' fill='%23ecfdf5' fill-opacity='0.35'/%3E%3C/svg%3E`,
-      calligraphy: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Crect width='400' height='800' fill='%230f1b16'/%3E%3Cpath d='M50 220 Q200 120 350 240 T70 460 T340 620' fill='none' stroke='%2334d399' stroke-opacity='0.22' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='200' cy='400' r='140' fill='none' stroke='%23f59e0b' stroke-opacity='0.16' stroke-width='3'/%3E%3C/svg%3E`
+    const SCENE_STYLES = {
+      emerald: "radial-gradient(circle at 22% 18%, rgba(52,211,153,0.34), transparent 52%), radial-gradient(circle at 82% 72%, rgba(16,185,129,0.22), transparent 58%), linear-gradient(165deg, #163328 0%, #0d1f18 52%, #070e0b 100%)",
+      navy: "radial-gradient(circle at 76% 18%, rgba(251,191,36,0.22), transparent 44%), radial-gradient(circle at 25% 68%, rgba(59,130,246,0.24), transparent 58%), linear-gradient(165deg, #152a47 0%, #0c192b 55%, #060c14 100%)",
+      gradient: "radial-gradient(circle at 50% 15%, rgba(110,231,183,0.26), transparent 50%), radial-gradient(circle at 18% 82%, rgba(245,158,11,0.18), transparent 55%), linear-gradient(155deg, #1c4d3e 0%, #102620 55%, #08110e 100%)",
+      amber: "radial-gradient(circle at 70% 24%, rgba(251,191,36,0.30), transparent 52%), radial-gradient(circle at 25% 78%, rgba(180,83,9,0.26), transparent 58%), linear-gradient(160deg, #3b2612 0%, #1e150c 55%, #0c0906 100%)",
+      sapphire: "radial-gradient(circle at 30% 22%, rgba(56,189,248,0.28), transparent 50%), radial-gradient(circle at 78% 76%, rgba(99,102,241,0.22), transparent 56%), linear-gradient(160deg, #12294a 0%, #0b1629 55%, #060b14 100%)",
+      silk: "radial-gradient(circle at 50% 20%, rgba(236,253,245,0.24), transparent 48%), radial-gradient(circle at 80% 80%, rgba(20,184,166,0.20), transparent 58%), linear-gradient(165deg, #213832 0%, #111f1b 55%, #080e0c 100%)"
     };
 
     const HADITH_SEEDS = [
@@ -691,7 +709,6 @@
     const glassValEl = document.getElementById("glassVal");
     const blurValEl = document.getElementById("blurVal");
     const veilValEl = document.getElementById("veilVal");
-    const glassQuickBtnEl = document.getElementById("glassQuickBtn");
 
     let currentData = FALLBACK_TODAY;
     let settings = structuredClone(DEFAULT_SETTINGS);
@@ -770,15 +787,16 @@
       document.body.dataset.edep = settings.edep ? "on" : "off";
 
       const customBg = localStorage.getItem(CUSTOM_BG_KEY);
-      const bgUrl = (settings.bg === "custom" && customBg)
-        ? customBg
-        : (SCENE_SVG[settings.bg] || SCENE_SVG.emerald);
-      bgLayerEl.style.backgroundImage = `url("${bgUrl}")`;
+      if (settings.bg === "custom" && customBg) {
+        bgLayerEl.style.backgroundImage = `url("${customBg}")`;
+      } else {
+        bgLayerEl.style.backgroundImage = SCENE_STYLES[settings.bg] || SCENE_STYLES.emerald;
+      }
 
       const glassAlpha = Math.min(0.85, Math.max(0.05, Number(settings.glass) / 100));
       const veilAlpha = Math.min(0.75, Math.max(0, Number(settings.veil) / 100));
       document.documentElement.style.setProperty("--glass-alpha", glassAlpha.toFixed(2));
-      document.documentElement.style.setProperty("--glass-blur", `${Math.max(2, Math.round(settings.blur * 4 + 3))}px`);
+      document.documentElement.style.setProperty("--glass-blur", `${Math.max(4, Math.round(settings.blur * 3 + 8))}px`);
       document.documentElement.style.setProperty("--bg-blur", `${settings.blur}px`);
 
       bgVeilEl.style.background = activeTheme === "light"
@@ -791,7 +809,6 @@
       glassValEl.textContent = `${settings.glass}%`;
       blurValEl.textContent = `${settings.blur}px`;
       veilValEl.textContent = `${settings.veil}%`;
-      glassQuickBtnEl.textContent = `Cam %${settings.glass}`;
 
       ramadanToggleEl.textContent = settings.ramadan ? "Açık" : "Kapalı";
       greetingToggleEl.textContent = settings.greeting ? "Açık" : "Kapalı";
@@ -825,13 +842,12 @@
     function formatTurkishDate(apiDate) {
       const now = new Date();
       const nowTr = new Intl.DateTimeFormat("tr-TR", {
-        day: "numeric", month: "long", year: "numeric", weekday: "long"
+        day: "numeric", month: "long"
       }).format(now);
       const hMonth = HIJRI_MONTHS_TR[apiDate?.hijri?.month?.en] || apiDate?.hijri?.month?.en || "";
       const hDay = apiDate?.hijri?.day || "";
-      const hYear = apiDate?.hijri?.year || "";
-      const hijriPart = hDay && hMonth ? ` · ${hDay} ${hMonth} ${hYear}` : "";
-      const cumaPart = now.getDay() === 5 ? " · Cumâ-i Şerîf" : "";
+      const hijriPart = hDay && hMonth ? ` · ${hDay} ${hMonth}` : "";
+      const cumaPart = now.getDay() === 5 ? " · Cumâ" : "";
       return `${nowTr}${hijriPart}${cumaPart}`;
     }
 
@@ -929,11 +945,11 @@
       renderTimes();
     }
 
-    glassQuickBtnEl.addEventListener("click", () => {
-      settings.glass = settings.glass <= 25 ? 48 : 22;
-      saveSettings();
+    function openSettings() {
+      renderOffsetControls();
       applyTheme();
-    });
+      modalEl.classList.add("open");
+    }
 
     document.getElementById("glassPresets").addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
@@ -943,12 +959,10 @@
       applyTheme();
     });
 
+    nextCardEl.addEventListener("click", openSettings);
+    statusEl.addEventListener("click", fetchTimes);
     document.getElementById("refreshBtn").addEventListener("click", fetchTimes);
-    document.getElementById("settingsBtn").addEventListener("click", () => {
-      renderOffsetControls();
-      applyTheme();
-      modalEl.classList.add("open");
-    });
+    document.getElementById("settingsBtn").addEventListener("click", openSettings);
     document.getElementById("closeSettingsBtn").addEventListener("click", () => modalEl.classList.remove("open"));
     modalEl.addEventListener("click", (e) => { if (e.target === modalEl) modalEl.classList.remove("open"); });
 

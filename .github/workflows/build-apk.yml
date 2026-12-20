@@ -67,20 +67,19 @@ jobs:
           import glob
           import io
           import os
+          import re
           import shutil
 
           matches = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
           assert matches, "MainActivity.java bulunamadi"
           main_java = matches[0]
 
-          # Tam ekran / edge-to-edge icin MainActivity yamasi
+          # Güvenli edge-to-edge MainActivity yaması (FLAG_LAYOUT_NO_LIMITS kaldırıldı)
           with open(main_java, "r", encoding="utf-8") as f:
               src_java = f.read()
 
           extra_imports = """
           import android.os.Bundle;
-          import android.view.View;
-          import android.view.WindowManager;
           import androidx.core.view.WindowCompat;
           import androidx.core.view.WindowInsetsCompat;
           import androidx.core.view.WindowInsetsControllerCompat;
@@ -96,17 +95,15 @@ jobs:
             @Override
             public void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
-              WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-              getWindow().setFlags(
-                  WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                  WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-              );
-              WindowInsetsControllerCompat controller =
-                  new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
-              controller.hide(WindowInsetsCompat.Type.statusBars());
-              controller.setSystemBarsBehavior(
-                  WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-              );
+              try {
+                WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                WindowInsetsControllerCompat controller =
+                    new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+                controller.hide(WindowInsetsCompat.Type.statusBars());
+                controller.setSystemBarsBehavior(
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                );
+              } catch (Exception ignored) {}
             }
           """
           if "onCreate(Bundle savedInstanceState)" not in src_java:
@@ -116,25 +113,29 @@ jobs:
           with open(main_java, "w", encoding="utf-8") as f:
               f.write(src_java)
 
-          # styles.xml tam ekran ve seffaf cubuklar
+          # styles.xml: mükerrer AppTheme.NoActionBarLaunch bloklarını temizleyip tek tanım bırak
+          launch_style = """<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen.IconBackground">
+              <item name="android:windowFullscreen">true</item>
+              <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+              <item name="android:statusBarColor">@android:color/transparent</item>
+              <item name="android:navigationBarColor">@android:color/transparent</item>
+            </style>"""
+
           for style_path in glob.glob("android/app/src/main/res/values*/styles.xml"):
               with open(style_path, "r", encoding="utf-8") as f:
                   s = f.read()
-              s = s.replace("false", "false")
-              if "android:windowFullscreen" not in s and "</resources>" in s:
-                  inject = """
-                    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen.IconBackground">
-                      <item name="android:windowFullscreen">true</item>
-                      <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-                      <item name="android:statusBarColor">@android:color/transparent</item>
-                      <item name="android:navigationBarColor">@android:color/transparent</item>
-                    </style>
-                  """
-                  s = s.replace("</resources>", inject.strip() + "\n</resources>")
+              s = re.sub(
+                  r'<style\b[^>]*name="AppTheme\.NoActionBarLaunch"[^>]*>.*?</style>',
+                  "",
+                  s,
+                  flags=re.S,
+              )
+              if "</resources>" in s:
+                  s = re.sub(r"(\s*)</resources>", "\n    " + launch_style + "\n</resources>", s, count=1)
               with open(style_path, "w", encoding="utf-8") as f:
                   f.write(s)
 
-          # logo.txt base64 cozumleme ve mipmap ikon yazimi
+          # logo.txt base64 çözümleme ve mipmap ikon yazımı
           logo_path = "../logo.txt"
           assert os.path.exists(logo_path), "logo.txt bulunamadi"
 
@@ -144,7 +145,6 @@ jobs:
           raw = "".join(raw.split())
           data = base64.b64decode(raw, validate=False)
 
-          # Adaptive XML'leri kaldirip dogrudan PNG/JPEG mipmap kullan (kirpilmayi azaltir)
           for anydpi_dir in glob.glob("android/app/src/main/res/mipmap-anydpi*"):
               shutil.rmtree(anydpi_dir, ignore_errors=True)
 
@@ -183,6 +183,8 @@ jobs:
               else:
                   print("WARN: logo.txt formati taninmadi")
           PY
+
+          ./node_modules/.bin/cap sync android
 
       - name: Build Debug APK
         run: |

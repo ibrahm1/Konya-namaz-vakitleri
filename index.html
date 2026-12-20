@@ -25,8 +25,8 @@
       --tint-color: rgba(16, 185, 129, 0.06);
       --glass-blur: 10px;
       --text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
-      --crescent-fill: #34d399;
-      --crescent-glow: drop-shadow(0 0 12px rgba(52, 211, 153, 0.5));
+      --crescent-fill: #f6faf8;
+      --crescent-glow: drop-shadow(0 0 12px rgba(246, 250, 248, 0.48));
       --script-font: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
       --greeting-font: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
       --arabic-font: "Scheherazade New", "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
@@ -46,8 +46,8 @@
       --header-bg: rgba(255, 255, 255, 0.66);
       --veil-color: rgba(244, 249, 246, 0.24);
       --text-shadow: 0 1px 4px rgba(255, 255, 255, 0.9);
-      --crescent-fill: #047857;
-      --crescent-glow: drop-shadow(0 0 6px rgba(4, 120, 87, 0.45));
+      --crescent-fill: #ffffff;
+      --crescent-glow: drop-shadow(0 0 6px rgba(9, 23, 17, 0.45));
     }
 
     body[data-tint="amber"] { --tint-color: rgba(245, 158, 11, 0.14); }
@@ -100,7 +100,7 @@
       width: 84px;
       height: 84px;
       display: block;
-      filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.45));
+      filter: var(--crescent-glow);
     }
 
     .splash-title {
@@ -311,7 +311,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 5px;
       min-height: 0;
       overflow: hidden;
       padding: 8px 12px;
@@ -335,7 +335,7 @@
       display: grid;
       grid-template-columns: 1fr auto;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-height: 0;
     }
 
@@ -346,14 +346,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 1px;
+      gap: 2px;
       font-size: clamp(0.68rem, 1.5vh, 0.82rem);
       color: var(--muted);
       letter-spacing: 0.01em;
       font-weight: 600;
       text-align: center;
       text-shadow: var(--text-shadow);
-      line-height: 1.24;
+      line-height: 1.28;
       min-width: 0;
     }
 
@@ -369,12 +369,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0;
-      padding: 3px 8px;
+      gap: 2px;
+      padding: 4px 10px;
       border-left: 1px solid var(--border);
       font-family: var(--arabic-font);
       font-size: clamp(0.66rem, 1.38vh, 0.8rem);
-      line-height: 1.12;
+      line-height: 1.38;
       color: var(--accent);
       text-shadow: var(--text-shadow);
       white-space: nowrap;
@@ -431,9 +431,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 2px 8px;
-      border-radius: 10px;
-      border-left: 3px solid transparent;
+      padding: 3px 10px;
+      border-radius: 7px;
+      border-left: 2px solid transparent;
       font-size: clamp(0.95rem, 2.18vh, 1.12rem);
       font-variant-numeric: tabular-nums;
       text-shadow: var(--text-shadow);
@@ -502,15 +502,16 @@
       cursor: pointer;
     }
 
-    .footer-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .footer-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .btn {
       background: var(--btn-bg);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 8px;
-      padding: 3px 7px;
-      font-size: 0.72rem;
+      padding: 5px 10px;
+      line-height: 1.1;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -658,7 +659,7 @@
   <main class="app">
     <header class="header">
       <div class="date" id="dateText">Vakitler bekleniyor...</div>
-      <div class="greeting" id="greetingText">Hayırlı akşamlar dervişan</div>
+      <div class="greeting" id="greetingText">Hayırlı akşamlar Dervişan</div>
     </header>
 
     <section class="card next-card" id="nextCard" title="Ayarları açmak için dokun">
@@ -925,7 +926,7 @@
       const out = [];
       for (let i = 0; i < 365; i++) {
         const [text, src] = seeds[i % seeds.length];
-        out.push({ text, src: `${src} · ${prefix} #${i + 1}` });
+        out.push({ text, src: src === prefix ? prefix : `${src} · ${prefix}` });
       }
       return out;
     }
@@ -1067,10 +1068,10 @@
     }
 
     function getDervisGreeting(nowMin, times) {
-      if (nowMin >= parseMinutes(times.İmsak) && nowMin < parseMinutes(times.Öğle)) return "Hayırlı sabahlar dervişan";
-      if (nowMin >= parseMinutes(times.Akşam) && nowMin < parseMinutes(times.Yatsı)) return "Hayırlı akşamlar dervişan";
-      if (nowMin >= parseMinutes(times.Yatsı) || nowMin < parseMinutes(times.İmsak)) return "Hayırlı geceler dervişan";
-      return "Hayırlı günler dervişan";
+      if (nowMin >= parseMinutes(times.İmsak) && nowMin < parseMinutes(times.Öğle)) return "Hayırlı sabahlar Dervişan";
+      if (nowMin >= parseMinutes(times.Akşam) && nowMin < parseMinutes(times.Yatsı)) return "Hayırlı akşamlar Dervişan";
+      if (nowMin >= parseMinutes(times.Yatsı) || nowMin < parseMinutes(times.İmsak)) return "Hayırlı geceler Dervişan";
+      return "Hayırlı günler Dervişan";
     }
 
     function blendHexColor(hexA, hexB, t) {
@@ -1252,7 +1253,7 @@
         const entry = rowCache[name];
         const isIftarHighlight = settings.ramadan && name === "Akşam";
         const isAdhanNow = activeAdhan === name;
-        const nextClass = "row" + (name === nextName ? " active" : "") + (isAdhanNow ? " adhan-now" : "");
+        const nextClass = "row" + (isAdhanNow ? " adhan-now" : (name === nextName ? " active" : ""));
         if (entry.row.className !== nextClass) entry.row.className = nextClass;
         const nextLabel = `${name}${isIftarHighlight ? " (İftar)" : ""}`;
         if (entry.label.textContent !== nextLabel) entry.label.textContent = nextLabel;

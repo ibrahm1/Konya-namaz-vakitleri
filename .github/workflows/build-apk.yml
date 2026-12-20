@@ -197,12 +197,20 @@ jobs:
         run: |
           set -euo pipefail
           python3 - << 'PY'
+          import re
+
           path = "app_src/android/app/build.gradle"
           with open(path, "r", encoding="utf-8") as f:
               g = f.read()
 
-          signing_block = """
-          android {
+          g = re.sub(
+              r"\n\s*android\s*\{\s*\n\s*signingConfigs\s*\{.*?\n\s*\}\s*\n",
+              "\n",
+              g,
+              flags=re.S,
+          )
+
+          signing_cfg = """
               signingConfigs {
                   release {
                       storeFile file('release.keystore')
@@ -212,15 +220,32 @@ jobs:
                   }
               }
           """
-          if "signingConfigs {" not in g and "android {" in g:
-              g = g.replace("android {\n", signing_block, 1)
 
-          if "buildTypes {" in g and "signingConfig signingConfigs.release" not in g:
-              g = g.replace(
-                  "release {\n",
-                  "release {\n                signingConfig signingConfigs.release\n",
-                  1,
+          if "signingConfigs {" not in g:
+              g = re.sub(
+                  r"(android\s*\{\s*\n)",
+                  r"\1" + signing_cfg,
+                  g,
+                  count=1,
               )
+
+          if "buildTypes {" in g:
+              if re.search(r"buildTypes\s*\{.*?release\s*\{", g, flags=re.S):
+                  if not re.search(r"buildTypes\s*\{.*?release\s*\{.*?signingConfig\s+signingConfigs\.release", g, flags=re.S):
+                      g = re.sub(
+                          r"(buildTypes\s*\{.*?release\s*\{\s*\n)",
+                          r"\1                signingConfig signingConfigs.release\n",
+                          g,
+                          count=1,
+                          flags=re.S,
+                      )
+              else:
+                  g = re.sub(
+                      r"(buildTypes\s*\{\s*\n)",
+                      r"\1        release {\n            signingConfig signingConfigs.release\n        }\n",
+                      g,
+                      count=1,
+                  )
 
           with open(path, "w", encoding="utf-8") as f:
               f.write(g)

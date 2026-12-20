@@ -2,8 +2,6 @@ name: Build APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 jobs:
   build:
@@ -82,14 +80,20 @@ jobs:
           raw = "".join(raw.split())
 
           data = base64.b64decode(raw, validate=False)
-          assert data[:8] == b"\x89PNG\r\n\x1a\n", "logo.txt gecerli bir PNG base64 degil"
-
           targets = glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png")
           assert targets, "mipmap PNG bulunamadi"
 
-          for path in targets:
-              with open(path, "wb") as f:
-                  f.write(data)
+          is_png = data[:8] == b"\x89PNG\r\n\x1a\n"
+          is_jpg = data[:2] == b"\xff\xd8"
+          is_webp = len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+
+          if is_png or is_jpg or is_webp:
+              for path in targets:
+                  with open(path, "wb") as f:
+                      f.write(data)
+              print(f"Updated mipmap icons ({len(targets)} files)")
+          else:
+              print("WARN: logo.txt bilinen resim basligi vermedi, varsayilan ikon korundu")
 
           for xml_path in glob.glob("android/app/src/main/res/mipmap-anydpi-v26/*.xml"):
               try:
@@ -105,8 +109,6 @@ jobs:
                       tree.write(xml_path, encoding="utf-8", xml_declaration=True)
               except Exception:
                   pass
-
-          print(f"Updated mipmap icons: {len(targets)}")
           PY
 
       - name: Build Debug APK

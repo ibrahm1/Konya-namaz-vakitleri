@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Konya Namaz Vakitleri</title>
   <style>
     :root {
@@ -71,7 +71,6 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
     html, body {
@@ -143,6 +142,7 @@
       filter: blur(var(--bg-blur)) contrast(1.06);
       transform: scale(1.02) translateZ(0);
       transition: filter 0.2s ease;
+      pointer-events: none;
     }
 
     .bg-veil {
@@ -173,6 +173,7 @@
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
 
     .pager::-webkit-scrollbar { display: none; }
@@ -701,7 +702,6 @@
       padding: 9px 11px;
       font-size: 0.88rem;
       outline: none;
-      user-select: text;
     }
 
     .dots {
@@ -772,6 +772,26 @@
       white-space: nowrap;
     }
 
+    .file-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+    }
+
+    .file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -809,7 +829,6 @@
       font-style: normal;
       line-height: 1.55;
       color: var(--text);
-      user-select: text;
     }
 
     .quote-full-src { font-size: 0.88rem; color: var(--muted); }
@@ -904,7 +923,7 @@
       <circle cx="50" cy="50" r="44" fill="var(--crescent-fill)" mask="url(#splashCrescentMask)" />
     </svg>
     <div class="splash-title">Edep Ya Hu</div>
-    <div class="splash-sub">Konya Namaz Vakitleri · v1.4</div>
+    <div class="splash-sub">Konya Namaz Vakitleri · v1.6</div>
   </div>
 
   <div class="bg-layer" id="bgLayer"></div>
@@ -981,7 +1000,7 @@
       </div>
 
       <footer class="footer">
-        <span id="statusText" title="Yenilemek için dokun">Konya · Diyanet · v1.4</span>
+        <span id="statusText" title="Yenilemek için dokun">Konya · Diyanet · M13 · v1.6</span>
         <div class="footer-actions">
           <button class="btn" id="refreshBtn" type="button">Yenile</button>
         </div>
@@ -1073,7 +1092,7 @@
   <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="Ayarlar">
     <div class="modal">
       <div class="modal-head">
-        <span id="modalVersionTitle">Ayarlar · v1.4</span>
+        <span id="modalVersionTitle">Ayarlar · v1.6</span>
         <button class="btn" id="closeSettingsBtn" type="button">Kapat</button>
       </div>
 
@@ -1109,10 +1128,10 @@
           <button class="chip" data-bg="silk" type="button">İpek</button>
         </div>
         <div class="chip-row two" style="margin-top:2px;">
-          <label class="btn" style="text-align:center;">
-            Özel Resim Seç
-            <input type="file" id="customBgInput" accept="image/*" style="display:none;" />
-          </label>
+          <div class="btn file-btn">
+            <span>Özel Resim Seç</span>
+            <input type="file" id="customBgInput" accept="image/*" />
+          </div>
           <button class="btn" id="clearCustomBgBtn" type="button">Resmi Sil</button>
         </div>
       </div>
@@ -1185,7 +1204,8 @@
   </div>
 
   <script>
-    const APP_VERSION = "v1.4";
+    const APP_VERSION = "v1.6";
+    const ALADHAN_METHOD = 13;
     const LEGACY_CACHE_KEY = "konya_vakitler_cache_v1";
     const CACHE_MAP_KEY = "konya_vakitler_cache_v2";
     const SETTINGS_KEY = "konya_vakitler_settings_v12";
@@ -1303,25 +1323,71 @@
 
     const rowCache = {};
     let cacheMap = {};
-    let currentData = FALLBACK_TODAY;
+    let currentData = structuredClone(FALLBACK_TODAY);
     let settings = structuredClone(DEFAULT_SETTINGS);
     let tasbihState = { count: 0, target: 33 };
     let tasbihPulseTimer = null;
     let copyToastTimer = null;
+    let storageWarnTimer = null;
     let tickTimer = null;
     let rafId = null;
     let activePage = 1;
     let lastQuoteDayKey = "";
+    let lastAlertBucket = "";
+    let lastCountdownSignature = "";
     let splashDismissed = false;
     let fetchController = null;
     let fetchGen = 0;
     let lastAutoSyncAttemptDate = "";
+    let lastStatusMode = "cached";
+    let storageWarningActive = false;
+
+    function showStorageWarning() {
+      storageWarningActive = true;
+      statusEl.textContent = `${getCityLabel()} · Hafıza dolu (kaydedilemedi)`;
+      clearTimeout(storageWarnTimer);
+      storageWarnTimer = setTimeout(() => {
+        storageWarningActive = false;
+        updateStatusLabel(lastStatusMode);
+      }, 3200);
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (_) {
+        showStorageWarning();
+        return false;
+      }
+    }
+
+    function safeStorageRemove(key) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
 
     function getLocalIsoDate(date = new Date()) {
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, "0");
       const d = String(date.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    function formatAladhanDate(date = new Date()) {
+      const d = String(date.getDate()).padStart(2, "0");
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const y = date.getFullYear();
+      return `${d}-${m}-${y}`;
+    }
+
+    function sanitizeClock(val, fallback) {
+      if (typeof val !== "string") return fallback;
+      const match = val.trim().match(/^(\d{1,2}):(\d{2})/);
+      if (!match) return fallback;
+      const h = Number(match[1]);
+      const m = Number(match[2]);
+      if (h < 0 || h > 23 || m < 0 || m > 59) return fallback;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
     function dismissSplash() {
@@ -1347,17 +1413,13 @@
       } catch (_) {}
     }
 
-    function saveTasbih() {
-      try { localStorage.setItem(TASBIH_KEY, JSON.stringify(tasbihState)); } catch (_) {}
-    }
+    function saveTasbih() { safeStorageSet(TASBIH_KEY, JSON.stringify(tasbihState)); }
 
     function loadNote() {
       try { personalNoteInputEl.value = localStorage.getItem(NOTE_KEY) || ""; } catch (_) {}
     }
 
-    function saveNote() {
-      try { localStorage.setItem(NOTE_KEY, personalNoteInputEl.value.trim()); } catch (_) {}
-    }
+    function saveNote() { safeStorageSet(NOTE_KEY, personalNoteInputEl.value.trim()); }
 
     function triggerTasbihFeedback(completedLap) {
       clearTimeout(tasbihPulseTimer);
@@ -1427,6 +1489,23 @@
       });
     }
 
+    function normalizeCityData(raw) {
+      const times = {};
+      ORDER.forEach((n) => {
+        times[n] = sanitizeClock(raw?.times?.[n], FALLBACK_TODAY.times[n]);
+      });
+      return {
+        date: typeof raw?.date === "string" && raw.date.trim() ? raw.date : FALLBACK_TODAY.date,
+        times,
+        tomorrow: {
+          İmsak: sanitizeClock(raw?.tomorrow?.İmsak, FALLBACK_TODAY.tomorrow.İmsak),
+          Güneş: sanitizeClock(raw?.tomorrow?.Güneş, FALLBACK_TODAY.tomorrow.Güneş)
+        },
+        updatedAt: typeof raw?.updatedAt === "string" ? raw.updatedAt : "",
+        lastSyncDate: typeof raw?.lastSyncDate === "string" ? raw.lastSyncDate : ""
+      };
+    }
+
     function loadCache() {
       try {
         const rawMap = localStorage.getItem(CACHE_MAP_KEY);
@@ -1436,15 +1515,15 @@
       if (!cacheMap.Konya) {
         try {
           const legacyRaw = localStorage.getItem(LEGACY_CACHE_KEY);
-          if (legacyRaw) cacheMap.Konya = { ...FALLBACK_TODAY, ...JSON.parse(legacyRaw) };
+          if (legacyRaw) cacheMap.Konya = normalizeCityData(JSON.parse(legacyRaw));
         } catch (_) {}
       }
-      currentData = { ...FALLBACK_TODAY, ...(cacheMap[settings.city] || {}) };
+      currentData = normalizeCityData(cacheMap[settings.city]);
     }
 
     function saveCityCache(cityKey, data) {
-      cacheMap[cityKey] = data;
-      try { localStorage.setItem(CACHE_MAP_KEY, JSON.stringify(cacheMap)); } catch (_) {}
+      cacheMap[cityKey] = normalizeCityData(data);
+      safeStorageSet(CACHE_MAP_KEY, JSON.stringify(cacheMap));
     }
 
     function loadSettings() {
@@ -1464,11 +1543,14 @@
       } catch (_) {}
     }
 
-    function saveSettings() {
-      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
+    function saveSettings() { safeStorageSet(SETTINGS_KEY, JSON.stringify(settings)); }
+
+    function parseMinutes(hhmm) {
+      const safe = sanitizeClock(hhmm, "00:00");
+      const [h, m] = safe.split(":").map(Number);
+      return h * 60 + m;
     }
 
-    function parseMinutes(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
     function formatOffsetMinutes(hhmm, offsetMin) {
       const total = (((parseMinutes(hhmm) + offsetMin) % 1440) + 1440) % 1440;
       return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
@@ -1515,6 +1597,7 @@
       } else {
         startSec = parseMinutes(times[ORDER[nextIndex - 1]]) * 60;
       }
+      if (startSec >= targetSec) startSec = targetSec - 3600;
       const span = Math.max(1, targetSec - startSec);
       return Math.min(100, Math.max(0, ((nowSec - startSec) / span) * 100));
     }
@@ -1550,10 +1633,11 @@
       document.body.dataset.ramadan = settings.ramadan ? "on" : "off";
       document.body.dataset.greeting = settings.greeting ? "on" : "off";
 
-      const customBg = localStorage.getItem(CUSTOM_BG_KEY);
+      let customBg = "";
+      try { customBg = localStorage.getItem(CUSTOM_BG_KEY) || ""; } catch (_) {}
       const isCustom = settings.bg === "custom" && Boolean(customBg);
       if (isCustom) {
-        bgLayerEl.style.backgroundImage = `url("${customBg}")`;
+        bgLayerEl.style.backgroundImage = `url("${customBg.replace(/"/g, "%22")}")`;
       } else {
         bgLayerEl.style.backgroundImage = SCENE_STYLES[settings.bg] || SCENE_STYLES.emerald;
       }
@@ -1605,15 +1689,16 @@
       });
     }
 
-    function formatTurkishDate(apiDate) {
-      const now = new Date();
-      const nowTr = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" }).format(now);
+    function formatTurkishDate(apiDate, targetDate = new Date()) {
+      const nowTr = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" }).format(targetDate);
       const hMonth = HIJRI_MONTHS_TR[apiDate?.hijri?.month?.en] || apiDate?.hijri?.month?.en || "";
       const hDay = apiDate?.hijri?.day || "";
-      return `${nowTr}${hDay && hMonth ? ` · ${hDay} ${hMonth}` : ""}${now.getDay() === 5 ? " · Cumâ" : ""}`;
+      return `${nowTr}${hDay && hMonth ? ` · ${hDay} ${hMonth}` : ""}${targetDate.getDay() === 5 ? " · Cumâ" : ""}`;
     }
 
-    function updateStatusLabel(mode = "cached") {
+    function updateStatusLabel(mode = lastStatusMode) {
+      lastStatusMode = mode;
+      if (storageWarningActive) return;
       const cityLabel = getCityLabel();
       const todayIso = getLocalIsoDate();
       const syncSuffix = currentData.updatedAt ? ` · ${currentData.updatedAt}` : "";
@@ -1622,7 +1707,7 @@
         return;
       }
       if (mode === "live") {
-        statusEl.textContent = `${cityLabel} · Diyanet${syncSuffix}`;
+        statusEl.textContent = `${cityLabel} · Diyanet · M${ALADHAN_METHOD}${syncSuffix}`;
         return;
       }
       const driftNote = currentData.lastSyncDate && currentData.lastSyncDate !== todayIso ? " · ±1g" : "";
@@ -1638,15 +1723,16 @@
       fastingSpanEl.textContent = `${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`;
       adhanWindowSpanEl.textContent = `${Math.round((Number(settings.adhanSec) || 180) / 60)} dk`;
       syncClockSpanEl.textContent = currentData.updatedAt || "--:--";
+      ramadanInfoEl.textContent = `İmsak–Akşam: ${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`;
     }
 
-    function renderTimes() {
+    function renderTimes(syncMeta = false) {
       ensureRowsMounted();
-      applyTheme();
       renderDailyQuote();
       const times = getEffectiveTimes();
       const offsets = getCityOffsets();
-      dateEl.textContent = currentData.date || FALLBACK_TODAY.date;
+      const nextDateStr = currentData.date || FALLBACK_TODAY.date;
+      if (dateEl.textContent !== nextDateStr) dateEl.textContent = nextDateStr;
 
       const now = new Date();
       const todayIso = getLocalIsoDate(now);
@@ -1657,10 +1743,13 @@
 
       const nowMin = now.getHours() * 60 + now.getMinutes();
       const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-      greetingEl.textContent = getDervisGreeting(nowMin, times);
+      const greetingStr = getDervisGreeting(nowMin, times);
+      if (greetingEl.textContent !== greetingStr) greetingEl.textContent = greetingStr;
 
       const tmrImsak = formatOffsetMinutes(currentData.tomorrow?.İmsak || FALLBACK_TODAY.tomorrow.İmsak, offsets["İmsak"] || 0);
       const tmrGunes = formatOffsetMinutes(currentData.tomorrow?.Güneş || FALLBACK_TODAY.tomorrow.Güneş, offsets["Güneş"] || 0);
+      const tmrStr = `İmsak ${tmrImsak} · Güneş ${tmrGunes}`;
+      if (tomorrowEl.textContent !== tmrStr) tomorrowEl.textContent = tmrStr;
 
       let nextName = "İmsak";
       let nextTime = tmrImsak;
@@ -1692,37 +1781,56 @@
       const diff = Math.max(0, targetSec - nowSec);
       const isWithinLastHour = diff <= 3600;
       const isBlinkFinal = diff > 0 && diff <= 60;
+      const isUrgent = !activeAdhan && !isWithinLastHour && diff <= 5400;
 
-      document.documentElement.style.setProperty(
-        "--dynamic-alert",
-        isWithinLastHour ? blendHexColor("#f59e0b", "#dc2626", Math.pow(1 - diff / 3600, 0.7)) : "#f59e0b"
-      );
+      const alertBucket = activeAdhan ? "adhan" : (isWithinLastHour ? `crit-${Math.floor(diff / 30)}` : "calm");
+      if (alertBucket !== lastAlertBucket) {
+        lastAlertBucket = alertBucket;
+        document.documentElement.style.setProperty(
+          "--dynamic-alert",
+          isWithinLastHour ? blendHexColor("#f59e0b", "#dc2626", Math.pow(1 - diff / 3600, 0.7)) : "#f59e0b"
+        );
+      }
 
-      nextCardEl.classList.toggle("adhan-active", Boolean(activeAdhan));
-      nextCardEl.classList.toggle("critical", !activeAdhan && isWithinLastHour);
-      nextCardEl.classList.toggle("blink-final", !activeAdhan && isBlinkFinal);
-      nextCardEl.classList.toggle("urgent", !activeAdhan && !isWithinLastHour && diff <= 5400);
+      const countdownSignature = `${activeAdhan || ""}|${isWithinLastHour}|${isBlinkFinal}|${isUrgent}|${nextName}|${nextTime}|${settings.ramadan}`;
+      if (countdownSignature !== lastCountdownSignature) {
+        lastCountdownSignature = countdownSignature;
+        nextCardEl.classList.toggle("adhan-active", Boolean(activeAdhan));
+        nextCardEl.classList.toggle("critical", !activeAdhan && isWithinLastHour);
+        nextCardEl.classList.toggle("blink-final", !activeAdhan && isBlinkFinal);
+        nextCardEl.classList.toggle("urgent", isUrgent);
+
+        let titleText = `Sıradaki Vakit: ${nextName}`;
+        if (activeAdhan) titleText = activeAdhan === "Güneş" ? "Güneş Doğdu" : `${activeAdhan} Ezanı Vakti`;
+        else if (settings.ramadan && nextName === "Akşam") titleText = isWithinLastHour ? "İftara son 1 saat" : "İftara Kalan Süre";
+        else if (settings.ramadan && nextName === "İmsak" && isWithinLastHour) titleText = "Sahura son 1 saat";
+
+        nextTitleEl.textContent = titleText;
+        nextTimeEl.textContent = activeAdhan
+          ? `Giren vakit: ${activeAdhan} (${times[activeAdhan]}) · Sıradaki: ${nextTime}`
+          : `Vakit saati: ${nextTime}`;
+      }
 
       const countdownStr = `${String(Math.floor(diff / 3600)).padStart(2, "0")}:${String(Math.floor((diff % 3600) / 60)).padStart(2, "0")}:${String(diff % 60).padStart(2, "0")}`;
-      countdownEl.textContent = countdownStr;
-      pageTwoCountdownEl.textContent = activeAdhan ? `${activeAdhan} Ezanı` : `${nextName}: ${countdownStr}`;
-
-      let titleText = `Sıradaki Vakit: ${nextName}`;
-      if (activeAdhan) titleText = activeAdhan === "Güneş" ? "Güneş Doğdu" : `${activeAdhan} Ezanı Vakti`;
-      else if (settings.ramadan && nextName === "Akşam") titleText = isWithinLastHour ? "İftara son 1 saat" : "İftara Kalan Süre";
-      else if (settings.ramadan && nextName === "İmsak" && isWithinLastHour) titleText = "Sahura son 1 saat";
-
-      nextTitleEl.textContent = titleText;
-      nextTimeEl.textContent = activeAdhan ? `Giren vakit: ${activeAdhan} (${times[activeAdhan]}) · Sıradaki: ${nextTime}` : `Vakit saati: ${nextTime}`;
+      if (countdownEl.textContent !== countdownStr) countdownEl.textContent = countdownStr;
+      const pageTwoStr = activeAdhan ? `${activeAdhan} Ezanı` : `${nextName}: ${countdownStr}`;
+      if (pageTwoCountdownEl.textContent !== pageTwoStr) pageTwoCountdownEl.textContent = pageTwoStr;
 
       const pct = getProgressPercent(nowSec, times, nextIndex, targetSec);
-      progressEl.style.width = `${pct.toFixed(1)}%`;
-      progressEl.style.minWidth = pct > 0 ? "6px" : "0px";
+      const pctStr = `${pct.toFixed(1)}%`;
+      if (progressEl.style.width !== pctStr) progressEl.style.width = pctStr;
+      const minW = pct > 0 ? "6px" : "0px";
+      if (progressEl.style.minWidth !== minW) progressEl.style.minWidth = minW;
 
-      const fastMin = Math.max(0, parseMinutes(times.Akşam) - parseMinutes(times.İmsak));
-      ramadanInfoEl.textContent = `İmsak–Akşam: ${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`;
-      tomorrowEl.textContent = `İmsak ${tmrImsak} · Güneş ${tmrGunes}`;
-      renderPageTwoSummary(times);
+      if (syncMeta) renderPageTwoSummary(times);
+    }
+
+    async function fetchTimingsForDate(cityKey, dateObj, signal) {
+      const dateStr = formatAladhanDate(dateObj);
+      const q = `city=${encodeURIComponent(cityKey)}&country=Turkey&method=${ALADHAN_METHOD}`;
+      const res = await fetch(`https://api.aladhan.com/v1/timingsByCity/${dateStr}?${q}`, { signal });
+      if (!res.ok) throw new Error("HTTP");
+      return res.json();
     }
 
     async function fetchTimes() {
@@ -1735,10 +1843,9 @@
 
       updateStatusLabel("loading");
       try {
-        const q = `city=${encodeURIComponent(cityKey)}&country=Turkey&method=13`;
-        const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?${q}`, { signal: controller.signal });
-        if (!res.ok) throw new Error("HTTP");
-        const json = await res.json();
+        const now = new Date();
+        const tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const json = await fetchTimingsForDate(cityKey, now, controller.signal);
         if (controller.signal.aborted || gen !== fetchGen) return;
 
         const t = json.data.timings;
@@ -1746,37 +1853,38 @@
 
         let tmr = cacheMap[cityKey]?.tomorrow || FALLBACK_TODAY.tomorrow;
         try {
-          const tmrRes = await fetch(`https://api.aladhan.com/v1/timingsByCity?${q}&adjustment=1`, { signal: controller.signal });
-          if (tmrRes.ok) {
-            const tj = await tmrRes.json();
-            tmr = { İmsak: tj.data.timings.Imsak.slice(0, 5), Güneş: tj.data.timings.Sunrise.slice(0, 5) };
-          }
+          const tj = await fetchTimingsForDate(cityKey, tomorrowDate, controller.signal);
+          tmr = {
+            İmsak: sanitizeClock(tj.data.timings.Imsak, tmr.İmsak),
+            Güneş: sanitizeClock(tj.data.timings.Sunrise, tmr.Güneş)
+          };
         } catch (_) {}
 
         if (controller.signal.aborted || gen !== fetchGen) return;
 
-        const now = new Date();
-        const cityData = {
-          date: formatTurkishDate(d),
+        const cityData = normalizeCityData({
+          date: formatTurkishDate(d, now),
           times: {
-            İmsak: t.Imsak.slice(0, 5), Güneş: t.Sunrise.slice(0, 5), Öğle: t.Dhuhr.slice(0, 5),
-            İkindi: t.Asr.slice(0, 5), Akşam: t.Maghrib.slice(0, 5), Yatsı: t.Isha.slice(0, 5)
+            İmsak: t.Imsak, Güneş: t.Sunrise, Öğle: t.Dhuhr,
+            İkindi: t.Asr, Akşam: t.Maghrib, Yatsı: t.Isha
           },
           tomorrow: tmr,
           updatedAt: new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(now),
           lastSyncDate: getLocalIsoDate(now)
-        };
+        });
         saveCityCache(cityKey, cityData);
         if (settings.city === cityKey && gen === fetchGen) {
           currentData = cityData;
           updateStatusLabel("live");
-          renderTimes();
+          lastCountdownSignature = "";
+          renderTimes(true);
         }
       } catch (err) {
         if (err?.name === "AbortError" && gen !== fetchGen) return;
         if (settings.city === cityKey && gen === fetchGen) {
           updateStatusLabel("cached");
-          renderTimes();
+          lastCountdownSignature = "";
+          renderTimes(true);
         }
       } finally {
         clearTimeout(timeoutId);
@@ -1800,7 +1908,7 @@
     }
 
     function handleQuoteTap() {
-      if (quoteTextEl.scrollHeight > quoteTextEl.clientHeight + 2) {
+      if (quoteTextEl.scrollHeight > quoteTextEl.clientHeight + 4) {
         quoteFullTextEl.textContent = quoteTextEl.textContent;
         quoteFullSrcEl.textContent = quoteSrcEl.textContent;
         quoteModalEl.classList.add("open");
@@ -1834,7 +1942,7 @@
 
     function startTicker() {
       if (tickTimer) return;
-      tickTimer = setInterval(renderTimes, 1000);
+      tickTimer = setInterval(() => renderTimes(false), 1000);
     }
 
     function stopTicker() {
@@ -1854,7 +1962,9 @@
           lastAutoSyncAttemptDate = todayIso;
           fetchTimes();
         }
-        renderTimes();
+        applyTheme();
+        lastCountdownSignature = "";
+        renderTimes(true);
         startTicker();
       }
     });
@@ -1905,15 +2015,17 @@
       const btn = e.target.closest(".chip");
       if (!btn || !CITIES[btn.dataset.city]) return;
       settings.city = btn.dataset.city;
-      currentData = { ...FALLBACK_TODAY, ...(cacheMap[settings.city] || {}) };
+      currentData = normalizeCityData(cacheMap[settings.city]);
       saveSettings();
+      applyTheme();
       renderOffsetControls();
-      renderTimes();
+      lastCountdownSignature = "";
+      renderTimes(true);
       fetchTimes();
     });
 
     document.getElementById("glassPresets").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.glass = Number(btn.dataset.glass); saveSettings(); applyTheme(); });
-    document.getElementById("adhanChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.adhanSec = Number(btn.dataset.sec); saveSettings(); renderTimes(); });
+    document.getElementById("adhanChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.adhanSec = Number(btn.dataset.sec); saveSettings(); lastCountdownSignature = ""; renderTimes(true); });
     quoteCardEl.addEventListener("click", handleQuoteTap);
     document.getElementById("copyQuoteModalBtn").addEventListener("click", copyQuotePayload);
     document.getElementById("closeQuoteModalBtn").addEventListener("click", () => quoteModalEl.classList.remove("open"));
@@ -1938,17 +2050,23 @@
       if (!file) return;
       try {
         const compressed = await compressImageToDataUrl(file);
-        localStorage.setItem(CUSTOM_BG_KEY, compressed);
-        settings.bg = "custom";
-        saveSettings();
-        applyTheme();
+        if (safeStorageSet(CUSTOM_BG_KEY, compressed)) {
+          settings.bg = "custom";
+          saveSettings();
+          applyTheme();
+        }
       } catch (_) {}
       e.target.value = "";
     });
-    document.getElementById("clearCustomBgBtn").addEventListener("click", () => { localStorage.removeItem(CUSTOM_BG_KEY); if (settings.bg === "custom") settings.bg = "emerald"; saveSettings(); applyTheme(); });
+    document.getElementById("clearCustomBgBtn").addEventListener("click", () => {
+      safeStorageRemove(CUSTOM_BG_KEY);
+      if (settings.bg === "custom") settings.bg = "emerald";
+      saveSettings();
+      applyTheme();
+    });
 
-    greetingToggleEl.addEventListener("click", () => { settings.greeting = !settings.greeting; saveSettings(); renderTimes(); });
-    ramadanToggleEl.addEventListener("click", () => { settings.ramadan = !settings.ramadan; saveSettings(); renderTimes(); });
+    greetingToggleEl.addEventListener("click", () => { settings.greeting = !settings.greeting; saveSettings(); applyTheme(); renderTimes(false); });
+    ramadanToggleEl.addEventListener("click", () => { settings.ramadan = !settings.ramadan; saveSettings(); applyTheme(); lastCountdownSignature = ""; renderTimes(true); });
 
     offsetGridEl.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-name]");
@@ -1957,20 +2075,21 @@
       const nextOffsets = getCityOffsets();
       nextOffsets[name] = Math.max(-15, Math.min(15, (nextOffsets[name] || 0) + Number(btn.dataset.delta)));
       settings.offsetsByCity = { ...(settings.offsetsByCity || {}), [settings.city]: nextOffsets };
-      saveSettings(); renderOffsetControls(); renderTimes();
+      saveSettings(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true);
     });
 
     document.getElementById("resetOffsetsBtn").addEventListener("click", () => {
       settings.offsetsByCity = { ...(settings.offsetsByCity || {}), [settings.city]: { ...ZERO_OFFSETS } };
-      saveSettings(); renderOffsetControls(); renderTimes();
+      saveSettings(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true);
     });
 
     loadSettings();
     loadTasbih();
     loadNote();
     loadCache();
+    applyTheme();
     renderTasbih();
-    renderTimes();
+    renderTimes(true);
     updateStatusLabel(currentData.updatedAt ? "cached" : "loading");
     requestAnimationFrame(() => setTimeout(dismissSplash, 2400));
     setTimeout(dismissSplash, 3200);

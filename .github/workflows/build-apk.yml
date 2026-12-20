@@ -1,15 +1,80 @@
-      cd app_src
-      npm install --no-audit --no-fund
-      ./node_modules/.bin/cap add android
+name: Build APK
 
-      CODE=$((6 + ${GITHUB_RUN_NUMBER:-1}))
-      sed -i -E "s/versionCode [0-9]+/versionCode ${CODE}/" android/app/build.gradle
-      sed -i -E 's/versionName "[^"]+"/versionName "1.6"/' android/app/build.gradle
-      grep -q "versionCode ${CODE}" android/app/build.gradle
-      grep -q 'versionName "1.6"' android/app/build.gradle
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
 
-      python3 - << 'PY'
-      import glob
-      matches = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
-      assert matches, "MainActivity.java bulunamadi"
-      PY
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Prepare Capacitor project
+        run: |
+          mkdir -p app_src/www
+          cp index.html app_src/www/index.html
+
+          cat << 'EOF' > app_src/package.json
+          {
+            "name": "konya-namaz-vakitleri",
+            "version": "1.6.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "^6.0.0",
+              "@capacitor/android": "^6.0.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.0.0"
+            }
+          }
+          EOF
+
+          cat << 'EOF' > app_src/capacitor.config.json
+          {
+            "appId": "com.ibrahim.konyanamazvakitleri",
+            "appName": "Konya Namaz Vakitleri",
+            "webDir": "www"
+          }
+          EOF
+
+          cd app_src
+          npm install --no-audit --no-fund
+          ./node_modules/.bin/cap add android
+
+          CODE=$((6 + ${GITHUB_RUN_NUMBER:-1}))
+          sed -i -E "s/versionCode [0-9]+/versionCode ${CODE}/" android/app/build.gradle
+          sed -i -E 's/versionName "[^"]+"/versionName "1.6"/' android/app/build.gradle
+          grep -q "versionCode ${CODE}" android/app/build.gradle
+          grep -q 'versionName "1.6"' android/app/build.gradle
+
+          python3 - << 'PY'
+          import glob
+          matches = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
+          assert matches, "MainActivity.java bulunamadi"
+          PY
+
+      - name: Build Debug APK
+        run: |
+          cd app_src/android
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Konya-Namaz-Vakitleri-v1.6
+          path: app_src/android/app/build/outputs/apk/debug/app-debug.apk

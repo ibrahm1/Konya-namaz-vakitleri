@@ -578,6 +578,7 @@
     .stepper { display: flex; align-items: center; gap: 5px; }
     .stepper button { width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
     .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 600; }
+    .notif-sub { font-size: 0.76rem; color: var(--muted); line-height: 1.3; }
     .backup-area {
       width: 100%;
       min-height: 68px;
@@ -930,6 +931,12 @@
       </div>
       <div class="setting-group">
         <div class="toggle-row"><span>Cihaz Bildirim İzni</span><button class="btn" id="notifPermBtn" type="button">İzin İste</button></div>
+        <div class="toggle-row" style="margin-top:4px;">
+          <span class="notif-sub" id="notifScheduleStatus">Vakitlerden 1 dk önce bildirim: --</span>
+          <div class="footer-actions">
+            <button class="btn" id="notifTestBtn" type="button">Test Bildirimi</button>
+          </div>
+        </div>
       </div>
       <div class="setting-group">
         <div class="setting-head-row">
@@ -953,6 +960,7 @@
     const APP_VERSION = "v1.9";
     const ALADHAN_METHOD = 13;
     const AUTO_SYNC_INTERVAL_MS = 60 * 60 * 1000;
+    const ADHAN_CHANNEL_ID = "konya_ezan_1dk";
     const LEGACY_CACHE_KEY = "konya_vakitler_cache_v1";
     const CACHE_MAP_KEY = "konya_vakitler_cache_v2";
     const SETTINGS_KEY = "konya_vakitler_settings_v12";
@@ -1052,6 +1060,8 @@
     const ramadanToggleEl = document.getElementById("ramadanToggle");
     const greetingToggleEl = document.getElementById("greetingToggle");
     const notifPermBtnEl = document.getElementById("notifPermBtn");
+    const notifScheduleStatusEl = document.getElementById("notifScheduleStatus");
+    const notifTestBtnEl = document.getElementById("notifTestBtn");
     const backupAreaEl = document.getElementById("backupArea");
     const backupStatusEl = document.getElementById("backupStatus");
     const offsetGridEl = document.getElementById("offsetGrid");
@@ -1076,6 +1086,7 @@
     let tasbihPulseTimer = null, copyToastTimer = null, storageWarnTimer = null, tickTimer = null, rafId = null;
     let activePage = 1, lastQuoteDayKey = "", lastAlertBucket = "", lastCountdownSignature = "", lastNotifiedAdhanKey = "", lastEdepPeriod = "";
     let splashDismissed = false, fetchController = null, fetchGen = 0, lastAutoSyncAttemptDate = "", lastSyncSuccessMs = 0, lastStatusMode = "cached", storageWarningActive = false;
+    let lastScheduleSignature = "", channelCreated = false;
 
     function showStorageWarning() {
       storageWarningActive = true;
@@ -1115,6 +1126,27 @@
 
     function getCapacitorLocalNotifs() { return window.Capacitor?.Plugins?.LocalNotifications || null; }
 
+    function hashNotifId(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+      return (Math.abs(h) % 2147483000) + 1;
+    }
+
+    async function ensureAdhanChannel(capNotifs) {
+      if (channelCreated || !capNotifs?.createChannel) return;
+      try {
+        await capNotifs.createChannel({
+          id: ADHAN_CHANNEL_ID,
+          name: "Ezan Vakti Bildirimleri",
+          description: "Namaz vakitlerinden 1 dakika önce hatırlatma",
+          importance: 4,
+          visibility: 1,
+          vibration: true
+        });
+        channelCreated = true;
+      } catch (_) {}
+    }
+
     async function syncNotifPermLabel() {
       const capNotifs = getCapacitorLocalNotifs();
       if (capNotifs?.checkPermissions) {
@@ -1133,6 +1165,123 @@
       else notifPermBtnEl.textContent = "İzin İste";
     }
 
+    function buildUpcomingPrayerNotifications(nowMs = Date.now()) {
+      const offsets = getCityOffsets();
+      const now = new Date(nowMs);
+      const todayIso = getLocalIsoDate(now);
+      const tmrDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const tmrIso = getLocalIsoDate(tmrDate);
+      const notifications = [];
+
+      ORDER.forEach((name) => {
+        const hhmm = formatOffsetMinutes(currentData.times[name] || FALLBACK_TODAY.times[name], offsets[name] || 0);
+        const [h, m] = hhmm.split(":").map(Number);
+        const prayerMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0).getTime();
+        const alertMs = prayerMs - 60 * 1000;
+        if (alertMs > nowMs + 1500) {
+          notifications.push({
+            id: hashNotifId(`pre1m-${todayIso}-${name}`),
+            title: name === "Güneş" ? "Güneş doğmasına 1 dk" : `${name} ezanına 1 dk`,
+            body: `${getCityLabel()} · Vakit: ${hhmm}`,
+            channelId: ADHAN_CHANNEL_ID,
+            allowWhileIdle: true,
+            schedule: { at: new Date(alertMs), allowWhileIdle: true }
+          });
+        }
+      });
+
+      const tmrImsak = formatOffsetMinutes(currentData.tomorrow?.İmsak || FALLBACK_TODAY.tomorrow.İmsak, offsets["İmsak"] || 0);
+      const [th, tm] = tmrImsak.split(":").map(Number);
+      const tmrAlertMs = new Date(tmrDate.getFullYear(), tmrDate.getMonth(), tmrDate.getDate(), th, tm, 0, 0).getTime() - 60 * 1000;
+      if (tmrAlertMs > nowMs + 1500) {
+        notifications.push({
+          id: hashNotifId(`pre1m-${tmrIso}-İmsak`),
+          title: "İmsak ezanına 1 dk",
+          body: `${getCityLabel()} (Yarın) · Vakit: ${tmrImsak}`,
+          channelId: ADHAN_CHANNEL_ID,
+          allowWhileIdle: true,
+          schedule: { at: new Date(tmrAlertMs), allowWhileIdle: true }
+        });
+      }
+
+      return notifications;
+    }
+
+    async function scheduleUpcomingPrayerNotifications(force = false) {
+      const capNotifs = getCapacitorLocalNotifs();
+      if (!capNotifs?.schedule) {
+        notifScheduleStatusEl.textContent = "Vakitlerden 1 dk önce bildirim: Web önizleme";
+        return;
+      }
+
+      try {
+        const perm = await capNotifs.checkPermissions?.();
+        if (perm?.display !== "granted") {
+          notifScheduleStatusEl.textContent = "Vakitlerden 1 dk önce bildirim: İzin kapalı";
+          return;
+        }
+      } catch (_) {}
+
+      const nowMs = Date.now();
+      const todayIso = getLocalIsoDate(new Date(nowMs));
+      const offsets = getCityOffsets();
+      const sig = `${settings.city}|${todayIso}|${JSON.stringify(offsets)}|${currentData.lastSyncDate}|${currentData.tomorrow?.İmsak}`;
+      if (!force && sig === lastScheduleSignature) return;
+
+      const notifications = buildUpcomingPrayerNotifications(nowMs);
+      try {
+        await ensureAdhanChannel(capNotifs);
+        if (capNotifs.getPending && capNotifs.cancel) {
+          const pendingRes = await capNotifs.getPending();
+          const pendingList = (pendingRes?.notifications || []).filter((n) => typeof n?.id === "number");
+          if (pendingList.length) await capNotifs.cancel({ notifications: pendingList.map((n) => ({ id: n.id })) });
+        }
+        if (notifications.length) await capNotifs.schedule({ notifications });
+        lastScheduleSignature = sig;
+        notifScheduleStatusEl.textContent = `Vakitlerden 1 dk önce bildirim: ${notifications.length} vakit planlandı`;
+      } catch (_) {
+        notifScheduleStatusEl.textContent = "Vakitlerden 1 dk önce bildirim: Planlanamadı";
+      }
+    }
+
+    async function sendTestNotification() {
+      const capNotifs = getCapacitorLocalNotifs();
+      if (capNotifs?.schedule) {
+        try {
+          let perm = await capNotifs.checkPermissions?.();
+          if (perm?.display !== "granted") perm = await capNotifs.requestPermissions?.();
+          await syncNotifPermLabel();
+          if (perm?.display !== "granted") {
+            notifScheduleStatusEl.textContent = "Test için bildirim izni gerekli.";
+            return;
+          }
+          await ensureAdhanChannel(capNotifs);
+          await capNotifs.schedule({
+            notifications: [{
+              id: hashNotifId(`test-${Date.now()}`),
+              title: "Akşam ezanına 1 dk (Test)",
+              body: `${getCityLabel()} · Bildirim kanalı aktif`,
+              channelId: ADHAN_CHANNEL_ID,
+              allowWhileIdle: true,
+              schedule: { at: new Date(Date.now() + 1000), allowWhileIdle: true }
+            }]
+          });
+          notifScheduleStatusEl.textContent = "Test bildirimi gönderildi.";
+          return;
+        } catch (_) {}
+      }
+      if ("Notification" in window) {
+        if (Notification.permission !== "granted") await Notification.requestPermission();
+        await syncNotifPermLabel();
+        if (Notification.permission === "granted") {
+          new Notification("Akşam ezanına 1 dk (Test)", { body: `${getCityLabel()} · Bildirim kanalı aktif` });
+          notifScheduleStatusEl.textContent = "Test bildirimi gönderildi.";
+          return;
+        }
+      }
+      notifScheduleStatusEl.textContent = "Bildirim izni verilmedi.";
+    }
+
     async function notifyAdhanIfNeeded(prayerName, hhmm, todayIso) {
       const key = `${todayIso}-${prayerName}`;
       if (key === lastNotifiedAdhanKey) return;
@@ -1142,8 +1291,9 @@
         try {
           const perm = await capNotifs.checkPermissions?.();
           if (perm?.display !== "granted") return;
-          const notifId = Math.abs((todayIso + prayerName).split("").reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0)) % 2147483647;
-          await capNotifs.schedule({ notifications: [{ id: notifId, title: prayerName === "Güneş" ? "Güneş Doğdu" : `${prayerName} Vakti Girdi`, body: `${getCityLabel()} · ${hhmm}`, schedule: { at: new Date(Date.now() + 500) } }] });
+          await ensureAdhanChannel(capNotifs);
+          const notifId = hashNotifId(`now-${todayIso}-${prayerName}`);
+          await capNotifs.schedule({ notifications: [{ id: notifId, title: prayerName === "Güneş" ? "Güneş Doğdu" : `${prayerName} Vakti Girdi`, body: `${getCityLabel()} · ${hhmm}`, channelId: ADHAN_CHANNEL_ID, allowWhileIdle: true, schedule: { at: new Date(Date.now() + 500), allowWhileIdle: true } }] });
           return;
         } catch (_) {}
       }
@@ -1424,10 +1574,10 @@
         if (controller.signal.aborted || gen !== fetchGen) return;
         const cityData = normalizeCityData({ date: formatTurkishDate(d, now), times: { İmsak: t.Imsak, Güneş: t.Sunrise, Öğle: t.Dhuhr, İkindi: t.Asr, Akşam: t.Maghrib, Yatsı: t.Isha }, tomorrow: tmr, updatedAt: new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(now), lastSyncDate: getLocalIsoDate(now) });
         saveCityCache(cityKey, cityData);
-        if (settings.city === cityKey && gen === fetchGen) { currentData = cityData; lastSyncSuccessMs = Date.now(); lastAutoSyncAttemptDate = getLocalIsoDate(now); updateStatusLabel("live"); lastCountdownSignature = ""; renderTimes(true); }
+        if (settings.city === cityKey && gen === fetchGen) { currentData = cityData; lastSyncSuccessMs = Date.now(); lastAutoSyncAttemptDate = getLocalIsoDate(now); updateStatusLabel("live"); lastCountdownSignature = ""; renderTimes(true); scheduleUpcomingPrayerNotifications(true); }
       } catch (err) {
         if (err?.name === "AbortError" && gen !== fetchGen) return;
-        if (settings.city === cityKey && gen === fetchGen) { updateStatusLabel("cached"); lastCountdownSignature = ""; renderTimes(true); }
+        if (settings.city === cityKey && gen === fetchGen) { updateStatusLabel("cached"); lastCountdownSignature = ""; renderTimes(true); scheduleUpcomingPrayerNotifications(false); }
       } finally { clearTimeout(timeoutId); if (fetchController === controller) fetchController = null; }
     }
     function maybeAutoSync(force = false) { if (!navigator.onLine) return; const nowMs = Date.now(), todayIso = getLocalIsoDate(new Date(nowMs)); if (force || (currentData.lastSyncDate && currentData.lastSyncDate !== todayIso) || (nowMs - lastSyncSuccessMs >= AUTO_SYNC_INTERVAL_MS) || lastSyncSuccessMs === 0) { lastAutoSyncAttemptDate = todayIso; fetchTimes(); } }
@@ -1435,14 +1585,14 @@
     async function copyQuotePayload() { const payload = `${quoteTextEl.textContent} — ${quoteSrcEl.textContent}`; try { if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload); else { const ta = document.createElement("textarea"); ta.value = payload; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } const prevSrc = quoteSrcEl.textContent; quoteSrcEl.textContent = "Kopyalandı"; clearTimeout(copyToastTimer); copyToastTimer = setTimeout(() => { quoteSrcEl.textContent = prevSrc; }, 1400); } catch (_) {} }
     function handleQuoteTap() { if (quoteTextEl.scrollHeight > quoteTextEl.clientHeight + 4) { quoteFullTextEl.textContent = quoteTextEl.textContent; quoteFullSrcEl.textContent = quoteSrcEl.textContent; quoteModalEl.classList.add("open"); } else copyQuotePayload(); }
     function compressImageToDataUrl(file, maxEdge = 1080, quality = 0.78) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onerror = () => reject(new Error("read")); reader.onload = () => { const img = new Image(); img.onerror = () => reject(new Error("img")); img.onload = () => { const scale = Math.min(1, maxEdge / Math.max(img.width || 1, img.height || 1)); const canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale)); const ctx = canvas.getContext("2d"); if (!ctx) return reject(new Error("ctx")); ctx.drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL("image/jpeg", quality)); }; img.src = String(reader.result); }; reader.readAsDataURL(file); }); }
-    function startTicker() { if (!tickTimer) tickTimer = setInterval(() => { renderTimes(false); if (new Date().getSeconds() === 0) maybeAutoSync(false); }, 1000); }
+    function startTicker() { if (!tickTimer) tickTimer = setInterval(() => { renderTimes(false); if (new Date().getSeconds() === 0) { maybeAutoSync(false); scheduleUpcomingPrayerNotifications(false); } }, 1000); }
     function stopTicker() { if (tickTimer) { clearInterval(tickTimer); tickTimer = null; } }
 
-    document.addEventListener("visibilitychange", () => { if (document.hidden) { document.body.classList.add("is-hidden"); stopTicker(); } else { document.body.classList.remove("is-hidden"); maybeAutoSync(false); applyTheme(); lastCountdownSignature = ""; renderTimes(true); startTicker(); } });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { document.body.classList.add("is-hidden"); stopTicker(); scheduleUpcomingPrayerNotifications(false); } else { document.body.classList.remove("is-hidden"); maybeAutoSync(false); applyTheme(); lastCountdownSignature = ""; renderTimes(true); scheduleUpcomingPrayerNotifications(false); startTicker(); } });
     pagerEl.addEventListener("scroll", () => { if (!rafId) rafId = requestAnimationFrame(() => { rafId = null; updateDotsFromScroll(); }); }, { passive: true });
     document.querySelectorAll(".dots .dot").forEach((dot) => dot.addEventListener("pointerdown", (e) => { e.preventDefault(); setPage(Number(dot.dataset.page)); }));
 
-    function openSettings() { backupStatusEl.textContent = ""; renderOffsetControls(); applyTheme(); modalEl.classList.add("open"); }
+    function openSettings() { backupStatusEl.textContent = ""; renderOffsetControls(); applyTheme(); scheduleUpcomingPrayerNotifications(false); modalEl.classList.add("open"); }
     document.getElementById("pageOneBtn").addEventListener("click", () => setPage(1));
     document.getElementById("backToPageOneBtn").addEventListener("click", () => setPage(1));
     document.getElementById("settingsBtnTwo").addEventListener("click", openSettings);
@@ -1465,11 +1615,12 @@
     document.getElementById("allCuzBtn").addEventListener("click", () => { cuzState = Array(30).fill(true); saveCuz(); renderKazaAndCuz(); });
     document.getElementById("resetCuzBtn").addEventListener("click", () => { cuzState = Array(30).fill(false); saveCuz(); renderKazaAndCuz(); });
 
-    notifPermBtnEl.addEventListener("click", async () => { const capNotifs = getCapacitorLocalNotifs(); if (capNotifs?.requestPermissions) { try { await capNotifs.requestPermissions(); await syncNotifPermLabel(); return; } catch (_) {} } if (!("Notification" in window)) return; try { await Notification.requestPermission(); } catch (_) {} await syncNotifPermLabel(); });
+    notifPermBtnEl.addEventListener("click", async () => { const capNotifs = getCapacitorLocalNotifs(); if (capNotifs?.requestPermissions) { try { await capNotifs.requestPermissions(); await syncNotifPermLabel(); await scheduleUpcomingPrayerNotifications(true); return; } catch (_) {} } if (!("Notification" in window)) return; try { await Notification.requestPermission(); } catch (_) {} await syncNotifPermLabel(); });
+    notifTestBtnEl.addEventListener("click", sendTestNotification);
     document.getElementById("exportBackupBtn").addEventListener("click", async () => { const payload = buildBackupPayload(); backupAreaEl.value = payload; try { if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload); backupStatusEl.textContent = "Yedek panoya kopyalandı."; } catch (_) { backupStatusEl.textContent = "Yedek metni aşağıda hazır."; } });
     document.getElementById("importBackupBtn").addEventListener("click", () => { const raw = backupAreaEl.value.trim(); if (!raw) { backupStatusEl.textContent = "Önce yedek metni yapıştırın."; return; } try { applyBackupPayload(raw); backupStatusEl.textContent = "Yedek geri yüklendi."; } catch (_) { backupStatusEl.textContent = "Geçersiz yedek formatı."; } });
 
-    document.getElementById("cityChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn || !CITIES[btn.dataset.city]) return; settings.city = btn.dataset.city; currentData = normalizeCityData(cacheMap[settings.city]); lastSyncSuccessMs = 0; saveSettings(); applyTheme(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true); maybeAutoSync(true); });
+    document.getElementById("cityChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn || !CITIES[btn.dataset.city]) return; settings.city = btn.dataset.city; currentData = normalizeCityData(cacheMap[settings.city]); lastSyncSuccessMs = 0; lastScheduleSignature = ""; saveSettings(); applyTheme(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true); scheduleUpcomingPrayerNotifications(true); maybeAutoSync(true); });
     document.getElementById("glassPresets").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.glass = Number(btn.dataset.glass); saveSettings(); applyTheme(); });
     document.getElementById("adhanChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.adhanSec = Number(btn.dataset.sec); saveSettings(); lastCountdownSignature = ""; renderTimes(true); });
     quoteCardEl.addEventListener("click", handleQuoteTap);
@@ -1493,12 +1644,13 @@
     document.getElementById("clearCustomBgBtn").addEventListener("click", () => { safeStorageRemove(CUSTOM_BG_KEY); if (settings.bg === "custom") settings.bg = "emerald"; saveSettings(); applyTheme(); });
     greetingToggleEl.addEventListener("click", () => { settings.greeting = !settings.greeting; saveSettings(); applyTheme(); renderTimes(false); });
     ramadanToggleEl.addEventListener("click", () => { settings.ramadan = !settings.ramadan; saveSettings(); applyTheme(); lastCountdownSignature = ""; renderTimes(true); });
-    offsetGridEl.addEventListener("click", (e) => { const btn = e.target.closest("button[data-name]"); if (!btn) return; const name = btn.dataset.name, nextOffsets = getCityOffsets(); nextOffsets[name] = Math.max(-15, Math.min(15, (nextOffsets[name] || 0) + Number(btn.dataset.delta))); settings.offsetsByCity = { ...(settings.offsetsByCity || {}), [settings.city]: nextOffsets }; saveSettings(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true); });
-    document.getElementById("resetOffsetsBtn").addEventListener("click", () => { settings.offsetsByCity = { ...(settings.offsetsByCity || {}), [settings.city]: { ...ZERO_OFFSETS } }; saveSettings(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true); });
+    offsetGridEl.addEventListener("click", (e) => { const btn = e.target.closest("button[data-name]"); if (!btn) return; const name = btn.dataset.name, nextOffsets = getCityOffsets(); nextOffsets[name] = Math.max(-15, Math.min(15, (nextOffsets[name] || 0) + Number(btn.dataset.delta))); settings.offsetsByCity = { ...(settings.offsetsByCity || {}), [settings.city]: nextOffsets }; lastScheduleSignature = ""; saveSettings(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true); scheduleUpcomingPrayerNotifications(true); });
+    document.getElementById("resetOffsetsBtn").addEventListener("click", () => { settings.offsetsByCity = { ...(settings.offsetsByCity || {}), [settings.city]: { ...ZERO_OFFSETS } }; lastScheduleSignature = ""; saveSettings(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true); scheduleUpcomingPrayerNotifications(true); });
 
     loadSettings(); loadTasbih(); loadTracker(); loadKazaAndCuz(); loadCache();
     applyTheme(); renderTasbih(); renderTracker(); renderKazaAndCuz(); renderTimes(true);
     updateStatusLabel(currentData.updatedAt ? "cached" : "loading");
+    scheduleUpcomingPrayerNotifications(true);
     requestAnimationFrame(() => setTimeout(dismissSplash, 2400));
     setTimeout(dismissSplash, 3200);
     maybeAutoSync(true); startTicker();

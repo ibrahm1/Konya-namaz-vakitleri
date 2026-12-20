@@ -65,12 +65,76 @@ jobs:
           python3 - << 'PY'
           import base64
           import glob
+          import io
           import os
-          import xml.etree.ElementTree as ET
+          import shutil
 
           matches = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
           assert matches, "MainActivity.java bulunamadi"
+          main_java = matches[0]
 
+          # Tam ekran / edge-to-edge icin MainActivity yamasi
+          with open(main_java, "r", encoding="utf-8") as f:
+              src_java = f.read()
+
+          extra_imports = """
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          """
+          if "WindowInsetsControllerCompat" not in src_java:
+              src_java = src_java.replace(
+                  "import com.getcapacitor.BridgeActivity;",
+                  "import com.getcapacitor.BridgeActivity;\n" + extra_imports.strip(),
+                  1,
+              )
+
+          on_create_patch = """
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+              getWindow().setFlags(
+                  WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                  WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+              );
+              WindowInsetsControllerCompat controller =
+                  new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+              controller.hide(WindowInsetsCompat.Type.statusBars());
+              controller.setSystemBarsBehavior(
+                  WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+              );
+            }
+          """
+          if "onCreate(Bundle savedInstanceState)" not in src_java:
+              idx = src_java.rfind("}")
+              src_java = src_java[:idx] + on_create_patch + "\n}\n"
+
+          with open(main_java, "w", encoding="utf-8") as f:
+              f.write(src_java)
+
+          # styles.xml tam ekran ve seffaf cubuklar
+          for style_path in glob.glob("android/app/src/main/res/values*/styles.xml"):
+              with open(style_path, "r", encoding="utf-8") as f:
+                  s = f.read()
+              s = s.replace("false", "false")
+              if "android:windowFullscreen" not in s and "</resources>" in s:
+                  inject = """
+                    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen.IconBackground">
+                      <item name="android:windowFullscreen">true</item>
+                      <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+                      <item name="android:statusBarColor">@android:color/transparent</item>
+                      <item name="android:navigationBarColor">@android:color/transparent</item>
+                    </style>
+                  """
+                  s = s.replace("</resources>", inject.strip() + "\n</resources>")
+              with open(style_path, "w", encoding="utf-8") as f:
+                  f.write(s)
+
+          # logo.txt base64 cozumleme ve mipmap ikon yazimi
           logo_path = "../logo.txt"
           assert os.path.exists(logo_path), "logo.txt bulunamadi"
 
@@ -78,37 +142,46 @@ jobs:
           if "base64," in raw:
               raw = raw.split("base64,", 1)[1]
           raw = "".join(raw.split())
-
           data = base64.b64decode(raw, validate=False)
+
+          # Adaptive XML'leri kaldirip dogrudan PNG/JPEG mipmap kullan (kirpilmayi azaltir)
+          for anydpi_dir in glob.glob("android/app/src/main/res/mipmap-anydpi*"):
+              shutil.rmtree(anydpi_dir, ignore_errors=True)
+
           targets = glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png")
           assert targets, "mipmap PNG bulunamadi"
 
-          is_png = data[:8] == b"\x89PNG\r\n\x1a\n"
-          is_jpg = data[:2] == b"\xff\xd8"
-          is_webp = len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
-
-          if is_png or is_jpg or is_webp:
+          written = False
+          try:
+              from PIL import Image
+              img = Image.open(io.BytesIO(data)).convert("RGBA")
               for path in targets:
-                  with open(path, "wb") as f:
-                      f.write(data)
-              print(f"Updated mipmap icons ({len(targets)} files)")
-          else:
-              print("WARN: logo.txt bilinen resim basligi vermedi, varsayilan ikon korundu")
+                  size = 192
+                  for folder in ("xxxhdpi", "xxhdpi", "xhdpi", "hdpi", "mdpi"):
+                      if f"mipmap-{folder}" in path:
+                          size = {"xxxhdpi": 192, "xxhdpi": 144, "xhdpi": 96, "hdpi": 72, "mdpi": 48}[folder]
+                          break
+                  canvas = Image.new("RGBA", (size, size), (255, 255, 255, 255))
+                  pad = int(size * 0.16)
+                  inner = img.resize((size - pad * 2, size - pad * 2), Image.Resampling.LANCZOS)
+                  canvas.paste(inner, (pad, pad), inner)
+                  canvas.save(path, format="PNG")
+              written = True
+              print(f"Updated padded icons with PIL ({len(targets)} files)")
+          except Exception:
+              pass
 
-          for xml_path in glob.glob("android/app/src/main/res/mipmap-anydpi-v26/*.xml"):
-              try:
-                  tree = ET.parse(xml_path)
-                  root = tree.getroot()
-                  changed = False
-                  for elem in root.iter():
-                      for attr in list(elem.attrib.keys()):
-                          if attr.endswith("drawable") and elem.attrib[attr].startswith("@mipmap/"):
-                              elem.attrib[attr] = "@mipmap/ic_launcher_foreground"
-                              changed = True
-                  if changed:
-                      tree.write(xml_path, encoding="utf-8", xml_declaration=True)
-              except Exception:
-                  pass
+          if not written:
+              is_png = data[:8] == b"\x89PNG\r\n\x1a\n"
+              is_jpg = data[:2] == b"\xff\xd8"
+              is_webp = len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+              if is_png or is_jpg or is_webp:
+                  for path in targets:
+                      with open(path, "wb") as f:
+                          f.write(data)
+                  print(f"Updated raw mipmap icons ({len(targets)} files)")
+              else:
+                  print("WARN: logo.txt formati taninmadi")
           PY
 
       - name: Build Debug APK

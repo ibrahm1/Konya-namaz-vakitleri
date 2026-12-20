@@ -12,6 +12,7 @@
       --text: #f6faf8;
       --muted: rgba(246, 250, 248, 0.86);
       --accent: #34d399;
+      --edep-color: #cfd9d4;
       --accent-soft: rgba(52, 211, 153, 0.18);
       --warn: #f59e0b;
       --danger: #dc2626;
@@ -20,6 +21,8 @@
       --modal-bg: #101c17;
       --btn-bg: rgba(14, 24, 19, 0.58);
       --header-bg: rgba(10, 19, 15, 0.42);
+      --gear-grad: linear-gradient(145deg, #7dd3fc 0%, #38bdf8 48%, #0284c7 100%);
+      --gear-glow: 0 0 16px rgba(125, 211, 252, 0.52);
       --bg-blur: 0px;
       --veil-color: rgba(8, 16, 12, 0.18);
       --tint-color: rgba(16, 185, 129, 0.06);
@@ -38,12 +41,15 @@
       --text: #091711;
       --muted: rgba(9, 23, 17, 0.88);
       --accent: #047857;
+      --edep-color: #475569;
       --accent-soft: rgba(4, 120, 87, 0.18);
       --danger: #b91c1c;
       --danger-soft: rgba(185, 28, 28, 0.22);
       --modal-bg: #f3f8f5;
       --btn-bg: rgba(255, 255, 255, 0.76);
       --header-bg: rgba(255, 255, 255, 0.66);
+      --gear-grad: linear-gradient(145deg, #38bdf8 0%, #0ea5e9 55%, #0284c7 100%);
+      --gear-glow: 0 2px 13px rgba(14, 165, 233, 0.42);
       --veil-color: rgba(244, 249, 246, 0.24);
       --text-shadow: 0 1px 4px rgba(255, 255, 255, 0.9);
       --crescent-fill: #ffffff;
@@ -203,7 +209,7 @@
       transform: translateZ(0);
     }
 
-    .page-two .header, .page-three .header { padding: 6px 44px; overflow: hidden; }
+    .page-two .header, .page-three .header { padding: 6px 52px; overflow: hidden; }
 
     .gear-btn {
       position: absolute;
@@ -213,24 +219,40 @@
       width: 34px;
       height: 34px;
       border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--btn-bg);
-      color: var(--accent);
+      border: 1px solid rgba(224, 242, 254, 0.72);
+      background: var(--gear-grad);
+      color: #ffffff;
+      box-shadow: var(--gear-glow);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
+    }
+
+    .gear-btn:active {
+      transform: translateY(-50%) scale(0.92);
     }
 
     .page-two .gear-btn, .page-three .gear-btn {
-      left: 0; top: 0; bottom: 0; transform: none;
-      width: 38px; height: 100%; border: none;
-      border-right: 1px solid var(--border);
-      border-radius: 15px 0 0 15px; background: transparent;
+      left: 8px;
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(224, 242, 254, 0.72);
+      border-radius: 11px;
+      background: var(--gear-grad);
+      box-shadow: var(--gear-glow);
     }
 
-    .gear-btn svg { width: 18px; height: 18px; display: block; }
+    .page-two .gear-btn:active, .page-three .gear-btn:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+
+    .gear-btn svg { width: 18px; height: 18px; display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.28)); }
 
     .header .date {
       font-size: clamp(0.88rem, 2.15vh, 1.08rem);
@@ -248,7 +270,8 @@
       transform: skewX(-9deg);
       text-shadow: var(--text-shadow);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
-      color: var(--accent);
+      color: var(--edep-color);
+      transition: color 1.2s ease;
     }
 
     body[data-greeting="off"] .header .greeting { display: none; }
@@ -288,11 +311,11 @@
     .next-card.urgent .progress > div, .next-card.critical .progress > div { background: var(--dynamic-alert); }
 
     .edep-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; overflow: hidden; padding: 7px 12px; background: linear-gradient(180deg, var(--bg-card), var(--accent-soft)); }
-    .edep-calligraphy { font-family: var(--script-font); font-style: italic; font-weight: 700; font-size: clamp(1.58rem, 4vh, 2.25rem); letter-spacing: 0.04em; color: var(--accent); text-shadow: var(--text-shadow); line-height: 1.06; white-space: nowrap; transform: skewX(-8deg); }
+    .edep-calligraphy { font-family: var(--script-font); font-style: italic; font-weight: 700; font-size: clamp(1.58rem, 4vh, 2.25rem); letter-spacing: 0.04em; color: var(--edep-color); text-shadow: var(--text-shadow); line-height: 1.06; white-space: nowrap; transform: skewX(-8deg); transition: color 1.2s ease; }
     .edep-body { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 0; }
     .edep-sub { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: clamp(0.66rem, 1.45vh, 0.8rem); color: var(--muted); font-weight: 600; text-align: center; text-shadow: var(--text-shadow); line-height: 1.25; }
     .edep-sub span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .edep-seal { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; border-left: 1px solid var(--border); font-family: var(--arabic-font); font-size: clamp(0.64rem, 1.32vh, 0.78rem); line-height: 1.32; color: var(--accent); text-shadow: var(--text-shadow); white-space: nowrap; flex-shrink: 0; }
+    .edep-seal { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; border-left: 1px solid var(--border); font-family: var(--arabic-font); font-size: clamp(0.64rem, 1.32vh, 0.78rem); line-height: 1.32; color: var(--edep-color); text-shadow: var(--text-shadow); white-space: nowrap; flex-shrink: 0; transition: color 1.2s ease; }
 
     .quote-card { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; padding: 7px 12px; gap: 3px; min-height: 0; overflow: hidden; }
     .quote-text { font-size: clamp(0.88rem, 2.05vh, 1.08rem); font-weight: 500; line-height: 1.28; text-shadow: var(--text-shadow); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -339,29 +362,64 @@
     .tracker-row[data-key="ucaylar"] .check-box.checked { background: #38bdf8; border-color: #38bdf8; }
 
     .tracker-celebration {
+      position: relative;
       display: none;
       margin-top: auto;
-      padding: 10px 12px;
+      padding: 10px 16px;
       text-align: center;
       font-family: var(--script-font);
       font-style: italic;
       font-size: clamp(1.32rem, 3.3vh, 1.75rem);
       font-weight: 700;
-      letter-spacing: 0.03em;
-      color: #fde68a;
-      text-shadow: 0 0 18px rgba(251, 191, 36, 0.35), var(--text-shadow);
+      letter-spacing: 0.04em;
+      color: #fef08a;
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.52), var(--text-shadow);
       border-radius: 14px;
-      background: radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.16), rgba(52, 211, 153, 0.06) 75%);
-      border: 1px solid rgba(251, 191, 36, 0.32);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.24), rgba(52, 211, 153, 0.08) 72%),
+        linear-gradient(110deg, transparent 22%, rgba(254, 240, 138, 0.22) 50%, transparent 78%);
+      background-size: 100% 100%, 240% 100%;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.2), inset 0 0 14px rgba(254, 240, 138, 0.14);
+      overflow: hidden;
     }
-    .tracker-celebration.show { display: block; }
+    .tracker-celebration::before,
+    .tracker-celebration::after {
+      content: "✦";
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-style: normal;
+      font-size: 0.95rem;
+      color: #fde047;
+      text-shadow: 0 0 12px rgba(253, 224, 71, 0.85);
+      animation: sparklePulse 2.1s ease-in-out infinite;
+    }
+    .tracker-celebration::before { left: 14px; }
+    .tracker-celebration::after { right: 14px; animation-delay: 1.05s; }
+    .tracker-celebration.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: shimmerSweep 3.4s ease-in-out infinite;
+    }
+
+    @keyframes shimmerSweep {
+      0%, 100% { background-position: 0 0, 180% 0; }
+      50% { background-position: 0 0, -80% 0; }
+    }
+
+    @keyframes sparklePulse {
+      0%, 100% { opacity: 0.45; transform: translateY(-50%) scale(0.85); }
+      50% { opacity: 1; transform: translateY(-50%) scale(1.22); }
+    }
 
     @keyframes celebrationPop {
       0% { opacity: 0; transform: translateY(6px) scale(0.96); }
       60% { opacity: 1; transform: translateY(0) scale(1.03); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .tracker-celebration.celebrate { animation: celebrationPop 0.65s ease-out; }
+    .tracker-celebration.celebrate { animation: celebrationPop 0.65s ease-out, shimmerSweep 3.4s ease-in-out 0.65s infinite; }
 
     .tracker-progress-wrap { display: flex; flex-direction: column; gap: 5px; padding-top: 2px; }
     .tracker-progress-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
@@ -452,32 +510,11 @@
     }
     .backup-status { font-size: 0.78rem; color: var(--accent); min-height: 16px; }
 
-    /* Android WebView dokunulmaz; Chrome / geniş ekranda toparlama */
     @media (hover: hover) and (pointer: fine) {
-      body {
-        display: flex;
-        justify-content: center;
-        background: #060c09;
-      }
-
-      .pager {
-        width: min(100vw, 460px);
-        border-left: 1px solid var(--border);
-        border-right: 1px solid var(--border);
-      }
-
-      .page-panel {
-        flex: 0 0 100%;
-        width: 100%;
-      }
-
-      .modal {
-        max-width: 460px;
-        margin: 0 auto;
-        border-left: 1px solid var(--border);
-        border-right: 1px solid var(--border);
-        border-radius: 20px;
-      }
+      body { display: flex; justify-content: center; background: #060c09; }
+      .pager { width: min(100vw, 460px); border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+      .page-panel { flex: 0 0 100%; width: 100%; }
+      .modal { max-width: 460px; margin: 0 auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-radius: 20px; }
     }
 
     @media (max-width: 900px) and (orientation: landscape) {
@@ -955,7 +992,7 @@
     let trackerUndoTimer = null;
     let prevTrackerDone = -1;
     let tasbihPulseTimer = null, copyToastTimer = null, storageWarnTimer = null, tickTimer = null, rafId = null;
-    let activePage = 1, lastQuoteDayKey = "", lastAlertBucket = "", lastCountdownSignature = "";
+    let activePage = 1, lastQuoteDayKey = "", lastAlertBucket = "", lastCountdownSignature = "", lastNotifiedAdhanKey = "", lastEdepPeriod = "";
     let splashDismissed = false, fetchController = null, fetchGen = 0, lastAutoSyncAttemptDate = "", lastSyncSuccessMs = 0, lastStatusMode = "cached", storageWarningActive = false;
 
     function showStorageWarning() {
@@ -993,6 +1030,56 @@
 
     function getCityLabel(cityKey = settings.city) { return CITIES[cityKey] || CITIES.Konya; }
     function getCityOffsets(cityKey = settings.city) { return { ...ZERO_OFFSETS, ...(settings.offsetsByCity?.[cityKey] || {}) }; }
+
+    function getCapacitorLocalNotifs() {
+      return window.Capacitor?.Plugins?.LocalNotifications || null;
+    }
+
+    async function syncNotifPermLabel() {
+      const capNotifs = getCapacitorLocalNotifs();
+      if (capNotifs?.checkPermissions) {
+        try {
+          const res = await capNotifs.checkPermissions();
+          const state = res?.display;
+          if (state === "granted") notifPermBtnEl.textContent = "Açık";
+          else if (state === "denied") notifPermBtnEl.textContent = "Engelli";
+          else notifPermBtnEl.textContent = "İzin İste";
+          return;
+        } catch (_) {}
+      }
+      if (!("Notification" in window)) { notifPermBtnEl.textContent = "Desteklenmiyor"; return; }
+      if (Notification.permission === "granted") notifPermBtnEl.textContent = "Açık";
+      else if (Notification.permission === "denied") notifPermBtnEl.textContent = "Engelli";
+      else notifPermBtnEl.textContent = "İzin İste";
+    }
+
+    async function notifyAdhanIfNeeded(prayerName, hhmm, todayIso) {
+      const key = `${todayIso}-${prayerName}`;
+      if (key === lastNotifiedAdhanKey) return;
+      lastNotifiedAdhanKey = key;
+
+      const capNotifs = getCapacitorLocalNotifs();
+      if (capNotifs?.schedule) {
+        try {
+          const perm = await capNotifs.checkPermissions?.();
+          if (perm?.display !== "granted") return;
+          const notifId = Math.abs((todayIso + prayerName).split("").reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0)) % 2147483647;
+          await capNotifs.schedule({
+            notifications: [{
+              id: notifId,
+              title: prayerName === "Güneş" ? "Güneş Doğdu" : `${prayerName} Vakti Girdi`,
+              body: `${getCityLabel()} · ${hhmm}`,
+              schedule: { at: new Date(Date.now() + 500) }
+            }]
+          });
+          return;
+        } catch (_) {}
+      }
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(`${prayerName} Vakti Girdi`, { body: `${getCityLabel()} · ${hhmm}` }); } catch (_) {}
+      }
+    }
 
     function loadTasbih() {
       try {
@@ -1108,13 +1195,6 @@
       pageThreeSummaryEl.textContent = `Kaza: ${kazaTotal} · Cüz: ${cuzDone}/30`;
     }
 
-    function syncNotifPermLabel() {
-      if (!("Notification" in window)) { notifPermBtnEl.textContent = "Desteklenmiyor"; return; }
-      if (Notification.permission === "granted") notifPermBtnEl.textContent = "Açık";
-      else if (Notification.permission === "denied") notifPermBtnEl.textContent = "Engelli";
-      else notifPermBtnEl.textContent = "İzin İste";
-    }
-
     function buildBackupPayload() {
       return JSON.stringify({
         version: APP_VERSION,
@@ -1228,6 +1308,19 @@
       if (nowMin >= parseMinutes(times.Yatsı) || nowMin < parseMinutes(times.İmsak)) return "Hayırlı geceler Dervişan";
       return "Hayırlı günler Dervişan";
     }
+    function syncEdepColorByPeriod(nowMin, times, activeTheme) {
+      let period = "night";
+      if (nowMin >= parseMinutes(times.İmsak) && nowMin < parseMinutes(times.Öğle)) period = "morning";
+      else if (nowMin >= parseMinutes(times.Öğle) && nowMin < parseMinutes(times.İkindi)) period = "noon";
+      else if (nowMin >= parseMinutes(times.İkindi) && nowMin < parseMinutes(times.Akşam)) period = "asr";
+      const key = `${activeTheme}-${period}`;
+      if (key === lastEdepPeriod) return;
+      lastEdepPeriod = key;
+      const palette = activeTheme === "light"
+        ? { morning: "#2f6f5b", noon: "#5c4f3d", asr: "#7a5b2e", night: "#475569" }
+        : { morning: "#9ed4be", noon: "#e8dec8", asr: "#dfc08b", night: "#cfd9d4" };
+      document.documentElement.style.setProperty("--edep-color", palette[period]);
+    }
     function getActiveAdhanPrayer(nowSec, times) { const w = Number(settings.adhanSec) || 180; for (let i = 0; i < ORDER.length; i++) { const d = nowSec - parseMinutes(times[ORDER[i]]) * 60; if (d >= 0 && d <= w) return ORDER[i]; } return null; }
     function getProgressPercent(nowSec, times, nextIndex, targetSec) {
       const yatsiSec = parseMinutes(times.Yatsı) * 60;
@@ -1272,6 +1365,8 @@
       document.querySelectorAll("#adhanChips .chip").forEach((el) => el.classList.toggle("active", Number(el.dataset.sec) === Number(settings.adhanSec)));
       document.querySelectorAll("#quoteChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.mode === settings.quoteMode));
       document.querySelectorAll("#glassPresets .chip").forEach((el) => el.classList.toggle("active", Number(el.dataset.glass) === Number(settings.glass)));
+      const now = new Date();
+      syncEdepColorByPeriod(now.getHours() * 60 + now.getMinutes(), getEffectiveTimes(), activeTheme);
     }
 
     function renderOffsetControls() {
@@ -1305,6 +1400,7 @@
       if (dateEl.textContent !== nextDateStr) dateEl.textContent = nextDateStr;
       const now = new Date(), todayIso = getLocalIsoDate(now);
       const nowMin = now.getHours() * 60 + now.getMinutes(), nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      syncEdepColorByPeriod(nowMin, times, document.body.dataset.theme || "dark");
       const greetingStr = getDervisGreeting(nowMin, times);
       if (greetingEl.textContent !== greetingStr) greetingEl.textContent = greetingStr;
       const tmrImsak = formatOffsetMinutes(currentData.tomorrow?.İmsak || FALLBACK_TODAY.tomorrow.İmsak, offsets["İmsak"] || 0);
@@ -1314,6 +1410,7 @@
       let nextName = "İmsak", nextTime = tmrImsak, nextIndex = 0, targetSec = 86400 + parseMinutes(nextTime) * 60;
       for (let i = 0; i < ORDER.length; i++) { const sec = parseMinutes(times[ORDER[i]]) * 60; if (sec > nowSec) { nextName = ORDER[i]; nextTime = times[ORDER[i]]; nextIndex = i; targetSec = sec; break; } }
       const activeAdhan = getActiveAdhanPrayer(nowSec, times);
+      if (activeAdhan) notifyAdhanIfNeeded(activeAdhan, times[activeAdhan], todayIso);
       ORDER.forEach((name) => {
         const entry = rowCache[name], isIftarHighlight = settings.ramadan && name === "Akşam", isAdhanNow = activeAdhan === name;
         const nextClass = "row" + (isAdhanNow ? " adhan-now" : (name === nextName ? " active" : ""));
@@ -1487,9 +1584,13 @@
     document.getElementById("resetCuzBtn").addEventListener("click", () => { cuzState = Array(30).fill(false); saveCuz(); renderKazaAndCuz(); });
 
     notifPermBtnEl.addEventListener("click", async () => {
+      const capNotifs = getCapacitorLocalNotifs();
+      if (capNotifs?.requestPermissions) {
+        try { await capNotifs.requestPermissions(); await syncNotifPermLabel(); return; } catch (_) {}
+      }
       if (!("Notification" in window)) return;
       try { await Notification.requestPermission(); } catch (_) {}
-      syncNotifPermLabel();
+      await syncNotifPermLabel();
     });
 
     document.getElementById("exportBackupBtn").addEventListener("click", async () => {

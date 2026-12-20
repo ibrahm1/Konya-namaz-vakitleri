@@ -3,7 +3,7 @@ name: Build APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   build:
@@ -26,6 +26,8 @@ jobs:
 
       - name: Prepare Capacitor project
         run: |
+          set -euo pipefail
+          rm -rf app_src
           mkdir -p app_src/www
           cp index.html app_src/www/index.html
 
@@ -63,13 +65,53 @@ jobs:
           grep -q 'versionName "1.6"' android/app/build.gradle
 
           python3 - << 'PY'
+          import base64
           import glob
+          import os
+          import xml.etree.ElementTree as ET
+
           matches = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
           assert matches, "MainActivity.java bulunamadi"
+
+          logo_path = "../logo.txt"
+          assert os.path.exists(logo_path), "logo.txt bulunamadi"
+
+          raw = open(logo_path, "r", encoding="utf-8").read().strip()
+          if "base64," in raw:
+              raw = raw.split("base64,", 1)[1]
+          raw = "".join(raw.split())
+
+          data = base64.b64decode(raw, validate=False)
+          assert data[:8] == b"\x89PNG\r\n\x1a\n", "logo.txt gecerli bir PNG base64 degil"
+
+          targets = glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png")
+          assert targets, "mipmap PNG bulunamadi"
+
+          for path in targets:
+              with open(path, "wb") as f:
+                  f.write(data)
+
+          for xml_path in glob.glob("android/app/src/main/res/mipmap-anydpi-v26/*.xml"):
+              try:
+                  tree = ET.parse(xml_path)
+                  root = tree.getroot()
+                  changed = False
+                  for elem in root.iter():
+                      for attr in list(elem.attrib.keys()):
+                          if attr.endswith("drawable") and elem.attrib[attr].startswith("@mipmap/"):
+                              elem.attrib[attr] = "@mipmap/ic_launcher_foreground"
+                              changed = True
+                  if changed:
+                      tree.write(xml_path, encoding="utf-8", xml_declaration=True)
+              except Exception:
+                  pass
+
+          print(f"Updated mipmap icons: {len(targets)}")
           PY
 
       - name: Build Debug APK
         run: |
+          set -euo pipefail
           cd app_src/android
           ./gradlew assembleDebug
 

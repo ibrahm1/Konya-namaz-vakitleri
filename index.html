@@ -14,9 +14,9 @@
       --accent: #34d399;
       --accent-soft: rgba(52, 211, 153, 0.18);
       --warn: #f59e0b;
-      --danger: #ef4444;
+      --danger: #dc2626;
       --dynamic-alert: #f59e0b;
-      --danger-soft: rgba(239, 68, 68, 0.22);
+      --danger-soft: rgba(220, 38, 38, 0.28);
       --modal-bg: #101c17;
       --btn-bg: rgba(14, 24, 19, 0.58);
       --header-bg: rgba(10, 19, 15, 0.42);
@@ -25,23 +25,29 @@
       --tint-color: rgba(16, 185, 129, 0.06);
       --glass-blur: 10px;
       --text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
-      --script-font: "Snell Roundhand", "Edwardian Script ITC", "Lucida Handwriting", "Brush Script MT", "Segoe Script", cursive;
+      --crescent-fill: #34d399;
+      --crescent-glow: drop-shadow(0 0 12px rgba(52, 211, 153, 0.5));
+      --script-font: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+      --greeting-font: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+      --arabic-font: "Scheherazade New", "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
     }
 
     body[data-theme="light"] {
       --bg-card: rgba(255, 255, 255, var(--glass-alpha));
-      --border: rgba(15, 31, 24, 0.18);
-      --text: #0c1c15;
-      --muted: rgba(12, 28, 21, 0.84);
+      --border: rgba(15, 31, 24, 0.28);
+      --text: #091711;
+      --muted: rgba(9, 23, 17, 0.88);
       --accent: #047857;
-      --accent-soft: rgba(4, 120, 87, 0.16);
-      --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.16);
+      --accent-soft: rgba(4, 120, 87, 0.18);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.22);
       --modal-bg: #f3f8f5;
-      --btn-bg: rgba(255, 255, 255, 0.68);
-      --header-bg: rgba(255, 255, 255, 0.52);
-      --veil-color: rgba(244, 249, 246, 0.14);
-      --text-shadow: 0 1px 6px rgba(255, 255, 255, 0.82);
+      --btn-bg: rgba(255, 255, 255, 0.76);
+      --header-bg: rgba(255, 255, 255, 0.66);
+      --veil-color: rgba(244, 249, 246, 0.24);
+      --text-shadow: 0 1px 4px rgba(255, 255, 255, 0.9);
+      --crescent-fill: #047857;
+      --crescent-glow: drop-shadow(0 0 6px rgba(4, 120, 87, 0.45));
     }
 
     body[data-tint="amber"] { --tint-color: rgba(245, 158, 11, 0.14); }
@@ -59,7 +65,7 @@
 
     html, body {
       width: 100%;
-      height: 100dvh;
+      height: 100%;
       overflow: hidden;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
@@ -67,6 +73,52 @@
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+    }
+
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 0 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, rgba(52, 211, 153, 0.24), transparent 58%), linear-gradient(165deg, #132b22 0%, #0b1813 55%, #070e0b 100%);
+      transition: opacity 0.45s ease;
+      pointer-events: auto;
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .splash-crescent {
+      width: 84px;
+      height: 84px;
+      display: block;
+      filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.45));
+    }
+
+    .splash-title {
+      font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      font-style: normal;
+      font-weight: 700;
+      font-size: clamp(2.1rem, 8.8vw, 2.85rem);
+      color: #f6faf8;
+      letter-spacing: 0.05em;
+      line-height: 1.15;
+    }
+
+    .splash-sub {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(0.98rem, 4vw, 1.14rem);
+      font-weight: 600;
+      color: rgba(246, 250, 248, 0.9);
+      letter-spacing: 0.04em;
     }
 
     .bg-layer {
@@ -102,9 +154,9 @@
       position: relative;
       z-index: 3;
       height: 100dvh;
-      padding: max(env(safe-area-inset-top), 10px) 13px calc(env(safe-area-inset-bottom) + 10px);
+      padding: max(env(safe-area-inset-top), 10px) 13px calc(env(safe-area-inset-bottom) + 16px);
       display: grid;
-      grid-template-rows: auto auto minmax(86px, 0.72fr) minmax(104px, 0.84fr) minmax(0, 1.24fr) auto;
+      grid-template-rows: auto auto minmax(118px, 0.94fr) minmax(96px, 0.76fr) minmax(0, 1.38fr) auto;
       gap: 7px;
     }
 
@@ -137,18 +189,19 @@
     }
 
     .header .greeting {
-      font-family: var(--script-font);
+      font-family: var(--greeting-font);
       font-style: italic;
       font-weight: 600;
-      font-size: clamp(1.04rem, 2.45vh, 1.26rem);
-      letter-spacing: 0.02em;
-      transform: skewX(-2deg);
+      font-size: clamp(1.02rem, 2.3vh, 1.22rem);
+      letter-spacing: 0.03em;
+      transform: skewX(-9deg);
       text-shadow: var(--text-shadow);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
       color: var(--accent);
+      opacity: 0.98;
     }
 
     body[data-greeting="off"] .header .greeting { display: none; }
@@ -164,6 +217,7 @@
     }
 
     .next-card {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -179,16 +233,38 @@
     }
 
     .next-card.adhan-active {
-      border-color: rgba(255, 255, 255, 0.72);
+      border-color: var(--accent);
       background: linear-gradient(180deg, var(--bg-card), var(--accent-soft));
+    }
+
+    .hero-crescent {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .next-card.adhan-active .hero-crescent { display: inline-flex; }
+
+    .hero-crescent svg {
+      width: 40px;
+      height: 40px;
+      filter: var(--crescent-glow);
     }
 
     @keyframes blinkFinal {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.14; }
+      50% { opacity: 0.08; }
     }
 
-    .next-card.blink-final .countdown { animation: blinkFinal 0.9s ease-in-out infinite; }
+    .next-card.blink-final .countdown { animation: blinkFinal 0.85s ease-in-out infinite; }
+    body.is-hidden .next-card.blink-final .countdown { animation: none; }
 
     .next-title { font-size: clamp(0.98rem, 2.35vh, 1.18rem); font-weight: 600; text-shadow: var(--text-shadow); }
 
@@ -211,7 +287,7 @@
 
     .progress {
       width: 100%;
-      height: 4px;
+      height: 5px;
       border-radius: 999px;
       background: rgba(128, 128, 128, 0.28);
       overflow: hidden;
@@ -221,6 +297,8 @@
     .progress > div {
       height: 100%;
       width: 0%;
+      min-width: 0;
+      border-radius: 999px;
       background: var(--accent);
       transition: width 0.4s linear, background-color 0.4s linear;
     }
@@ -236,35 +314,74 @@
       gap: 4px;
       min-height: 0;
       overflow: hidden;
-      padding: 9px 12px;
+      padding: 8px 12px;
       background: linear-gradient(180deg, var(--bg-card), var(--accent-soft));
     }
 
     .edep-calligraphy {
       font-family: var(--script-font);
-      font-style: italic;
       font-weight: 700;
-      font-size: clamp(1.66rem, 4.35vh, 2.38rem);
-      letter-spacing: 0.06em;
+      font-size: clamp(1.68rem, 4.3vh, 2.35rem);
+      letter-spacing: 0.04em;
       color: var(--accent);
       text-shadow: var(--text-shadow);
-      line-height: 1.08;
+      line-height: 1.06;
       white-space: nowrap;
-      transform: skewX(-6deg);
+      text-align: center;
     }
 
+    .edep-body {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    body[data-seal="off"] .edep-body { grid-template-columns: 1fr; }
+
     .edep-sub {
-      margin-top: 4px;
-      font-size: clamp(0.64rem, 1.48vh, 0.80rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      font-size: clamp(0.68rem, 1.5vh, 0.82rem);
       color: var(--muted);
       letter-spacing: 0.01em;
       font-weight: 600;
       text-align: center;
       text-shadow: var(--text-shadow);
+      line-height: 1.24;
+      min-width: 0;
+    }
+
+    .edep-sub span {
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       max-width: 100%;
     }
 
+    .edep-seal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 3px 8px;
+      border-left: 1px solid var(--border);
+      font-family: var(--arabic-font);
+      font-size: clamp(0.66rem, 1.38vh, 0.8rem);
+      line-height: 1.12;
+      color: var(--accent);
+      text-shadow: var(--text-shadow);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    body[data-seal="off"] .edep-seal { display: none; }
     body[data-edep="off"] .edep-card { display: none; }
 
     .quote-card {
@@ -273,24 +390,33 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      pointer-events: none;
-      padding: 10px 14px;
-      gap: 4px;
+      cursor: pointer;
+      padding: 8px 14px;
+      gap: 3px;
       min-height: 0;
+      overflow: hidden;
     }
 
     .quote-text {
-      font-size: clamp(0.95rem, 2.25vh, 1.14rem);
+      font-size: clamp(0.92rem, 2.15vh, 1.1rem);
       font-style: italic;
       font-weight: 500;
-      line-height: 1.35;
+      line-height: 1.3;
       text-shadow: var(--text-shadow);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .quote-src {
-      font-size: clamp(0.75rem, 1.65vh, 0.88rem);
+      font-size: clamp(0.74rem, 1.6vh, 0.86rem);
       color: var(--muted);
       font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .times-card {
@@ -298,47 +424,19 @@
       flex-direction: column;
       justify-content: space-between;
       min-height: 0;
-      padding: 8px 12px 10px;
+      padding: 7px 12px 14px;
     }
 
     .row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 2.5px 8px;
+      padding: 2px 8px;
       border-radius: 10px;
       border-left: 3px solid transparent;
-      font-size: clamp(0.96rem, 2.22vh, 1.14rem);
+      font-size: clamp(0.95rem, 2.18vh, 1.12rem);
       font-variant-numeric: tabular-nums;
       text-shadow: var(--text-shadow);
-    }
-
-    .row-name {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .crescent-slot {
-      position: absolute;
-      right: calc(100% + 6px);
-      width: 14px;
-      height: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-
-    .row.adhan-now .crescent-slot { opacity: 1; }
-
-    .crescent-slot svg {
-      width: 13px;
-      height: 13px;
-      fill: #ffffff;
-      filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7));
     }
 
     .row.active {
@@ -349,19 +447,19 @@
     }
 
     .row.adhan-now {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.14);
-      border-left-color: #ffffff;
+      color: var(--text);
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
       font-weight: 700;
     }
 
     .ramadan-bar {
       display: none;
       margin-top: 2px;
-      padding-top: 4px;
+      padding-top: 3px;
       border-top: 1px dashed var(--border);
       justify-content: space-between;
-      font-size: clamp(0.76rem, 1.65vh, 0.88rem);
+      font-size: clamp(0.75rem, 1.6vh, 0.86rem);
       color: var(--accent);
       font-weight: 600;
     }
@@ -369,17 +467,20 @@
     body[data-ramadan="on"] .ramadan-bar { display: flex; }
 
     .tomorrow {
-      margin-top: 4px;
-      padding-top: 5px;
+      width: 100%;
+      margin-top: 6px;
+      padding-top: 7px;
+      padding-bottom: 4px;
       border-top: 1px solid var(--border);
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
       gap: 6px;
-      font-size: clamp(0.76rem, 1.68vh, 0.9rem);
+      font-size: clamp(0.76rem, 1.66vh, 0.88rem);
       color: var(--muted);
       font-weight: 500;
       white-space: nowrap;
+      text-align: center;
     }
 
     .footer {
@@ -390,7 +491,7 @@
       font-size: clamp(0.74rem, 1.65vh, 0.84rem);
       color: var(--text);
       font-weight: 500;
-      padding: 2px 4px;
+      padding: 6px 4px 2px;
       text-shadow: var(--text-shadow);
     }
 
@@ -447,6 +548,16 @@
       font-size: 1.06rem;
     }
 
+    .quote-full-text {
+      font-size: 1.04rem;
+      font-style: italic;
+      line-height: 1.55;
+      color: var(--text);
+      user-select: text;
+    }
+
+    .quote-full-src { font-size: 0.88rem; color: var(--muted); }
+
     .setting-group {
       display: flex;
       flex-direction: column;
@@ -455,14 +566,15 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .setting-label { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
-
-    .chip-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+    .setting-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
+    .setting-label { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+
+    .chip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .chip-row.two { grid-template-columns: repeat(2, 1fr); }
 
     .chip {
@@ -476,10 +588,7 @@
       cursor: pointer;
     }
 
-    .chip.active {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .chip.active { border-color: var(--accent); color: var(--accent); }
 
     .slider-row {
       display: grid;
@@ -492,11 +601,7 @@
 
     input[type="range"] { width: 100%; accent-color: var(--accent); }
 
-    .offset-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
+    .offset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 
     .offset-item {
       display: flex;
@@ -530,30 +635,67 @@
     }
   </style>
 </head>
-<body data-theme="dark" data-bg="emerald" data-tint="emerald" data-ramadan="off" data-greeting="on" data-edep="on">
+<body data-theme="dark" data-bg="emerald" data-tint="emerald" data-ramadan="off" data-greeting="on" data-edep="on" data-seal="on">
+  <div class="splash-screen" id="splashScreen" aria-hidden="true">
+    <svg class="splash-crescent" viewBox="0 0 100 100">
+      <defs>
+        <mask id="splashCrescentMask">
+          <rect width="100" height="100" fill="#000" />
+          <circle cx="48" cy="50" r="34" fill="#fff" />
+          <circle cx="63" cy="43" r="29" fill="#000" />
+        </mask>
+      </defs>
+      <circle cx="50" cy="50" r="44" fill="var(--crescent-fill)" mask="url(#splashCrescentMask)" />
+    </svg>
+    <div class="splash-title">Edep Ya Hu</div>
+    <div class="splash-sub">Konya Namaz Vakitleri · v1.3</div>
+  </div>
+
   <div class="bg-layer" id="bgLayer"></div>
   <div class="bg-veil" id="bgVeil"></div>
   <div class="bg-tint"></div>
 
   <main class="app">
     <header class="header">
-      <div class="date" id="dateText">19 Aralık 2026 · 10 Recep</div>
+      <div class="date" id="dateText">Vakitler bekleniyor...</div>
       <div class="greeting" id="greetingText">Hayırlı akşamlar dervişan</div>
     </header>
 
     <section class="card next-card" id="nextCard" title="Ayarları açmak için dokun">
+      <span class="hero-crescent" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <defs>
+            <mask id="heroCrescentMask">
+              <rect width="100" height="100" fill="#000" />
+              <circle cx="48" cy="50" r="34" fill="#fff" />
+              <circle cx="63" cy="43" r="29" fill="#000" />
+            </mask>
+          </defs>
+          <circle cx="50" cy="50" r="44" fill="var(--crescent-fill)" mask="url(#heroCrescentMask)" />
+        </svg>
+      </span>
       <div class="next-title" id="nextTitle">Sıradaki Vakit: İmsak</div>
       <div class="countdown" id="countdown">--:--:--</div>
       <div class="next-sub" id="nextTime">Vakit saati: --:--</div>
       <div class="progress"><div id="progressBar"></div></div>
     </section>
 
-    <section class="card edep-card" aria-label="Edep Yâ Hû">
-      <div class="edep-calligraphy">Edep Yâ Hû</div>
-      <div class="edep-sub">Hâdimü'l-Fukarâ Abdullah Baba · Konya Mevlevî Dergâhı</div>
+    <section class="card edep-card" aria-label="Edep Ya Hu">
+      <div class="edep-calligraphy">Edep Ya Hu</div>
+      <div class="edep-body">
+        <div class="edep-sub">
+          <span>Hâdimü'l-Fukarâ Abdullah Baba</span>
+          <span>Konya Mevlevî Dergâhı</span>
+        </div>
+        <div class="edep-seal" id="edepSeal" dir="rtl" lang="ar">
+          <span>الشيخ المرشد الكامل</span>
+          <span>خادم الفقراء</span>
+          <span>عبد الله بابا نوشهري</span>
+        </div>
+      </div>
     </section>
 
-    <section class="card quote-card" aria-label="Günün Sözü">
+    <section class="card quote-card" id="quoteCard" title="Kopyalamak veya tam metni açmak için dokun">
       <div class="quote-text" id="quoteText">“Veren el, alan elden üstündür.”</div>
       <div class="quote-src" id="quoteSrc">Buhârî, Zekât 18</div>
     </section>
@@ -565,13 +707,13 @@
         <span id="ramadanInfo">Oruç süresi: -- sa -- dk</span>
       </div>
       <div class="tomorrow">
-        <span>Yarın</span>
+        <span>Yarın:</span>
         <span id="tomorrowText">İmsak --:-- · Güneş --:--</span>
       </div>
     </section>
 
     <footer class="footer">
-      <span id="statusText" title="Yenilemek için dokun">Konya · Diyanet · v1.1</span>
+      <span id="statusText" title="Yenilemek için dokun">Konya · Diyanet · v1.3</span>
       <div class="footer-actions">
         <button class="btn" id="settingsBtn" type="button">Ayarlar</button>
         <button class="btn" id="refreshBtn" type="button">Yenile</button>
@@ -579,11 +721,37 @@
     </footer>
   </main>
 
+  <div class="modal-backdrop" id="quoteModal" role="dialog" aria-modal="true" aria-label="Tam Söz">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Günün Sözü</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="copyQuoteModalBtn" type="button">Kopyala</button>
+          <button class="btn" id="closeQuoteModalBtn" type="button">Kapat</button>
+        </div>
+      </div>
+      <div class="quote-full-text" id="quoteFullText"></div>
+      <div class="quote-full-src" id="quoteFullSrc"></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="Ayarlar">
     <div class="modal">
       <div class="modal-head">
-        <span>Ayarlar · v1.1</span>
+        <span id="modalVersionTitle">Ayarlar · v1.3</span>
         <button class="btn" id="closeSettingsBtn" type="button">Kapat</button>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">Şehir</div>
+        <div class="chip-row" id="cityChips">
+          <button class="chip" data-city="Konya" type="button">Konya</button>
+          <button class="chip" data-city="Ankara" type="button">Ankara</button>
+          <button class="chip" data-city="Istanbul" type="button">İstanbul</button>
+          <button class="chip" data-city="Izmir" type="button">İzmir</button>
+          <button class="chip" data-city="Bursa" type="button">Bursa</button>
+          <button class="chip" data-city="Antalya" type="button">Antalya</button>
+        </div>
       </div>
 
       <div class="setting-group">
@@ -640,7 +808,16 @@
       </div>
 
       <div class="setting-group">
-        <div class="setting-label">Alt Kutudaki Sözler (365 Gün Dönüşümlü)</div>
+        <div class="setting-label">Ezan Penceresi Süresi</div>
+        <div class="chip-row" id="adhanChips">
+          <button class="chip" data-sec="60" type="button">1 dk</button>
+          <button class="chip" data-sec="120" type="button">2 dk</button>
+          <button class="chip" data-sec="180" type="button">3 dk</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">Alt Kutudaki Sözler</div>
         <div class="chip-row" id="quoteChips">
           <button class="chip" data-mode="mixed" type="button">Karışık</button>
           <button class="chip" data-mode="hadith" type="button">Hadis</button>
@@ -657,8 +834,15 @@
 
       <div class="setting-group">
         <div class="toggle-row">
-          <span>Edep Yâ Hû Hat Alanı</span>
+          <span>Edep Ya Hu Hat Alanı</span>
           <button class="btn" id="edepToggle" type="button">Açık</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="toggle-row">
+          <span>Mühür Yazısı (Arapça)</span>
+          <button class="btn" id="sealToggle" type="button">Açık</button>
         </div>
       </div>
 
@@ -670,19 +854,30 @@
       </div>
 
       <div class="setting-group" style="border-bottom:none;padding-bottom:0;">
-        <div class="setting-label">Vakit Ofseti (Dakika)</div>
+        <div class="setting-head-row">
+          <div class="setting-label" id="offsetLabel">Vakit Ofseti (Konya · Dakika)</div>
+          <button class="btn" id="resetOffsetsBtn" type="button">Sıfırla</button>
+        </div>
         <div class="offset-grid" id="offsetGrid"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "konya_vakitler_cache_v1";
-    const SETTINGS_KEY = "konya_vakitler_settings_v11";
+    const APP_VERSION = "v1.3";
+    const LEGACY_CACHE_KEY = "konya_vakitler_cache_v1";
+    const CACHE_MAP_KEY = "konya_vakitler_cache_v2";
+    const SETTINGS_KEY = "konya_vakitler_settings_v12";
     const CUSTOM_BG_KEY = "konya_custom_bg_v1";
     const ORDER = ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"];
-    const ADHAN_WINDOW_SEC = 150;
-    const CRESCENT_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.8 20.2A8.5 8.5 0 0 1 13.6 3.8a7.1 7.1 0 1 0 7.1 12.6 8.4 8.4 0 0 1-3.9 3.8Z"/></svg>`;
+    const CITIES = {
+      Konya: "Konya",
+      Ankara: "Ankara",
+      Istanbul: "İstanbul",
+      Izmir: "İzmir",
+      Bursa: "Bursa",
+      Antalya: "Antalya"
+    };
     const HIJRI_MONTHS_TR = {
       "Muharram": "Muharrem", "Safar": "Safer", "Rabi' al-awwal": "Rebiülevvel",
       "Rabi' al-thani": "Rebiülahir", "Jumada al-awwal": "Cemaziyelevvel",
@@ -691,25 +886,19 @@
       "Dhu al-Hijjah": "Zilhicce"
     };
     const FALLBACK_TODAY = {
-      date: "19 Aralık 2026 · 10 Recep",
+      date: "Son senkron bekleniyor",
       times: { İmsak: "06:26", Güneş: "07:54", Öğle: "12:52", İkindi: "15:20", Akşam: "17:40", Yatsı: "19:02" },
       tomorrow: { İmsak: "06:27", Güneş: "07:54" },
-      updatedAt: ""
+      updatedAt: "",
+      lastSyncDate: ""
     };
+    const ZERO_OFFSETS = { İmsak: 0, Güneş: 0, Öğle: 0, İkindi: 0, Akşam: 0, Yatsı: 0 };
     const DEFAULT_SETTINGS = {
-      theme: "dark",
-      bg: "emerald",
-      tint: "emerald",
-      glass: 36,
-      blur: 0,
-      veil: 18,
-      ramadan: false,
-      greeting: true,
-      edep: true,
-      quoteMode: "mixed",
-      offsets: { İmsak: 0, Güneş: 0, Öğle: 0, İkindi: 0, Akşam: 0, Yatsı: 0 }
+      city: "Konya",
+      theme: "dark", bg: "emerald", tint: "emerald", glass: 36, blur: 0, veil: 18,
+      adhanSec: 180, ramadan: false, greeting: true, edep: true, seal: true, quoteMode: "mixed",
+      offsetsByCity: { Konya: { ...ZERO_OFFSETS } }
     };
-
     const SCENE_STYLES = {
       emerald: "radial-gradient(circle at 22% 18%, rgba(52,211,153,0.34), transparent 52%), radial-gradient(circle at 82% 72%, rgba(16,185,129,0.22), transparent 58%), linear-gradient(165deg, #163328 0%, #0d1f18 52%, #070e0b 100%)",
       navy: "radial-gradient(circle at 76% 18%, rgba(251,191,36,0.22), transparent 44%), radial-gradient(circle at 25% 68%, rgba(59,130,246,0.24), transparent 58%), linear-gradient(165deg, #152a47 0%, #0c192b 55%, #060c14 100%)",
@@ -718,28 +907,18 @@
       sapphire: "radial-gradient(circle at 30% 22%, rgba(56,189,248,0.28), transparent 50%), radial-gradient(circle at 78% 76%, rgba(99,102,241,0.22), transparent 56%), linear-gradient(160deg, #12294a 0%, #0b1629 55%, #060b14 100%)",
       silk: "radial-gradient(circle at 50% 20%, rgba(236,253,245,0.24), transparent 48%), radial-gradient(circle at 80% 80%, rgba(20,184,166,0.20), transparent 58%), linear-gradient(165deg, #213832 0%, #111f1b 55%, #080e0c 100%)"
     };
-
     const HADITH_SEEDS = [
-      ["“Veren el, alan elden üstündür.”", "Buhârî, Zekât 18"],
-      ["“Ameller niyetlere göredir.”", "Buhârî, Bed'ü'l-Vahy 1"],
-      ["“Kolaylaştırınız, zorlaştırmayınız.”", "Buhârî, İlim 11"],
-      ["“Komşusu açken tok yatan bizden değildir.”", "Hâkim, Müstedrek"],
-      ["“İnsanların en hayırlısı, insanlara faydalı olandır.”", "Taberânî, Evsat"],
-      ["“Sözlerin en güzeli, doğru ve ölçülü olandır.”", "Müslim, Zühd"],
-      ["“Öfke anında nefsine hâkim olan kuvvetlidir.”", "Buhârî, Edeb 76"],
-      ["“Dua, ibadetin özüdür.”", "Tirmizî, Deavât 1"],
-      ["“Güzel söz sadakadır.”", "Buhârî, Cihad 128"],
-      ["“Vakti gelmeden acele etme, vakti geçince de gam yeme.”", "Kütüb-i Sitte"]
+      ["“Veren el, alan elden üstündür.”", "Buhârî, Zekât 18"], ["“Ameller niyetlere göredir.”", "Buhârî, Bed'ü'l-Vahy 1"],
+      ["“Kolaylaştırınız, zorlaştırmayınız.”", "Buhârî, İlim 11"], ["“Komşusu açken tok yatan bizden değildir.”", "Hâkim, Müstedrek"],
+      ["“İnsanların en hayırlısı, insanlara faydalı olandır.”", "Taberânî, Evsat"], ["“Sözlerin en güzeli, doğru ve ölçülü olandır.”", "Müslim, Zühd"],
+      ["“Öfke anında nefsine hâkim olan kuvvetlidir.”", "Buhârî, Edeb 76"], ["“Dua, ibadetin özüdür.”", "Tirmizî, Deavât 1"],
+      ["“Güzel söz sadakadır.”", "Buhârî, Cihad 128"], ["“Vakti gelmeden acele etme, vakti geçince de gam yeme.”", "Kütüb-i Sitte"]
     ];
     const MESNEVI_SEEDS = [
-      ["“Hamdim, piştim, yandım.”", "Hz. Mevlânâ"],
-      ["“Gönülden gönüle gizli bir yol vardır.”", "Mesnevî"],
-      ["“Dünle beraber gitti cancağızım, ne kadar söz varsa düne ait.”", "Mevlevî Hikmeti"],
-      ["“Aşk, damladaki ummanı göstermektir.”", "Mesnevî"],
-      ["“Sabır, darlığın anahtarıdır.”", "Divan-ı Kebîr"],
-      ["“Sükût, arifin en derin hitabıdır.”", "Mesnevî"],
-      ["“Mum olmak istersen önce yanmayı göze al.”", "Hz. Mevlânâ"],
-      ["“Hakikat aynası, saf gönülde görünür.”", "Mesnevî"]
+      ["“Hamdim, piştim, yandım.”", "Hz. Mevlânâ"], ["“Gönülden gönüle gizli bir yol vardır.”", "Mesnevî"],
+      ["“Dünle beraber gitti cancağızım, ne kadar söz varsa düne ait.”", "Mevlevî Hikmeti"], ["“Aşk, damladaki ummanı göstermektir.”", "Mesnevî"],
+      ["“Sabır, darlığın anahtarıdır.”", "Divan-ı Kebîr"], ["“Sükût, arifin en derin hitabıdır.”", "Mesnevî"],
+      ["“Mum olmak istersen önce yanmayı göze al.”", "Hz. Mevlânâ"], ["“Hakikat aynası, saf gönülde görünür.”", "Mesnevî"]
     ];
 
     function buildYearlyPool(seeds, prefix) {
@@ -754,6 +933,7 @@
     const HADITH_365 = buildYearlyPool(HADITH_SEEDS, "Hadis");
     const MESNEVI_365 = buildYearlyPool(MESNEVI_SEEDS, "Mesnevî");
 
+    const splashEl = document.getElementById("splashScreen");
     const bgLayerEl = document.getElementById("bgLayer");
     const bgVeilEl = document.getElementById("bgVeil");
     const rowsEl = document.getElementById("rows");
@@ -766,13 +946,20 @@
     const progressEl = document.getElementById("progressBar");
     const tomorrowEl = document.getElementById("tomorrowText");
     const statusEl = document.getElementById("statusText");
+    const modalVersionTitleEl = document.getElementById("modalVersionTitle");
+    const offsetLabelEl = document.getElementById("offsetLabel");
     const ramadanInfoEl = document.getElementById("ramadanInfo");
+    const quoteCardEl = document.getElementById("quoteCard");
     const quoteTextEl = document.getElementById("quoteText");
     const quoteSrcEl = document.getElementById("quoteSrc");
+    const quoteModalEl = document.getElementById("quoteModal");
+    const quoteFullTextEl = document.getElementById("quoteFullText");
+    const quoteFullSrcEl = document.getElementById("quoteFullSrc");
     const modalEl = document.getElementById("settingsModal");
     const ramadanToggleEl = document.getElementById("ramadanToggle");
     const greetingToggleEl = document.getElementById("greetingToggle");
     const edepToggleEl = document.getElementById("edepToggle");
+    const sealToggleEl = document.getElementById("sealToggle");
     const offsetGridEl = document.getElementById("offsetGrid");
     const glassSliderEl = document.getElementById("glassSlider");
     const blurSliderEl = document.getElementById("blurSlider");
@@ -781,14 +968,67 @@
     const blurValEl = document.getElementById("blurVal");
     const veilValEl = document.getElementById("veilVal");
 
+    const rowCache = {};
+    let cacheMap = {};
     let currentData = FALLBACK_TODAY;
     let settings = structuredClone(DEFAULT_SETTINGS);
+    let copyToastTimer = null;
+    let tickTimer = null;
+    let lastQuoteDayKey = "";
+    let splashDismissed = false;
+    let fetchController = null;
+    let fetchGen = 0;
+    let lastAutoSyncAttemptDate = "";
+
+    function getLocalIsoDate(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function dismissSplash() {
+      if (splashDismissed || !splashEl) return;
+      splashDismissed = true;
+      splashEl.classList.add("hide");
+      setTimeout(() => { splashEl.remove(); }, 460);
+    }
+
+    function getCityLabel(cityKey = settings.city) { return CITIES[cityKey] || CITIES.Konya; }
+    function getCityOffsets(cityKey = settings.city) { return { ...ZERO_OFFSETS, ...(settings.offsetsByCity?.[cityKey] || {}) }; }
+
+    function ensureRowsMounted() {
+      if (Object.keys(rowCache).length === ORDER.length) return;
+      rowsEl.innerHTML = "";
+      ORDER.forEach((name) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        const label = document.createElement("span");
+        const val = document.createElement("span");
+        row.append(label, val);
+        rowsEl.appendChild(row);
+        rowCache[name] = { row, label, val };
+      });
+    }
 
     function loadCache() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) currentData = { ...FALLBACK_TODAY, ...JSON.parse(raw) };
-      } catch (_) {}
+        const rawMap = localStorage.getItem(CACHE_MAP_KEY);
+        if (rawMap) cacheMap = JSON.parse(rawMap) || {};
+      } catch (_) { cacheMap = {}; }
+
+      if (!cacheMap.Konya) {
+        try {
+          const legacyRaw = localStorage.getItem(LEGACY_CACHE_KEY);
+          if (legacyRaw) cacheMap.Konya = { ...FALLBACK_TODAY, ...JSON.parse(legacyRaw) };
+        } catch (_) {}
+      }
+      currentData = { ...FALLBACK_TODAY, ...(cacheMap[settings.city] || {}) };
+    }
+
+    function saveCityCache(cityKey, data) {
+      cacheMap[cityKey] = data;
+      try { localStorage.setItem(CACHE_MAP_KEY, JSON.stringify(cacheMap)); } catch (_) {}
     }
 
     function loadSettings() {
@@ -796,32 +1036,33 @@
         const raw = localStorage.getItem(SETTINGS_KEY);
         if (raw) {
           const p = JSON.parse(raw);
+          const city = CITIES[p.city] ? p.city : "Konya";
+          const offsetsByCity = { ...(p.offsetsByCity || {}) };
+          if (p.offsets && !offsetsByCity.Konya) offsetsByCity.Konya = { ...ZERO_OFFSETS, ...p.offsets };
           settings = {
-            ...DEFAULT_SETTINGS,
-            ...p,
-            offsets: { ...DEFAULT_SETTINGS.offsets, ...(p.offsets || {}) }
+            ...DEFAULT_SETTINGS, ...p, city,
+            adhanSec: [60, 120, 180].includes(Number(p.adhanSec)) ? Number(p.adhanSec) : 180,
+            seal: p.seal !== undefined ? Boolean(p.seal) : true,
+            offsetsByCity
           };
         }
       } catch (_) {}
     }
 
-    function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
-
-    function parseMinutes(hhmm) {
-      const [h, m] = hhmm.split(":").map(Number);
-      return h * 60 + m;
+    function saveSettings() {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
     }
 
+    function parseMinutes(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
     function formatOffsetMinutes(hhmm, offsetMin) {
       const total = (((parseMinutes(hhmm) + offsetMin) % 1440) + 1440) % 1440;
       return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
     }
 
     function getEffectiveTimes() {
+      const offsets = getCityOffsets();
       const out = {};
-      ORDER.forEach((n) => {
-        out[n] = formatOffsetMinutes(currentData.times[n] || FALLBACK_TODAY.times[n], settings.offsets[n] || 0);
-      });
+      ORDER.forEach((n) => { out[n] = formatOffsetMinutes(currentData.times[n] || FALLBACK_TODAY.times[n], offsets[n] || 0); });
       return out;
     }
 
@@ -836,25 +1077,45 @@
       const clamped = Math.min(1, Math.max(0, t));
       const a = [parseInt(hexA.slice(1, 3), 16), parseInt(hexA.slice(3, 5), 16), parseInt(hexA.slice(5, 7), 16)];
       const b = [parseInt(hexB.slice(1, 3), 16), parseInt(hexB.slice(3, 5), 16), parseInt(hexB.slice(5, 7), 16)];
-      const r = Math.round(a[0] + (b[0] - a[0]) * clamped);
-      const g = Math.round(a[1] + (b[1] - a[1]) * clamped);
-      const bl = Math.round(a[2] + (b[2] - a[2]) * clamped);
-      return `rgb(${r}, ${g}, ${bl})`;
+      return `rgb(${Math.round(a[0] + (b[0] - a[0]) * clamped)}, ${Math.round(a[1] + (b[1] - a[1]) * clamped)}, ${Math.round(a[2] + (b[2] - a[2]) * clamped)})`;
     }
 
     function getActiveAdhanPrayer(nowSec, times) {
+      const windowSec = Number(settings.adhanSec) || 180;
       for (let i = 0; i < ORDER.length; i++) {
         const name = ORDER[i];
-        const sec = parseMinutes(times[name]) * 60;
-        const delta = nowSec - sec;
-        if (delta >= 0 && delta <= ADHAN_WINDOW_SEC) return name;
+        const delta = nowSec - parseMinutes(times[name]) * 60;
+        if (delta >= 0 && delta <= windowSec) return name;
       }
       return null;
     }
 
-    function renderDailyQuote() {
+    function getProgressPercent(nowSec, times, nextIndex, targetSec) {
+      const yatsiSec = parseMinutes(times.Yatsı) * 60;
+      let startSec;
+      if (nextIndex === -1) {
+        startSec = yatsiSec;
+      } else if (nextIndex === 0) {
+        startSec = nowSec >= yatsiSec ? yatsiSec : yatsiSec - 86400;
+      } else {
+        startSec = parseMinutes(times[ORDER[nextIndex - 1]]) * 60;
+      }
+      const span = Math.max(1, targetSec - startSec);
+      return Math.min(100, Math.max(0, ((nowSec - startSec) / span) * 100));
+    }
+
+    function getDayOfYearLocal(now) {
+      const startUtc = Date.UTC(now.getFullYear(), 0, 1);
+      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.floor((todayUtc - startUtc) / 86400000);
+    }
+
+    function renderDailyQuote(force = false) {
       const now = new Date();
-      const idx = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000) % 365;
+      const idx = getDayOfYearLocal(now) % 365;
+      const key = `${now.getFullYear()}-${idx}-${settings.quoteMode}`;
+      if (!force && key === lastQuoteDayKey) return;
+      lastQuoteDayKey = key;
       const item = settings.quoteMode === "hadith" ? HADITH_365[idx]
         : settings.quoteMode === "mesnevi" ? MESNEVI_365[idx]
         : (idx % 2 === 0 ? HADITH_365[idx] : MESNEVI_365[idx]);
@@ -874,6 +1135,7 @@
       document.body.dataset.ramadan = settings.ramadan ? "on" : "off";
       document.body.dataset.greeting = settings.greeting ? "on" : "off";
       document.body.dataset.edep = settings.edep ? "on" : "off";
+      document.body.dataset.seal = settings.seal ? "on" : "off";
 
       const customBg = localStorage.getItem(CUSTOM_BG_KEY);
       if (settings.bg === "custom" && customBg) {
@@ -882,48 +1144,44 @@
         bgLayerEl.style.backgroundImage = SCENE_STYLES[settings.bg] || SCENE_STYLES.emerald;
       }
 
-      const glassAlpha = Math.min(0.85, Math.max(0.05, Number(settings.glass) / 100));
-      const veilAlpha = Math.min(0.75, Math.max(0, Number(settings.veil) / 100));
+      const rawGlass = Number(settings.glass) / 100;
+      const glassAlpha = activeTheme === "light" ? Math.min(0.92, Math.max(0.45, rawGlass + 0.16)) : Math.min(0.85, Math.max(0.05, rawGlass));
+      const rawVeil = Number(settings.veil) / 100;
+      const veilAlpha = activeTheme === "light" ? Math.min(0.75, Math.max(0.18, rawVeil + 0.08)) : Math.min(0.75, Math.max(0, rawVeil));
+
       document.documentElement.style.setProperty("--glass-alpha", glassAlpha.toFixed(2));
       document.documentElement.style.setProperty("--glass-blur", `${Math.max(4, Math.round(settings.blur * 3 + 8))}px`);
       document.documentElement.style.setProperty("--bg-blur", `${settings.blur}px`);
+      bgVeilEl.style.background = activeTheme === "light" ? `rgba(244, 249, 246, ${veilAlpha.toFixed(2)})` : `rgba(8, 16, 12, ${veilAlpha.toFixed(2)})`;
 
-      bgVeilEl.style.background = activeTheme === "light"
-        ? `rgba(244, 249, 246, ${veilAlpha.toFixed(2)})`
-        : `rgba(8, 16, 12, ${veilAlpha.toFixed(2)})`;
-
-      glassSliderEl.value = settings.glass;
-      blurSliderEl.value = settings.blur;
-      veilSliderEl.value = settings.veil;
-      glassValEl.textContent = `${settings.glass}%`;
-      blurValEl.textContent = `${settings.blur}px`;
-      veilValEl.textContent = `${settings.veil}%`;
+      glassSliderEl.value = settings.glass; blurSliderEl.value = settings.blur; veilSliderEl.value = settings.veil;
+      glassValEl.textContent = `${settings.glass}%`; blurValEl.textContent = `${settings.blur}px`; veilValEl.textContent = `${settings.veil}%`;
 
       ramadanToggleEl.textContent = settings.ramadan ? "Açık" : "Kapalı";
       greetingToggleEl.textContent = settings.greeting ? "Açık" : "Kapalı";
       edepToggleEl.textContent = settings.edep ? "Açık" : "Kapalı";
+      sealToggleEl.textContent = settings.seal ? "Açık" : "Kapalı";
+      modalVersionTitleEl.textContent = `Ayarlar · ${APP_VERSION}`;
+      offsetLabelEl.textContent = `Vakit Ofseti (${getCityLabel()} · Dakika)`;
 
+      document.querySelectorAll("#cityChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.city === settings.city));
       document.querySelectorAll("#themeChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.theme === settings.theme));
       document.querySelectorAll("#bgChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.bg === settings.bg));
       document.querySelectorAll("#tintChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.tint === settings.tint));
+      document.querySelectorAll("#adhanChips .chip").forEach((el) => el.classList.toggle("active", Number(el.dataset.sec) === Number(settings.adhanSec)));
       document.querySelectorAll("#quoteChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.mode === settings.quoteMode));
       document.querySelectorAll("#glassPresets .chip").forEach((el) => el.classList.toggle("active", Number(el.dataset.glass) === Number(settings.glass)));
     }
 
     function renderOffsetControls() {
+      const offsets = getCityOffsets();
       offsetGridEl.innerHTML = "";
       ORDER.forEach((name) => {
-        const val = settings.offsets[name] || 0;
+        const val = offsets[name] || 0;
         const sign = val > 0 ? `+${val}` : `${val}`;
         const item = document.createElement("div");
         item.className = "offset-item";
-        item.innerHTML = `
-          <span>${name} (${sign}dk)</span>
-          <div class="stepper">
-            <button type="button" data-name="${name}" data-delta="-1">−</button>
-            <button type="button" data-name="${name}" data-delta="1">+</button>
-          </div>
-        `;
+        item.innerHTML = `<span>${name} (${sign}dk)</span><div class="stepper"><button type="button" data-name="${name}" data-delta="-1">−</button><button type="button" data-name="${name}" data-delta="1">+</button></div>`;
         offsetGridEl.appendChild(item);
       });
     }
@@ -933,39 +1191,57 @@
       const nowTr = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" }).format(now);
       const hMonth = HIJRI_MONTHS_TR[apiDate?.hijri?.month?.en] || apiDate?.hijri?.month?.en || "";
       const hDay = apiDate?.hijri?.day || "";
-      const hijriPart = hDay && hMonth ? ` · ${hDay} ${hMonth}` : "";
-      const cumaPart = now.getDay() === 5 ? " · Cumâ" : "";
-      return `${nowTr}${hijriPart}${cumaPart}`;
+      return `${nowTr}${hDay && hMonth ? ` · ${hDay} ${hMonth}` : ""}${now.getDay() === 5 ? " · Cumâ" : ""}`;
+    }
+
+    function updateStatusLabel(mode = "cached") {
+      const cityLabel = getCityLabel();
+      const todayIso = getLocalIsoDate();
+      const syncSuffix = currentData.updatedAt ? ` · ${currentData.updatedAt}` : "";
+      if (mode === "loading") {
+        statusEl.textContent = `${cityLabel} · Güncelleniyor · ${APP_VERSION}`;
+        return;
+      }
+      if (mode === "live") {
+        statusEl.textContent = `${cityLabel} · Diyanet${syncSuffix} · ${APP_VERSION}`;
+        return;
+      }
+      const driftNote = currentData.lastSyncDate && currentData.lastSyncDate !== todayIso ? " · ±1g sapma" : "";
+      statusEl.textContent = `${cityLabel} · Yedek${syncSuffix}${driftNote} · ${APP_VERSION}`;
     }
 
     function renderTimes() {
+      ensureRowsMounted();
       applyTheme();
       renderDailyQuote();
       const times = getEffectiveTimes();
+      const offsets = getCityOffsets();
       dateEl.textContent = currentData.date || FALLBACK_TODAY.date;
-      rowsEl.innerHTML = "";
 
       const now = new Date();
+      const todayIso = getLocalIsoDate(now);
+      if (currentData.lastSyncDate && currentData.lastSyncDate !== todayIso && navigator.onLine && lastAutoSyncAttemptDate !== todayIso) {
+        lastAutoSyncAttemptDate = todayIso;
+        fetchTimes();
+      }
+
       const nowMin = now.getHours() * 60 + now.getMinutes();
       const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
       greetingEl.textContent = getDervisGreeting(nowMin, times);
 
-      const tmrImsak = formatOffsetMinutes(currentData.tomorrow?.İmsak || FALLBACK_TODAY.tomorrow.İmsak, settings.offsets["İmsak"] || 0);
-      const tmrGunes = formatOffsetMinutes(currentData.tomorrow?.Güneş || FALLBACK_TODAY.tomorrow.Güneş, settings.offsets["Güneş"] || 0);
+      const tmrImsak = formatOffsetMinutes(currentData.tomorrow?.İmsak || FALLBACK_TODAY.tomorrow.İmsak, offsets["İmsak"] || 0);
+      const tmrGunes = formatOffsetMinutes(currentData.tomorrow?.Güneş || FALLBACK_TODAY.tomorrow.Güneş, offsets["Güneş"] || 0);
 
       let nextName = "İmsak";
       let nextTime = tmrImsak;
-      let targetSec = 24 * 3600 + parseMinutes(nextTime) * 60;
-      let prevSec = parseMinutes(times.Yatsı) * 60 - 24 * 3600;
+      let nextIndex = 0;
+      let targetSec = 86400 + parseMinutes(nextTime) * 60;
 
       for (let i = 0; i < ORDER.length; i++) {
         const name = ORDER[i];
         const sec = parseMinutes(times[name]) * 60;
         if (sec > nowSec) {
-          nextName = name;
-          nextTime = times[name];
-          targetSec = sec;
-          prevSec = i === 0 ? parseMinutes(times.Yatsı) * 60 - 24 * 3600 : parseMinutes(times[ORDER[i - 1]]) * 60;
+          nextName = name; nextTime = times[name]; nextIndex = i; targetSec = sec;
           break;
         }
       }
@@ -973,56 +1249,43 @@
       const activeAdhan = getActiveAdhanPrayer(nowSec, times);
 
       ORDER.forEach((name) => {
-        const row = document.createElement("div");
+        const entry = rowCache[name];
         const isIftarHighlight = settings.ramadan && name === "Akşam";
         const isAdhanNow = activeAdhan === name;
-        row.className = "row" + (name === nextName ? " active" : "") + (isAdhanNow ? " adhan-now" : "");
-        row.innerHTML = `
-          <span class="row-name"><span class="crescent-slot">${CRESCENT_SVG}</span>${name}${isIftarHighlight ? " (İftar)" : ""}</span>
-          <span>${times[name]}</span>
-        `;
-        rowsEl.appendChild(row);
+        const nextClass = "row" + (name === nextName ? " active" : "") + (isAdhanNow ? " adhan-now" : "");
+        if (entry.row.className !== nextClass) entry.row.className = nextClass;
+        const nextLabel = `${name}${isIftarHighlight ? " (İftar)" : ""}`;
+        if (entry.label.textContent !== nextLabel) entry.label.textContent = nextLabel;
+        if (entry.val.textContent !== times[name]) entry.val.textContent = times[name];
       });
 
       const diff = Math.max(0, targetSec - nowSec);
       const isWithinLastHour = diff <= 3600;
       const isBlinkFinal = diff > 0 && diff <= 60;
 
-      if (isWithinLastHour) {
-        const progressToDanger = 1 - diff / 3600;
-        const blendedColor = blendHexColor("#f59e0b", "#ef4444", progressToDanger);
-        document.documentElement.style.setProperty("--dynamic-alert", blendedColor);
-      } else {
-        document.documentElement.style.setProperty("--dynamic-alert", "#f59e0b");
-      }
+      document.documentElement.style.setProperty(
+        "--dynamic-alert",
+        isWithinLastHour ? blendHexColor("#f59e0b", "#dc2626", Math.pow(1 - diff / 3600, 0.7)) : "#f59e0b"
+      );
 
       nextCardEl.classList.toggle("adhan-active", Boolean(activeAdhan));
       nextCardEl.classList.toggle("critical", !activeAdhan && isWithinLastHour);
       nextCardEl.classList.toggle("blink-final", !activeAdhan && isBlinkFinal);
       nextCardEl.classList.toggle("urgent", !activeAdhan && !isWithinLastHour && diff <= 5400);
 
-      const h = String(Math.floor(diff / 3600)).padStart(2, "0");
-      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
-      const s = String(diff % 60).padStart(2, "0");
+      countdownEl.textContent = `${String(Math.floor(diff / 3600)).padStart(2, "0")}:${String(Math.floor((diff % 3600) / 60)).padStart(2, "0")}:${String(diff % 60).padStart(2, "0")}`;
 
       let titleText = `Sıradaki Vakit: ${nextName}`;
-      if (activeAdhan) {
-        titleText = activeAdhan === "Güneş" ? "Güneş Vakti Girdi" : `${activeAdhan} Ezanı Vakti`;
-      } else if (settings.ramadan && nextName === "Akşam") {
-        titleText = isWithinLastHour ? "İftara son 1 saat" : "İftara Kalan Süre";
-      } else if (settings.ramadan && nextName === "İmsak" && isWithinLastHour) {
-        titleText = "Sahura son 1 saat";
-      }
+      if (activeAdhan) titleText = activeAdhan === "Güneş" ? "Güneş Doğdu" : `${activeAdhan} Ezanı Vakti`;
+      else if (settings.ramadan && nextName === "Akşam") titleText = isWithinLastHour ? "İftara son 1 saat" : "İftara Kalan Süre";
+      else if (settings.ramadan && nextName === "İmsak" && isWithinLastHour) titleText = "Sahura son 1 saat";
 
       nextTitleEl.textContent = titleText;
-      countdownEl.textContent = `${h}:${m}:${s}`;
-      nextTimeEl.textContent = activeAdhan
-        ? `Giren vakit: ${activeAdhan} (${times[activeAdhan]}) · Sıradaki: ${nextTime}`
-        : `Vakit saati: ${nextTime}`;
+      nextTimeEl.textContent = activeAdhan ? `Giren vakit: ${activeAdhan} (${times[activeAdhan]}) · Sıradaki: ${nextTime}` : `Vakit saati: ${nextTime}`;
 
-      const span = Math.max(1, targetSec - prevSec);
-      const pct = Math.min(100, Math.max(0, ((nowSec - prevSec) / span) * 100));
+      const pct = getProgressPercent(nowSec, times, nextIndex, targetSec);
       progressEl.style.width = `${pct.toFixed(1)}%`;
+      progressEl.style.minWidth = pct > 0 ? "6px" : "0px";
 
       const fastMin = Math.max(0, parseMinutes(times.Akşam) - parseMinutes(times.İmsak));
       ramadanInfoEl.textContent = `İmsak–Akşam: ${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`;
@@ -1030,125 +1293,216 @@
     }
 
     async function fetchTimes() {
-      statusEl.textContent = "Konya · Güncelleniyor... · v1.1";
+      const cityKey = settings.city;
+      const gen = ++fetchGen;
+      if (fetchController) fetchController.abort();
+      const controller = new AbortController();
+      fetchController = controller;
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+      updateStatusLabel("loading");
       try {
-        const res = await fetch("https://api.aladhan.com/v1/timingsByCity?city=Konya&country=Turkey&method=13");
+        const q = `city=${encodeURIComponent(cityKey)}&country=Turkey&method=13`;
+        const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?${q}`, { signal: controller.signal });
         if (!res.ok) throw new Error("HTTP");
         const json = await res.json();
+        if (controller.signal.aborted || gen !== fetchGen) return;
+
         const t = json.data.timings;
         const d = json.data.date;
 
-        const tmrRes = await fetch("https://api.aladhan.com/v1/timingsByCity?city=Konya&country=Turkey&method=13&adjustment=1");
-        let tmr = FALLBACK_TODAY.tomorrow;
-        if (tmrRes.ok) {
-          const tj = await tmrRes.json();
-          tmr = { İmsak: tj.data.timings.Imsak.slice(0, 5), Güneş: tj.data.timings.Sunrise.slice(0, 5) };
-        }
+        let tmr = cacheMap[cityKey]?.tomorrow || FALLBACK_TODAY.tomorrow;
+        try {
+          const tmrRes = await fetch(`https://api.aladhan.com/v1/timingsByCity?${q}&adjustment=1`, { signal: controller.signal });
+          if (tmrRes.ok) {
+            const tj = await tmrRes.json();
+            tmr = { İmsak: tj.data.timings.Imsak.slice(0, 5), Güneş: tj.data.timings.Sunrise.slice(0, 5) };
+          }
+        } catch (_) {}
 
-        const nowStamp = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(new Date());
-        currentData = {
+        if (controller.signal.aborted || gen !== fetchGen) return;
+
+        const now = new Date();
+        const cityData = {
           date: formatTurkishDate(d),
           times: {
             İmsak: t.Imsak.slice(0, 5), Güneş: t.Sunrise.slice(0, 5), Öğle: t.Dhuhr.slice(0, 5),
             İkindi: t.Asr.slice(0, 5), Akşam: t.Maghrib.slice(0, 5), Yatsı: t.Isha.slice(0, 5)
           },
           tomorrow: tmr,
-          updatedAt: nowStamp
+          updatedAt: new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(now),
+          lastSyncDate: getLocalIsoDate(now)
         };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentData));
-        statusEl.textContent = `Konya · Diyanet (${nowStamp}) · v1.1`;
-      } catch (_) {
-        const suffix = currentData.updatedAt ? ` · ${currentData.updatedAt}` : "";
-        statusEl.textContent = `Konya · Çevrimdışı yedek${suffix} · v1.1`;
+        saveCityCache(cityKey, cityData);
+        if (settings.city === cityKey && gen === fetchGen) {
+          currentData = cityData;
+          updateStatusLabel("live");
+          renderTimes();
+        }
+      } catch (err) {
+        if (err?.name === "AbortError" && gen !== fetchGen) return;
+        if (settings.city === cityKey && gen === fetchGen) {
+          updateStatusLabel("cached");
+          renderTimes();
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        if (fetchController === controller) fetchController = null;
       }
-      renderTimes();
     }
 
-    function openSettings() {
-      renderOffsetControls();
-      applyTheme();
-      modalEl.classList.add("open");
+    async function copyQuotePayload() {
+      const payload = `${quoteTextEl.textContent} — ${quoteSrcEl.textContent}`;
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload);
+        else {
+          const ta = document.createElement("textarea");
+          ta.value = payload; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+        }
+        const prevSrc = quoteSrcEl.textContent;
+        quoteSrcEl.textContent = "Kopyalandı";
+        clearTimeout(copyToastTimer);
+        copyToastTimer = setTimeout(() => { quoteSrcEl.textContent = prevSrc; }, 1400);
+      } catch (_) {}
     }
 
-    document.getElementById("glassPresets").addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip");
-      if (!btn) return;
-      settings.glass = Number(btn.dataset.glass);
-      saveSettings(); applyTheme();
+    function handleQuoteTap() {
+      if (quoteTextEl.scrollHeight > quoteTextEl.clientHeight + 2) {
+        quoteFullTextEl.textContent = quoteTextEl.textContent;
+        quoteFullSrcEl.textContent = quoteSrcEl.textContent;
+        quoteModalEl.classList.add("open");
+      } else {
+        copyQuotePayload();
+      }
+    }
+
+    function compressImageToDataUrl(file, maxEdge = 1080, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("read"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("img"));
+          img.onload = () => {
+            const scale = Math.min(1, maxEdge / Math.max(img.width || 1, img.height || 1));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return reject(new Error("ctx"));
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function startTicker() {
+      if (tickTimer) return;
+      tickTimer = setInterval(renderTimes, 1000);
+    }
+
+    function stopTicker() {
+      if (!tickTimer) return;
+      clearInterval(tickTimer);
+      tickTimer = null;
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        document.body.classList.add("is-hidden");
+        stopTicker();
+      } else {
+        document.body.classList.remove("is-hidden");
+        const todayIso = getLocalIsoDate();
+        if (currentData.lastSyncDate && currentData.lastSyncDate !== todayIso && navigator.onLine) {
+          lastAutoSyncAttemptDate = todayIso;
+          fetchTimes();
+        }
+        renderTimes();
+        startTicker();
+      }
     });
 
+    function openSettings() { renderOffsetControls(); applyTheme(); modalEl.classList.add("open"); }
+
+    document.getElementById("cityChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn || !CITIES[btn.dataset.city]) return;
+      settings.city = btn.dataset.city;
+      currentData = { ...FALLBACK_TODAY, ...(cacheMap[settings.city] || {}) };
+      saveSettings();
+      renderOffsetControls();
+      renderTimes();
+      fetchTimes();
+    });
+
+    document.getElementById("glassPresets").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.glass = Number(btn.dataset.glass); saveSettings(); applyTheme(); });
+    document.getElementById("adhanChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.adhanSec = Number(btn.dataset.sec); saveSettings(); renderTimes(); });
+    quoteCardEl.addEventListener("click", handleQuoteTap);
+    document.getElementById("copyQuoteModalBtn").addEventListener("click", copyQuotePayload);
+    document.getElementById("closeQuoteModalBtn").addEventListener("click", () => quoteModalEl.classList.remove("open"));
+    quoteModalEl.addEventListener("click", (e) => { if (e.target === quoteModalEl) quoteModalEl.classList.remove("open"); });
     nextCardEl.addEventListener("click", openSettings);
-    statusEl.addEventListener("click", fetchTimes);
-    document.getElementById("refreshBtn").addEventListener("click", fetchTimes);
+    statusEl.addEventListener("click", () => { lastAutoSyncAttemptDate = getLocalIsoDate(); fetchTimes(); });
+    document.getElementById("refreshBtn").addEventListener("click", () => { lastAutoSyncAttemptDate = getLocalIsoDate(); fetchTimes(); });
     document.getElementById("settingsBtn").addEventListener("click", openSettings);
     document.getElementById("closeSettingsBtn").addEventListener("click", () => modalEl.classList.remove("open"));
     modalEl.addEventListener("click", (e) => { if (e.target === modalEl) modalEl.classList.remove("open"); });
-
-    document.getElementById("themeChips").addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip");
-      if (!btn) return;
-      settings.theme = btn.dataset.theme;
-      saveSettings(); applyTheme();
-    });
-    document.getElementById("bgChips").addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip");
-      if (!btn) return;
-      settings.bg = btn.dataset.bg;
-      saveSettings(); applyTheme();
-    });
-    document.getElementById("tintChips").addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip");
-      if (!btn) return;
-      settings.tint = btn.dataset.tint;
-      saveSettings(); applyTheme();
-    });
-    document.getElementById("quoteChips").addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip");
-      if (!btn) return;
-      settings.quoteMode = btn.dataset.mode;
-      saveSettings(); renderDailyQuote(); applyTheme();
-    });
+    document.getElementById("themeChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.theme = btn.dataset.theme; saveSettings(); applyTheme(); });
+    document.getElementById("bgChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.bg = btn.dataset.bg; saveSettings(); applyTheme(); });
+    document.getElementById("tintChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.tint = btn.dataset.tint; saveSettings(); applyTheme(); });
+    document.getElementById("quoteChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.quoteMode = btn.dataset.mode; saveSettings(); renderDailyQuote(true); applyTheme(); });
 
     glassSliderEl.addEventListener("input", () => { settings.glass = Number(glassSliderEl.value); saveSettings(); applyTheme(); });
     blurSliderEl.addEventListener("input", () => { settings.blur = Number(blurSliderEl.value); saveSettings(); applyTheme(); });
     veilSliderEl.addEventListener("input", () => { settings.veil = Number(veilSliderEl.value); saveSettings(); applyTheme(); });
 
-    document.getElementById("customBgInput").addEventListener("change", (e) => {
+    document.getElementById("customBgInput").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          localStorage.setItem(CUSTOM_BG_KEY, String(reader.result));
-          settings.bg = "custom";
-          saveSettings(); applyTheme();
-        } catch (_) {}
-      };
-      reader.readAsDataURL(file);
+      try {
+        const compressed = await compressImageToDataUrl(file);
+        localStorage.setItem(CUSTOM_BG_KEY, compressed);
+        settings.bg = "custom";
+        saveSettings();
+        applyTheme();
+      } catch (_) {}
+      e.target.value = "";
     });
-    document.getElementById("clearCustomBgBtn").addEventListener("click", () => {
-      localStorage.removeItem(CUSTOM_BG_KEY);
-      if (settings.bg === "custom") settings.bg = "emerald";
-      saveSettings(); applyTheme();
-    });
+    document.getElementById("clearCustomBgBtn").addEventListener("click", () => { localStorage.removeItem(CUSTOM_BG_KEY); if (settings.bg === "custom") settings.bg = "emerald"; saveSettings(); applyTheme(); });
 
     greetingToggleEl.addEventListener("click", () => { settings.greeting = !settings.greeting; saveSettings(); renderTimes(); });
     edepToggleEl.addEventListener("click", () => { settings.edep = !settings.edep; saveSettings(); renderTimes(); });
+    sealToggleEl.addEventListener("click", () => { settings.seal = !settings.seal; saveSettings(); renderTimes(); });
     ramadanToggleEl.addEventListener("click", () => { settings.ramadan = !settings.ramadan; saveSettings(); renderTimes(); });
 
     offsetGridEl.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-name]");
       if (!btn) return;
       const name = btn.dataset.name;
-      settings.offsets[name] = Math.max(-15, Math.min(15, (settings.offsets[name] || 0) + Number(btn.dataset.delta)));
+      const nextOffsets = getCityOffsets();
+      nextOffsets[name] = Math.max(-15, Math.min(15, (nextOffsets[name] || 0) + Number(btn.dataset.delta)));
+      settings.offsetsByCity = { ...(settings.offsetsByCity || {}), [settings.city]: nextOffsets };
+      saveSettings(); renderOffsetControls(); renderTimes();
+    });
+
+    document.getElementById("resetOffsetsBtn").addEventListener("click", () => {
+      settings.offsetsByCity = { ...(settings.offsetsByCity || {}), [settings.city]: { ...ZERO_OFFSETS } };
       saveSettings(); renderOffsetControls(); renderTimes();
     });
 
     loadSettings();
     loadCache();
     renderTimes();
+    updateStatusLabel(currentData.updatedAt ? "cached" : "loading");
+    requestAnimationFrame(() => setTimeout(dismissSplash, 2400));
+    setTimeout(dismissSplash, 3200);
+    lastAutoSyncAttemptDate = getLocalIsoDate();
     fetchTimes();
-    setInterval(renderTimes, 1000);
+    startTicker();
   </script>
 </body>
 </html>

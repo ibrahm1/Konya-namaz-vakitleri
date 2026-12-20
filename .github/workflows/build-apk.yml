@@ -165,21 +165,18 @@ jobs:
                   canvas.paste(inner, (pad, pad), inner)
                   canvas.save(path, format="PNG")
               written = True
-              print(f"Updated padded icons with PIL ({len(targets)} files)")
-          except Exception:
-              pass
+              print(f"Updated padded PNG icons with PIL ({len(targets)} files)")
+          except Exception as e:
+              print(f"WARN: PIL icon build failed ({e})")
 
           if not written:
-              is_png = data[:8] == b"\x89PNG\r\n\x1a\n"
-              is_jpg = data[:2] == b"\xff\xd8"
-              is_webp = len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
-              if is_png or is_jpg or is_webp:
+              if data[:8] == b"\x89PNG\r\n\x1a\n":
                   for path in targets:
                       with open(path, "wb") as f:
                           f.write(data)
-                  print(f"Updated raw mipmap icons ({len(targets)} files)")
+                  print(f"Updated raw PNG mipmap icons ({len(targets)} files)")
               else:
-                  print("WARN: logo.txt formati taninmadi")
+                  print("WARN: logo.txt is not valid PNG; keeping Capacitor default icons")
           PY
 
           ./node_modules/.bin/cap sync android
@@ -192,6 +189,43 @@ jobs:
           test -n "$KEYSTORE_BASE64"
           printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > app_src/android/app/release.keystore
 
+      - name: Configure Release Signing in build.gradle
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          python3 - << 'PY'
+          path = "app_src/android/app/build.gradle"
+          with open(path, "r", encoding="utf-8") as f:
+              g = f.read()
+
+          signing_block = """
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file('release.keystore')
+                      storePassword System.getenv('STORE_PASSWORD') ?: ''
+                      keyAlias System.getenv('KEY_ALIAS') ?: ''
+                      keyPassword System.getenv('KEY_PASSWORD') ?: ''
+                  }
+              }
+          """
+          if "signingConfigs {" not in g and "android {" in g:
+              g = g.replace("android {\n", signing_block, 1)
+
+          if "buildTypes {" in g and "signingConfig signingConfigs.release" not in g:
+              g = g.replace(
+                  "release {\n",
+                  "release {\n                signingConfig signingConfigs.release\n",
+                  1,
+              )
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(g)
+          PY
+
       - name: Build Signed Release APK
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
@@ -200,11 +234,7 @@ jobs:
         run: |
           set -euo pipefail
           cd app_src/android
-          ./gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file=app/release.keystore \
-            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

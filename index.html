@@ -70,6 +70,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      min-width: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -83,6 +84,7 @@
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      -webkit-text-size-adjust: 100%;
     }
 
     .splash-screen {
@@ -101,21 +103,12 @@
       pointer-events: auto;
     }
 
-    .splash-screen.hide {
-      opacity: 0;
-      pointer-events: none;
-    }
+    .splash-screen.hide { opacity: 0; pointer-events: none; }
 
-    .splash-crescent {
-      width: 84px;
-      height: 84px;
-      display: block;
-      filter: var(--crescent-glow);
-    }
+    .splash-crescent { width: 84px; height: 84px; display: block; filter: var(--crescent-glow); }
 
     .splash-title {
       font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
-      font-style: normal;
       font-weight: 700;
       font-size: clamp(2.1rem, 8.8vw, 2.85rem);
       color: var(--accent);
@@ -125,7 +118,6 @@
     }
 
     .splash-sub {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       font-size: clamp(0.98rem, 4vw, 1.14rem);
       font-weight: 600;
       color: rgba(246, 250, 248, 0.9);
@@ -145,22 +137,8 @@
       pointer-events: none;
     }
 
-    .bg-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      background: var(--veil-color);
-      pointer-events: none;
-    }
-
-    .bg-tint {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      background: var(--tint-color);
-      mix-blend-mode: soft-light;
-      pointer-events: none;
-    }
+    .bg-veil { position: fixed; inset: 0; z-index: 1; background: var(--veil-color); pointer-events: none; }
+    .bg-tint { position: fixed; inset: 0; z-index: 2; background: var(--tint-color); mix-blend-mode: soft-light; pointer-events: none; }
 
     .pager {
       position: relative;
@@ -187,28 +165,35 @@
     }
 
     .app {
-      padding: max(env(safe-area-inset-top), 10px) 13px calc(env(safe-area-inset-bottom) + 14px);
+      padding: max(env(safe-area-inset-top), 8px) 12px calc(env(safe-area-inset-bottom) + 10px);
       display: grid;
-      grid-template-rows: auto auto minmax(114px, 0.94fr) minmax(94px, 0.76fr) minmax(0, 1.38fr) auto auto;
+      grid-template-rows: auto auto minmax(104px, 0.9fr) minmax(86px, 0.72fr) minmax(0, 1.42fr) auto auto;
       gap: 6px;
     }
 
     .page-two {
-      padding: max(env(safe-area-inset-top), 10px) 13px calc(env(safe-area-inset-bottom) + 14px);
+      padding: max(env(safe-area-inset-top), 8px) 12px calc(env(safe-area-inset-bottom) + 10px);
       display: grid;
-      grid-template-rows: auto minmax(0, 1.25fr) minmax(0, 0.88fr) minmax(0, 0.82fr) auto auto;
+      grid-template-rows: auto minmax(0, 0.92fr) minmax(0, 1.38fr) auto auto;
+      gap: 8px;
+    }
+
+    .page-three {
+      padding: max(env(safe-area-inset-top), 8px) 12px calc(env(safe-area-inset-bottom) + 10px);
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
       gap: 8px;
     }
 
     .header {
       position: relative;
       text-align: center;
-      line-height: 1.26;
+      line-height: 1.24;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
       padding: 6px 46px;
       border-radius: 16px;
       background: var(--header-bg);
@@ -218,10 +203,7 @@
       transform: translateZ(0);
     }
 
-    .page-two .header {
-      padding: 6px 38px;
-      overflow: hidden;
-    }
+    .page-two .header, .page-three .header { padding: 6px 44px; overflow: hidden; }
 
     .gear-btn {
       position: absolute;
@@ -241,51 +223,32 @@
       flex-shrink: 0;
     }
 
-    .page-two .gear-btn {
-      left: 0;
-      top: 0;
-      bottom: 0;
-      transform: none;
-      width: 38px;
-      height: 100%;
-      border: none;
+    .page-two .gear-btn, .page-three .gear-btn {
+      left: 0; top: 0; bottom: 0; transform: none;
+      width: 38px; height: 100%; border: none;
       border-right: 1px solid var(--border);
-      border-radius: 15px 0 0 15px;
-      background: transparent;
+      border-radius: 15px 0 0 15px; background: transparent;
     }
 
-    .gear-btn svg {
-      width: 18px;
-      height: 18px;
-      display: block;
-    }
+    .gear-btn svg { width: 18px; height: 18px; display: block; }
 
     .header .date {
-      font-size: clamp(0.92rem, 2.25vh, 1.12rem);
+      font-size: clamp(0.88rem, 2.15vh, 1.08rem);
       font-weight: 600;
-      letter-spacing: 0.01em;
       text-shadow: var(--text-shadow);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-      color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
 
     .header .greeting {
       font-family: var(--greeting-font);
       font-style: italic;
       font-weight: 600;
-      font-size: clamp(1.02rem, 2.3vh, 1.22rem);
+      font-size: clamp(0.96rem, 2.2vh, 1.18rem);
       letter-spacing: 0.03em;
       transform: skewX(-9deg);
       text-shadow: var(--text-shadow);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
       color: var(--accent);
-      opacity: 0.98;
     }
 
     body[data-greeting="off"] .header .greeting { display: none; }
@@ -296,617 +259,229 @@
       -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(125%);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 9px 13px;
+      padding: 8px 12px;
       transform: translateZ(0);
       transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
     }
 
-    .next-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-    }
-
+    .next-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
     .next-card.urgent { border-color: var(--dynamic-alert); }
+    .next-card.critical { border-color: var(--dynamic-alert); background: linear-gradient(180deg, var(--bg-card), var(--danger-soft)); }
+    .next-card.adhan-active { border-color: var(--accent); background: linear-gradient(180deg, var(--bg-card), var(--accent-soft)); }
 
-    .next-card.critical {
-      border-color: var(--dynamic-alert);
-      background: linear-gradient(180deg, var(--bg-card), var(--danger-soft));
-    }
-
-    .next-card.adhan-active {
-      border-color: var(--accent);
-      background: linear-gradient(180deg, var(--bg-card), var(--accent-soft));
-    }
-
-    .hero-crescent {
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 44px;
-      height: 44px;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-
+    .hero-crescent { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: none; align-items: center; justify-content: center; pointer-events: none; }
     .next-card.adhan-active .hero-crescent { display: inline-flex; }
+    .hero-crescent svg { width: 40px; height: 40px; filter: var(--crescent-glow); }
 
-    .hero-crescent svg {
-      width: 40px;
-      height: 40px;
-      filter: var(--crescent-glow);
-    }
-
-    @keyframes blinkFinal {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.08; }
-    }
-
+    @keyframes blinkFinal { 0%, 100% { opacity: 1; } 50% { opacity: 0.08; } }
     .next-card.blink-final .countdown { animation: blinkFinal 0.85s ease-in-out infinite; }
     body.is-hidden .next-card.blink-final .countdown { animation: none; }
 
-    .next-title { font-size: clamp(0.98rem, 2.35vh, 1.18rem); font-weight: 600; text-shadow: var(--text-shadow); }
+    .next-title { font-size: clamp(0.94rem, 2.2vh, 1.14rem); font-weight: 600; text-shadow: var(--text-shadow); }
+    .countdown { font-size: clamp(1.95rem, 5.4vh, 3.05rem); font-weight: 700; letter-spacing: 0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; text-shadow: var(--text-shadow); }
+    .next-card.critical .countdown, .next-card.critical .next-title { color: var(--dynamic-alert); }
+    .next-card.adhan-active .countdown, .next-card.adhan-active .next-title { color: var(--accent); }
+    .next-sub { font-size: clamp(0.8rem, 1.85vh, 0.96rem); color: var(--muted); font-weight: 500; text-align: center; }
 
-    .countdown {
-      font-size: clamp(2.05rem, 5.8vh, 3.2rem);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      line-height: 1.05;
-      font-variant-numeric: tabular-nums;
-      text-shadow: var(--text-shadow);
-    }
+    .progress { width: 100%; height: 5px; border-radius: 999px; background: rgba(128, 128, 128, 0.28); overflow: hidden; margin-top: 3px; }
+    .progress > div { height: 100%; width: 0%; min-width: 0; border-radius: 999px; background: var(--accent); transition: width 0.4s linear, background-color 0.4s linear; }
+    .next-card.urgent .progress > div, .next-card.critical .progress > div { background: var(--dynamic-alert); }
 
-    .next-card.critical .countdown,
-    .next-card.critical .next-title { color: var(--dynamic-alert); }
+    .edep-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; overflow: hidden; padding: 7px 12px; background: linear-gradient(180deg, var(--bg-card), var(--accent-soft)); }
+    .edep-calligraphy { font-family: var(--script-font); font-style: italic; font-weight: 700; font-size: clamp(1.58rem, 4vh, 2.25rem); letter-spacing: 0.04em; color: var(--accent); text-shadow: var(--text-shadow); line-height: 1.06; white-space: nowrap; transform: skewX(-8deg); }
+    .edep-body { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 0; }
+    .edep-sub { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: clamp(0.66rem, 1.45vh, 0.8rem); color: var(--muted); font-weight: 600; text-align: center; text-shadow: var(--text-shadow); line-height: 1.25; }
+    .edep-sub span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .edep-seal { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; border-left: 1px solid var(--border); font-family: var(--arabic-font); font-size: clamp(0.64rem, 1.32vh, 0.78rem); line-height: 1.32; color: var(--accent); text-shadow: var(--text-shadow); white-space: nowrap; flex-shrink: 0; }
 
-    .next-card.adhan-active .countdown,
-    .next-card.adhan-active .next-title { color: var(--accent); }
+    .quote-card { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; padding: 7px 12px; gap: 3px; min-height: 0; overflow: hidden; }
+    .quote-text { font-size: clamp(0.88rem, 2.05vh, 1.08rem); font-weight: 500; line-height: 1.28; text-shadow: var(--text-shadow); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .quote-src { font-size: clamp(0.72rem, 1.55vh, 0.85rem); color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
-    .next-sub { font-size: clamp(0.84rem, 1.95vh, 0.98rem); color: var(--muted); font-weight: 500; }
+    .times-card { display: flex; flex-direction: column; justify-content: space-between; min-height: 0; padding: 6px 10px 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 10px; border-radius: 7px; border-left: 2px solid transparent; font-size: clamp(0.9rem, 2.05vh, 1.08rem); font-variant-numeric: tabular-nums; text-shadow: var(--text-shadow); }
+    .row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row > span:last-child { white-space: nowrap; flex-shrink: 0; }
+    .row.active { color: var(--accent); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 700; }
+    .row.adhan-now { color: var(--text); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 700; }
 
-    .progress {
-      width: 100%;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(128, 128, 128, 0.28);
-      overflow: hidden;
-      margin-top: 3px;
-    }
-
-    .progress > div {
-      height: 100%;
-      width: 0%;
-      min-width: 0;
-      border-radius: 999px;
-      background: var(--accent);
-      transition: width 0.4s linear, background-color 0.4s linear;
-    }
-
-    .next-card.urgent .progress > div,
-    .next-card.critical .progress > div { background: var(--dynamic-alert); }
-
-    .edep-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      min-height: 0;
-      overflow: hidden;
-      padding: 8px 12px;
-      background: linear-gradient(180deg, var(--bg-card), var(--accent-soft));
-    }
-
-    .edep-calligraphy {
-      font-family: var(--script-font);
-      font-style: italic;
-      font-weight: 700;
-      font-size: clamp(1.68rem, 4.3vh, 2.35rem);
-      letter-spacing: 0.04em;
-      color: var(--accent);
-      text-shadow: var(--text-shadow);
-      line-height: 1.06;
-      white-space: nowrap;
-      text-align: center;
-      display: inline-block;
-      transform: skewX(-8deg);
-    }
-
-    .edep-body {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 12px;
-      min-height: 0;
-    }
-
-    .edep-sub {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: clamp(0.68rem, 1.5vh, 0.82rem);
-      color: var(--muted);
-      letter-spacing: 0.01em;
-      font-weight: 600;
-      text-align: center;
-      text-shadow: var(--text-shadow);
-      line-height: 1.28;
-      min-width: 0;
-    }
-
-    .edep-sub span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    .edep-seal {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 4px 10px;
-      border-left: 1px solid var(--border);
-      font-family: var(--arabic-font);
-      font-size: clamp(0.66rem, 1.38vh, 0.8rem);
-      line-height: 1.38;
-      color: var(--accent);
-      text-shadow: var(--text-shadow);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .quote-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      cursor: pointer;
-      padding: 8px 14px;
-      gap: 3px;
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    .quote-text {
-      font-size: clamp(0.92rem, 2.15vh, 1.1rem);
-      font-style: normal;
-      font-weight: 500;
-      line-height: 1.3;
-      text-shadow: var(--text-shadow);
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .quote-src {
-      font-size: clamp(0.74rem, 1.6vh, 0.86rem);
-      color: var(--muted);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    .times-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 0;
-      padding: 7px 12px 12px;
-    }
-
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 3px 10px;
-      border-radius: 7px;
-      border-left: 2px solid transparent;
-      font-size: clamp(0.95rem, 2.18vh, 1.12rem);
-      font-variant-numeric: tabular-nums;
-      text-shadow: var(--text-shadow);
-    }
-
-    .row.active {
-      color: var(--accent);
-      background: var(--accent-soft);
-      border-left-color: var(--accent);
-      font-weight: 700;
-    }
-
-    .row.adhan-now {
-      color: var(--text);
-      background: var(--accent-soft);
-      border-left-color: var(--accent);
-      font-weight: 700;
-    }
-
-    .ramadan-bar {
-      display: none;
-      margin-top: 2px;
-      padding-top: 3px;
-      border-top: 1px dashed var(--border);
-      justify-content: space-between;
-      font-size: clamp(0.75rem, 1.6vh, 0.86rem);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
+    .ramadan-bar { display: none; margin-top: 2px; padding-top: 3px; border-top: 1px dashed var(--border); justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: clamp(0.72rem, 1.5vh, 0.84rem); color: var(--accent); font-weight: 600; }
     body[data-ramadan="on"] .ramadan-bar { display: flex; }
 
-    .tomorrow {
-      width: 100%;
-      margin-top: 5px;
-      padding-top: 6px;
-      padding-bottom: 2px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-      font-size: clamp(0.76rem, 1.66vh, 0.88rem);
-      color: var(--muted);
-      font-weight: 500;
-      white-space: nowrap;
+    .tomorrow { width: 100%; margin-top: 4px; padding-top: 5px; border-top: 1px solid var(--border); display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; font-size: clamp(0.72rem, 1.58vh, 0.86rem); color: var(--muted); font-weight: 500; text-align: center; }
+
+    .page-card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 7px; min-height: 0; }
+    .page-card.tasbih-pulse { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-soft), 0 0 22px rgba(52, 211, 153, 0.28); }
+    .page-card.lap-flash { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 0 28px rgba(245, 158, 11, 0.35); }
+
+    .page-heading { font-size: 0.96rem; font-weight: 700; color: var(--accent); text-shadow: var(--text-shadow); }
+    .page-meta { font-size: 0.82rem; color: var(--muted); line-height: 1.3; text-shadow: var(--text-shadow); }
+
+    .schedule-card, .cuz-card { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+    .schedule-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .tracker-list { display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; }
+    .tracker-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--btn-bg); }
+    .tracker-label { font-size: clamp(0.84rem, 1.95vh, 0.98rem); font-weight: 600; color: var(--text); text-shadow: var(--text-shadow); }
+    .tracker-boxes { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    .check-box {
+      width: 27px; height: 27px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: transparent; color: #07120d; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+    .check-box:active { transform: scale(0.92); }
+    .check-box.checked { background: var(--accent); border-color: var(--accent); }
+    .check-box.checked::after { content: "✓"; font-size: 0.92rem; font-weight: 800; line-height: 1; }
+
+    .tracker-row[data-key="tesbihat"] .check-box.checked { background: #10b981; border-color: #10b981; }
+    .tracker-row[data-key="mevlevi"] .check-box.checked { background: #f59e0b; border-color: #f59e0b; }
+    .tracker-row[data-key="ucaylar"] .check-box.checked { background: #38bdf8; border-color: #38bdf8; }
+
+    .tracker-celebration {
+      display: none;
+      margin-top: auto;
+      padding: 10px 12px;
       text-align: center;
-    }
-
-    .page-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 7px;
-      min-height: 0;
-    }
-
-    .page-card.tasbih-pulse {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent-soft), 0 0 22px rgba(52, 211, 153, 0.28);
-    }
-
-    .page-card.lap-flash {
-      border-color: #f59e0b;
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 0 28px rgba(245, 158, 11, 0.35);
-    }
-
-    .page-heading {
-      font-size: 1rem;
+      font-family: var(--script-font);
+      font-style: italic;
+      font-size: clamp(1.32rem, 3.3vh, 1.75rem);
       font-weight: 700;
-      color: var(--accent);
-      text-shadow: var(--text-shadow);
+      letter-spacing: 0.03em;
+      color: #fde68a;
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.35), var(--text-shadow);
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.16), rgba(52, 211, 153, 0.06) 75%);
+      border: 1px solid rgba(251, 191, 36, 0.32);
     }
+    .tracker-celebration.show { display: block; }
 
-    .page-meta {
-      font-size: 0.84rem;
-      color: var(--muted);
-      line-height: 1.3;
-      text-shadow: var(--text-shadow);
+    @keyframes celebrationPop {
+      0% { opacity: 0; transform: translateY(6px) scale(0.96); }
+      60% { opacity: 1; transform: translateY(0) scale(1.03); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
+    .tracker-celebration.celebrate { animation: celebrationPop 0.65s ease-out; }
 
-    .summary-grid {
+    .tracker-progress-wrap { display: flex; flex-direction: column; gap: 5px; padding-top: 2px; }
+    .tracker-progress-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .tracker-bar { width: 100%; height: 9px; border-radius: 999px; background: rgba(128, 128, 128, 0.25); overflow: hidden; border: 1px solid var(--border); }
+    .tracker-bar > div { height: 100%; width: 0%; border-radius: 999px; background: #dc2626; transition: width 0.25s ease, background-color 0.25s ease; }
+
+    .tasbih-subbar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 2px; font-size: 0.78rem; color: var(--muted); }
+
+    .kaza-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .kaza-item { border: 1px solid var(--border); background: var(--btn-bg); border-radius: 12px; padding: 7px 4px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .kaza-name { font-size: 0.72rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .kaza-val { font-size: 1rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .kaza-actions { display: flex; gap: 4px; width: 100%; }
+    .kaza-actions button { flex: 1; height: 24px; border-radius: 7px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+
+    .cuz-note-input {
       width: 100%;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .summary-box {
-      padding: 8px 10px;
-      border-radius: 12px;
+      padding: 7px 10px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--btn-bg);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+      color: var(--text);
+      font-size: 0.82rem;
+      outline: none;
     }
+    .cuz-note-input:focus { border-color: var(--accent); }
 
-    .summary-box span { font-size: 0.74rem; color: var(--muted); }
-    .summary-box strong { font-size: 0.96rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .cuz-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; overflow-y: auto; padding-right: 2px; flex: 1; min-height: 0; }
+    .cuz-box { min-height: 40px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--btn-bg); color: var(--text); font-size: 0.84rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+    .cuz-box.checked { background: var(--accent); border-color: var(--accent); color: #07120d; }
 
-    .tasbih-count {
-      font-size: clamp(2.2rem, 6.4vh, 3.3rem);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.05;
-      text-shadow: var(--text-shadow);
-      transition: transform 0.14s ease, color 0.14s ease;
-    }
+    .tasbih-count { font-size: clamp(2.1rem, 6vh, 3.1rem); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; text-shadow: var(--text-shadow); transition: transform 0.14s ease, color 0.14s ease; }
+    .tasbih-count.pop { transform: scale(1.14); color: var(--accent); }
 
-    .tasbih-count.pop {
-      transform: scale(1.14);
-      color: var(--accent);
-    }
-
-    .tasbih-pad {
-      width: 100%;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr);
-      grid-template-rows: repeat(2, minmax(46px, 1fr));
-      gap: 7px;
-      align-items: stretch;
-    }
-
-    .tasbih-pad .chip,
-    .tasbih-pad .btn {
-      min-width: 0;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 6px;
-      font-size: 0.84rem;
-      border-radius: 12px;
-      transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-    }
-
+    .tasbih-pad { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(44px, 1fr)); gap: 7px; align-items: stretch; }
+    .tasbih-pad .chip, .tasbih-pad .btn { min-width: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 7px 6px; font-size: 0.82rem; border-radius: 12px; }
     .tasbih-target-33 { grid-column: 1; grid-row: 1; }
     .tasbih-target-99 { grid-column: 3; grid-row: 1; }
     .tasbih-target-free { grid-column: 1; grid-row: 2; }
     .tasbih-reset { grid-column: 3; grid-row: 2; }
+    .tasbih-btn-main { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; gap: 2px; font-size: 0.98rem !important; font-weight: 700 !important; border-color: var(--accent) !important; color: var(--accent) !important; background: linear-gradient(180deg, var(--btn-bg), var(--accent-soft)) !important; }
+    .tasbih-btn-main:active, .tasbih-btn-main.pressed { transform: scale(0.95); background: var(--accent) !important; color: #07120d !important; }
+    .tasbih-btn-main small { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
 
-    .tasbih-btn-main {
-      grid-column: 2;
-      grid-row: 1 / span 2;
-      flex-direction: column;
-      gap: 2px;
-      font-size: 1rem !important;
-      font-weight: 700 !important;
-      border-color: var(--accent) !important;
-      color: var(--accent) !important;
-      background: linear-gradient(180deg, var(--btn-bg), var(--accent-soft)) !important;
-    }
+    .dots { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 2px 0; }
+    .dot { width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--border); background: var(--btn-bg); color: var(--muted); font-size: 0.7rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .dot.active { background: var(--accent); border-color: var(--accent); color: #07120d; width: 30px; }
 
-    .tasbih-btn-main:active,
-    .tasbih-btn-main.pressed {
-      transform: scale(0.95);
-      background: var(--accent) !important;
-      color: #07120d !important;
-      border-color: var(--accent) !important;
-    }
-
-    .tasbih-btn-main:active small,
-    .tasbih-btn-main.pressed small {
-      color: #07120d;
-    }
-
-    .tasbih-btn-main small {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .note-input {
-      width: 100%;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--btn-bg);
-      color: var(--text);
-      padding: 9px 11px;
-      font-size: 0.88rem;
-      outline: none;
-    }
-
-    .dots {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 2px 0;
-    }
-
-    .dot {
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--btn-bg);
-      color: var(--muted);
-      font-size: 0.7rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: width 0.14s ease, background-color 0.14s ease, color 0.14s ease;
-    }
-
-    .dot.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #07120d;
-      width: 30px;
-    }
-
-    .footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: clamp(0.74rem, 1.65vh, 0.84rem);
-      color: var(--text);
-      font-weight: 500;
-      padding: 2px 4px 0;
-      text-shadow: var(--text-shadow);
-    }
-
-    #statusText,
-    #pageTwoCountdown {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      cursor: pointer;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
+    .footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 8px; font-size: clamp(0.72rem, 1.58vh, 0.84rem); color: var(--text); font-weight: 500; padding: 2px 4px 0; text-shadow: var(--text-shadow); }
+    #statusText, #pageTwoCountdown, #pageThreeSummary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; min-width: 0; flex: 1 1 140px; }
     .footer-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
-    .btn {
-      background: var(--btn-bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 5px 10px;
-      line-height: 1.1;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .btn { background: var(--btn-bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 5px 10px; line-height: 1.1; font-size: 0.74rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .file-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 7px 10px; border-radius: 10px; font-size: 0.82rem; }
+    .file-btn input[type="file"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 
-    .file-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      padding: 7px 10px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-    }
-
-    .file-btn input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.62);
-      display: none;
-      align-items: flex-end;
-      z-index: 50;
-    }
-
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62); display: none; align-items: flex-end; z-index: 50; }
     .modal-backdrop.open { display: flex; }
-
-    .modal {
-      width: 100%;
-      max-height: 86dvh;
-      overflow-y: auto;
-      background: var(--modal-bg);
-      border-top: 1px solid var(--border);
-      border-radius: 20px 20px 0 0;
-      padding: 15px 15px calc(env(safe-area-inset-bottom) + 18px);
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 1.06rem;
-    }
-
-    .quote-full-text {
-      font-size: 1.04rem;
-      font-style: normal;
-      line-height: 1.55;
-      color: var(--text);
-    }
-
+    .modal { width: 100%; max-height: 86dvh; overflow-y: auto; background: var(--modal-bg); border-top: 1px solid var(--border); border-radius: 20px 20px 0 0; padding: 15px 15px calc(env(safe-area-inset-bottom) + 18px); display: flex; flex-direction: column; gap: 11px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 1.06rem; }
+    .quote-full-text { font-size: 1.04rem; line-height: 1.55; color: var(--text); }
     .quote-full-src { font-size: 0.88rem; color: var(--muted); }
-
-    .setting-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-bottom: 9px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .setting-head-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
+    .setting-group { display: flex; flex-direction: column; gap: 6px; padding-bottom: 9px; border-bottom: 1px solid var(--border); }
+    .setting-head-row { display: flex; justify-content: space-between; align-items: center; }
     .setting-label { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
-
     .chip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .chip-row.two { grid-template-columns: repeat(2, 1fr); }
-
-    .chip {
-      padding: 7px 6px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--btn-bg);
-      color: var(--text);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
+    .chip { padding: 7px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer; }
     .chip.active { border-color: var(--accent); color: var(--accent); }
-
-    .slider-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-
+    .slider-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; font-size: 0.84rem; font-weight: 600; }
     input[type="range"] { width: 100%; accent-color: var(--accent); }
-
     .offset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-
-    .offset-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 8px;
+    .offset-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--btn-bg); font-size: 0.82rem; }
+    .stepper { display: flex; align-items: center; gap: 5px; }
+    .stepper button { width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 600; }
+    .backup-area {
+      width: 100%;
+      min-height: 68px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--btn-bg);
-      font-size: 0.82rem;
-    }
-
-    .stepper { display: flex; align-items: center; gap: 5px; }
-
-    .stepper button {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: transparent;
       color: var(--text);
-      cursor: pointer;
+      padding: 8px;
+      font-size: 0.76rem;
+      font-family: monospace;
+      resize: vertical;
+    }
+    .backup-status { font-size: 0.78rem; color: var(--accent); min-height: 16px; }
+
+    /* Android WebView dokunulmaz; Chrome / geniş ekranda toparlama */
+    @media (hover: hover) and (pointer: fine) {
+      body {
+        display: flex;
+        justify-content: center;
+        background: #060c09;
+      }
+
+      .pager {
+        width: min(100vw, 460px);
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+
+      .page-panel {
+        flex: 0 0 100%;
+        width: 100%;
+      }
+
+      .modal {
+        max-width: 460px;
+        margin: 0 auto;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        border-radius: 20px;
+      }
     }
 
-    .toggle-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.88rem;
-      font-weight: 600;
+    @media (max-width: 900px) and (orientation: landscape) {
+      .countdown { font-size: clamp(1.5rem, 7vh, 2.2rem); }
     }
   </style>
 </head>
@@ -997,6 +572,7 @@
       <div class="dots" role="tablist" aria-label="Sayfa göstergesi">
         <button class="dot active" data-page="1" type="button" aria-label="Sayfa 1">1</button>
         <button class="dot" data-page="2" type="button" aria-label="Sayfa 2">2</button>
+        <button class="dot" data-page="3" type="button" aria-label="Sayfa 3">3</button>
       </div>
 
       <footer class="footer">
@@ -1007,7 +583,7 @@
       </footer>
     </main>
 
-    <section class="page-two page-panel" id="pageTwo" aria-label="Tesbihat ve Gün Özeti">
+    <section class="page-two page-panel" id="pageTwo" aria-label="Tesbihat ve Günlük Ders Takibi">
       <header class="header">
         <button class="gear-btn" id="settingsBtnTwo" type="button" aria-label="Ayarlar" title="Ayarlar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1015,7 +591,7 @@
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
           </svg>
         </button>
-        <div class="date" id="pageTwoCity">Konya · Tesbihat &amp; Özet</div>
+        <div class="date" id="pageTwoCity">Konya · Tesbihat &amp; Ders Takibi</div>
       </header>
 
       <section class="card page-card" id="tasbihCard">
@@ -1032,44 +608,111 @@
           </button>
           <button class="btn tasbih-reset" id="tasbihResetBtn" type="button">Sıfırla</button>
         </div>
-      </section>
-
-      <section class="card page-card">
-        <div class="page-heading">Günün Vakit Özeti</div>
-        <div class="summary-grid">
-          <div class="summary-box">
-            <span>Gündüz Süresi</span>
-            <strong id="daylightSpan">-- sa -- dk</strong>
-          </div>
-          <div class="summary-box">
-            <span>İmsak–Akşam</span>
-            <strong id="fastingSpan">-- sa -- dk</strong>
-          </div>
-          <div class="summary-box">
-            <span>Ezan Penceresi</span>
-            <strong id="adhanWindowSpan">3 dk</strong>
-          </div>
-          <div class="summary-box">
-            <span>Son Senkron</span>
-            <strong id="syncClockSpan">--:--</strong>
-          </div>
+        <div class="tasbih-subbar">
+          <span id="tasbihTodayMeta">Toplam: 0 · Hedef: 33</span>
+          <button class="btn" id="tasbihUndoBtn" type="button">Geri Al (−1)</button>
         </div>
       </section>
 
-      <section class="card page-card">
-        <div class="page-heading">Kısa Hatırlatma / Niyet</div>
-        <input class="note-input" id="personalNoteInput" type="text" maxlength="120" placeholder="Kaza, okuma veya niyet notu..." />
+      <section class="card schedule-card" id="pageTwoSchedule" aria-label="Günlük Ders Takibi">
+        <div class="schedule-head">
+          <div class="page-heading">Günlük Ders Takibi</div>
+          <div class="footer-actions">
+            <button class="btn" id="undoTrackerResetBtn" type="button" style="display:none;">Geri Al</button>
+            <button class="btn" id="resetTrackerBtn" type="button">Sıfırla</button>
+          </div>
+        </div>
+        <div class="tracker-list" id="trackerList">
+          <div class="tracker-row" data-key="tesbihat">
+            <span class="tracker-label">Namaz Tesbihatları</span>
+            <div class="tracker-boxes">
+              <button class="check-box" type="button" data-group="tesbihat" data-idx="0" aria-pressed="false" aria-label="Tesbihat 1"></button>
+              <button class="check-box" type="button" data-group="tesbihat" data-idx="1" aria-pressed="false" aria-label="Tesbihat 2"></button>
+              <button class="check-box" type="button" data-group="tesbihat" data-idx="2" aria-pressed="false" aria-label="Tesbihat 3"></button>
+              <button class="check-box" type="button" data-group="tesbihat" data-idx="3" aria-pressed="false" aria-label="Tesbihat 4"></button>
+              <button class="check-box" type="button" data-group="tesbihat" data-idx="4" aria-pressed="false" aria-label="Tesbihat 5"></button>
+            </div>
+          </div>
+          <div class="tracker-row" data-key="mevlevi">
+            <span class="tracker-label">Günlük Mevlevi Dersi</span>
+            <div class="tracker-boxes">
+              <button class="check-box" type="button" data-group="mevlevi" data-idx="0" aria-pressed="false" aria-label="Günlük Mevlevi Dersi"></button>
+            </div>
+          </div>
+          <div class="tracker-row" data-key="ucaylar">
+            <span class="tracker-label">3 Aylar Dersi</span>
+            <div class="tracker-boxes">
+              <button class="check-box" type="button" data-group="ucaylar" data-idx="0" aria-pressed="false" aria-label="3 Aylar Dersi"></button>
+            </div>
+          </div>
+          <div class="tracker-celebration" id="trackerCelebration" aria-live="polite">
+            Allah kabul etsin
+          </div>
+        </div>
+        <div class="tracker-progress-wrap">
+          <div class="tracker-progress-top">
+            <span>Günlük Tamamlanma</span>
+            <span id="trackerProgressText">0 / 7</span>
+          </div>
+          <div class="tracker-bar"><div id="trackerProgressBar"></div></div>
+        </div>
       </section>
 
       <div class="dots" role="tablist" aria-label="Sayfa göstergesi">
         <button class="dot" data-page="1" type="button" aria-label="Sayfa 1">1</button>
         <button class="dot active" data-page="2" type="button" aria-label="Sayfa 2">2</button>
+        <button class="dot" data-page="3" type="button" aria-label="Sayfa 3">3</button>
       </div>
 
       <footer class="footer">
         <span id="pageTwoCountdown">Sıradaki: --:--:--</span>
         <div class="footer-actions">
           <button class="btn" id="pageOneBtn" type="button">Vakitler</button>
+        </div>
+      </footer>
+    </section>
+
+    <section class="page-three page-panel" id="pageThree" aria-label="Kaza Namazı ve Cüz Takibi">
+      <header class="header">
+        <button class="gear-btn" id="settingsBtnThree" type="button" aria-label="Ayarlar" title="Ayarlar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+        <div class="date">Kaza Namazı &amp; 30 Cüz Takibi</div>
+      </header>
+
+      <section class="card schedule-card" aria-label="Kaza Namazı Takibi">
+        <div class="schedule-head">
+          <div class="page-heading">Kaza Namazı Takibi</div>
+          <button class="btn" id="resetKazaBtn" type="button">Sıfırla</button>
+        </div>
+        <div class="kaza-grid" id="kazaGrid"></div>
+      </section>
+
+      <section class="card cuz-card" aria-label="30 Cüz Onay Penceresi">
+        <div class="schedule-head">
+          <div class="page-heading" id="cuzHeading">30 Cüz Takibi (0/30)</div>
+          <div class="footer-actions">
+            <button class="btn" id="allCuzBtn" type="button">Tümünü Tikle</button>
+            <button class="btn" id="resetCuzBtn" type="button">Temizle</button>
+          </div>
+        </div>
+        <input class="cuz-note-input" id="cuzNoteInput" type="text" maxlength="120" placeholder="Hafız / hatim notu (örn: 1. Hatim · 14. cüz tamam)" />
+        <div class="cuz-grid" id="cuzGrid"></div>
+      </section>
+
+      <div class="dots" role="tablist" aria-label="Sayfa göstergesi">
+        <button class="dot" data-page="1" type="button" aria-label="Sayfa 1">1</button>
+        <button class="dot" data-page="2" type="button" aria-label="Sayfa 2">2</button>
+        <button class="dot active" data-page="3" type="button" aria-label="Sayfa 3">3</button>
+      </div>
+
+      <footer class="footer">
+        <span id="pageThreeSummary">Kaza: 0 · Cüz: 0/30</span>
+        <div class="footer-actions">
+          <button class="btn" id="backToPageOneBtn" type="button">Vakitler</button>
         </div>
       </footer>
     </section>
@@ -1095,7 +738,6 @@
         <span id="modalVersionTitle">Ayarlar</span>
         <button class="btn" id="closeSettingsBtn" type="button">Kapat</button>
       </div>
-
       <div class="setting-group">
         <div class="setting-label">Şehir</div>
         <div class="chip-row" id="cityChips">
@@ -1107,7 +749,6 @@
           <button class="chip" data-city="Antalya" type="button">Antalya</button>
         </div>
       </div>
-
       <div class="setting-group">
         <div class="setting-label">Tema</div>
         <div class="chip-row" id="themeChips">
@@ -1116,7 +757,6 @@
           <button class="chip" data-theme="auto" type="button">Otomatik</button>
         </div>
       </div>
-
       <div class="setting-group">
         <div class="setting-label">Arka Plan Sahnesi</div>
         <div class="chip-row" id="bgChips">
@@ -1128,39 +768,25 @@
           <button class="chip" data-bg="silk" type="button">İpek</button>
         </div>
         <div class="chip-row two" style="margin-top:2px;">
-          <div class="btn file-btn">
-            <span>Özel Resim Seç</span>
-            <input type="file" id="customBgInput" accept="image/*" />
-          </div>
+          <div class="btn file-btn"><span>Özel Resim Seç</span><input type="file" id="customBgInput" accept="image/*" /></div>
           <button class="btn" id="clearCustomBgBtn" type="button">Resmi Sil</button>
         </div>
       </div>
-
       <div class="setting-group">
         <div class="setting-label">Buzlu Cam Yoğunluğu, Perde ve Bulanıklık</div>
         <div class="chip-row two" id="glassPresets">
           <button class="chip" data-glass="22" type="button">Net Cam (%22)</button>
           <button class="chip" data-glass="48" type="button">Buzlu Cam (%48)</button>
         </div>
-        <div class="slider-row">
-          <input type="range" id="glassSlider" min="5" max="85" step="5" value="36" />
-          <span id="glassVal">36%</span>
-        </div>
-        <div class="slider-row">
-          <input type="range" id="blurSlider" min="0" max="14" step="1" value="0" />
-          <span id="blurVal">0px</span>
-        </div>
-        <div class="slider-row">
-          <input type="range" id="veilSlider" min="0" max="75" step="5" value="18" />
-          <span id="veilVal">18%</span>
-        </div>
+        <div class="slider-row"><input type="range" id="glassSlider" min="5" max="85" step="5" value="36" /><span id="glassVal">36%</span></div>
+        <div class="slider-row"><input type="range" id="blurSlider" min="0" max="14" step="1" value="0" /><span id="blurVal">0px</span></div>
+        <div class="slider-row"><input type="range" id="veilSlider" min="0" max="75" step="5" value="18" /><span id="veilVal">18%</span></div>
         <div class="chip-row" id="tintChips">
           <button class="chip" data-tint="emerald" type="button">Zümrüt Ton</button>
           <button class="chip" data-tint="amber" type="button">Kehribar</button>
           <button class="chip" data-tint="none" type="button">Sade</button>
         </div>
       </div>
-
       <div class="setting-group">
         <div class="setting-label">Ezan Penceresi Süresi</div>
         <div class="chip-row" id="adhanChips">
@@ -1169,7 +795,6 @@
           <button class="chip" data-sec="180" type="button">3 dk</button>
         </div>
       </div>
-
       <div class="setting-group">
         <div class="setting-label">Alt Kutudaki Sözler</div>
         <div class="chip-row" id="quoteChips">
@@ -1178,70 +803,61 @@
           <button class="chip" data-mode="mesnevi" type="button">Mesnevî</button>
         </div>
       </div>
-
       <div class="setting-group">
-        <div class="toggle-row">
-          <span>Derviş Selamı (Sabah / Akşam)</span>
-          <button class="btn" id="greetingToggle" type="button">Açık</button>
-        </div>
+        <div class="toggle-row"><span>Derviş Selamı (Sabah / Akşam)</span><button class="btn" id="greetingToggle" type="button">Açık</button></div>
       </div>
-
       <div class="setting-group">
-        <div class="toggle-row">
-          <span>Ramazan Modu (İftar &amp; Oruç Süresi)</span>
-          <button class="btn" id="ramadanToggle" type="button">Kapalı</button>
-        </div>
+        <div class="toggle-row"><span>Ramazan Modu (İftar &amp; Oruç Süresi)</span><button class="btn" id="ramadanToggle" type="button">Kapalı</button></div>
       </div>
-
-      <div class="setting-group" style="border-bottom:none;padding-bottom:0;">
+      <div class="setting-group">
+        <div class="toggle-row"><span>Cihaz Bildirim İzni</span><button class="btn" id="notifPermBtn" type="button">İzin İste</button></div>
+      </div>
+      <div class="setting-group">
         <div class="setting-head-row">
-          <div class="setting-label" id="offsetLabel">Vakit Ofseti (Konya · Dakika)</div>
-          <button class="btn" id="resetOffsetsBtn" type="button">Sıfırla</button>
+          <div class="setting-label">Yedek Al / Geri Yükle (JSON)</div>
+          <div class="footer-actions">
+            <button class="btn" id="exportBackupBtn" type="button">Kopyala</button>
+            <button class="btn" id="importBackupBtn" type="button">Yükle</button>
+          </div>
         </div>
+        <textarea class="backup-area" id="backupArea" placeholder="Yedek metni burada görünür veya buraya yapıştırıp Yükle'ye basın"></textarea>
+        <div class="backup-status" id="backupStatus"></div>
+      </div>
+      <div class="setting-group" style="border-bottom:none;padding-bottom:0;">
+        <div class="setting-head-row"><div class="setting-label" id="offsetLabel">Vakit Ofseti (Konya · Dakika)</div><button class="btn" id="resetOffsetsBtn" type="button">Sıfırla</button></div>
         <div class="offset-grid" id="offsetGrid"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const APP_VERSION = "v1.6";
+    const APP_VERSION = "v1.9";
     const ALADHAN_METHOD = 13;
+    const AUTO_SYNC_INTERVAL_MS = 60 * 60 * 1000;
     const LEGACY_CACHE_KEY = "konya_vakitler_cache_v1";
     const CACHE_MAP_KEY = "konya_vakitler_cache_v2";
     const SETTINGS_KEY = "konya_vakitler_settings_v12";
     const CUSTOM_BG_KEY = "konya_custom_bg_v1";
     const TASBIH_KEY = "konya_tasbih_v1";
-    const NOTE_KEY = "konya_dervis_note_v1";
+    const TRACKER_KEY = "konya_ders_takip_v1";
+    const KAZA_KEY = "konya_kaza_namazi_v1";
+    const CUZ_KEY = "konya_cuz_takip_v1";
+    const CUZ_NOTE_KEY = "konya_cuz_note_v1";
     const ORDER = ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"];
-    const CITIES = {
-      Konya: "Konya",
-      Ankara: "Ankara",
-      Istanbul: "İstanbul",
-      Izmir: "İzmir",
-      Bursa: "Bursa",
-      Antalya: "Antalya"
-    };
+    const KAZA_PRAYERS = ["Sabah", "Öğle", "İkindi", "Akşam", "Yatsı"];
+    const CITIES = { Konya: "Konya", Ankara: "Ankara", Istanbul: "İstanbul", Izmir: "İzmir", Bursa: "Bursa", Antalya: "Antalya" };
     const HIJRI_MONTHS_TR = {
-      "Muharram": "Muharrem", "Safar": "Safer", "Rabi' al-awwal": "Rebiülevvel",
-      "Rabi' al-thani": "Rebiülahir", "Jumada al-awwal": "Cemaziyelevvel",
-      "Jumada al-thani": "Cemaziyelahir", "Rajab": "Recep", "Sha'ban": "Şaban",
-      "Ramadan": "Ramazan", "Shawwal": "Şevval", "Dhu al-Qi'dah": "Zilkade",
-      "Dhu al-Hijjah": "Zilhicce"
+      "Muharram": "Muharrem", "Safar": "Safer", "Rabi' al-awwal": "Rebiülevvel", "Rabi' al-thani": "Rebiülahir",
+      "Jumada al-awwal": "Cemaziyelevvel", "Jumada al-thani": "Cemaziyelahir", "Rajab": "Recep", "Sha'ban": "Şaban",
+      "Ramadan": "Ramazan", "Shawwal": "Şevval", "Dhu al-Qi'dah": "Zilkade", "Dhu al-Hijjah": "Zilhicce"
     };
     const FALLBACK_TODAY = {
       date: "Son senkron bekleniyor",
       times: { İmsak: "06:26", Güneş: "07:54", Öğle: "12:52", İkindi: "15:20", Akşam: "17:40", Yatsı: "19:02" },
-      tomorrow: { İmsak: "06:27", Güneş: "07:54" },
-      updatedAt: "",
-      lastSyncDate: ""
+      tomorrow: { İmsak: "06:27", Güneş: "07:54" }, updatedAt: "", lastSyncDate: ""
     };
     const ZERO_OFFSETS = { İmsak: 0, Güneş: 0, Öğle: 0, İkindi: 0, Akşam: 0, Yatsı: 0 };
-    const DEFAULT_SETTINGS = {
-      city: "Konya",
-      theme: "dark", bg: "emerald", tint: "emerald", glass: 36, blur: 0, veil: 18,
-      adhanSec: 180, ramadan: false, greeting: true, quoteMode: "mixed",
-      offsetsByCity: { Konya: { ...ZERO_OFFSETS } }
-    };
+    const DEFAULT_SETTINGS = { city: "Konya", theme: "dark", bg: "emerald", tint: "emerald", glass: 36, blur: 0, veil: 18, adhanSec: 180, ramadan: false, greeting: true, quoteMode: "mixed", offsetsByCity: { Konya: { ...ZERO_OFFSETS } } };
     const SCENE_STYLES = {
       emerald: "radial-gradient(circle at 22% 18%, rgba(52,211,153,0.34), transparent 52%), radial-gradient(circle at 82% 72%, rgba(16,185,129,0.22), transparent 58%), linear-gradient(165deg, #163328 0%, #0d1f18 52%, #070e0b 100%)",
       navy: "radial-gradient(circle at 76% 18%, rgba(251,191,36,0.22), transparent 44%), radial-gradient(circle at 25% 68%, rgba(59,130,246,0.24), transparent 58%), linear-gradient(165deg, #152a47 0%, #0c192b 55%, #060c14 100%)",
@@ -1266,10 +882,7 @@
 
     function buildYearlyPool(seeds, prefix) {
       const out = [];
-      for (let i = 0; i < 365; i++) {
-        const [text, src] = seeds[i % seeds.length];
-        out.push({ text, src: src === prefix ? prefix : `${src} · ${prefix}` });
-      }
+      for (let i = 0; i < 365; i++) { const [text, src] = seeds[i % seeds.length]; out.push({ text, src: src === prefix ? prefix : `${src} · ${prefix}` }); }
       return out;
     }
 
@@ -1293,14 +906,20 @@
     const pageTwoCityEl = document.getElementById("pageTwoCity");
     const tasbihCardEl = document.getElementById("tasbihCard");
     const tasbihIncBtnEl = document.getElementById("tasbihIncBtn");
+    const tasbihUndoBtnEl = document.getElementById("tasbihUndoBtn");
+    const tasbihTodayMetaEl = document.getElementById("tasbihTodayMeta");
     const tasbihCountEl = document.getElementById("tasbihCount");
     const tasbihGoalTextEl = document.getElementById("tasbihGoalText");
-    const daylightSpanEl = document.getElementById("daylightSpan");
-    const fastingSpanEl = document.getElementById("fastingSpan");
-    const adhanWindowSpanEl = document.getElementById("adhanWindowSpan");
-    const syncClockSpanEl = document.getElementById("syncClockSpan");
-    const personalNoteInputEl = document.getElementById("personalNoteInput");
+    const undoTrackerResetBtnEl = document.getElementById("undoTrackerResetBtn");
+    const trackerCelebrationEl = document.getElementById("trackerCelebration");
+    const trackerProgressTextEl = document.getElementById("trackerProgressText");
+    const trackerProgressBarEl = document.getElementById("trackerProgressBar");
     const pageTwoCountdownEl = document.getElementById("pageTwoCountdown");
+    const kazaGridEl = document.getElementById("kazaGrid");
+    const cuzNoteInputEl = document.getElementById("cuzNoteInput");
+    const cuzGridEl = document.getElementById("cuzGrid");
+    const cuzHeadingEl = document.getElementById("cuzHeading");
+    const pageThreeSummaryEl = document.getElementById("pageThreeSummary");
     const modalVersionTitleEl = document.getElementById("modalVersionTitle");
     const offsetLabelEl = document.getElementById("offsetLabel");
     const ramadanInfoEl = document.getElementById("ramadanInfo");
@@ -1313,6 +932,9 @@
     const modalEl = document.getElementById("settingsModal");
     const ramadanToggleEl = document.getElementById("ramadanToggle");
     const greetingToggleEl = document.getElementById("greetingToggle");
+    const notifPermBtnEl = document.getElementById("notifPermBtn");
+    const backupAreaEl = document.getElementById("backupArea");
+    const backupStatusEl = document.getElementById("backupStatus");
     const offsetGridEl = document.getElementById("offsetGrid");
     const glassSliderEl = document.getElementById("glassSlider");
     const blurSliderEl = document.getElementById("blurSlider");
@@ -1326,74 +948,46 @@
     let currentData = structuredClone(FALLBACK_TODAY);
     let settings = structuredClone(DEFAULT_SETTINGS);
     let tasbihState = { count: 0, target: 33 };
-    let tasbihPulseTimer = null;
-    let copyToastTimer = null;
-    let storageWarnTimer = null;
-    let tickTimer = null;
-    let rafId = null;
-    let activePage = 1;
-    let lastQuoteDayKey = "";
-    let lastAlertBucket = "";
-    let lastCountdownSignature = "";
-    let splashDismissed = false;
-    let fetchController = null;
-    let fetchGen = 0;
-    let lastAutoSyncAttemptDate = "";
-    let lastStatusMode = "cached";
-    let storageWarningActive = false;
+    let kazaState = { Sabah: 0, Öğle: 0, İkindi: 0, Akşam: 0, Yatsı: 0 };
+    let cuzState = Array(30).fill(false);
+    let cuzNote = "";
+    let trackerUndoSnapshot = null;
+    let trackerUndoTimer = null;
+    let prevTrackerDone = -1;
+    let tasbihPulseTimer = null, copyToastTimer = null, storageWarnTimer = null, tickTimer = null, rafId = null;
+    let activePage = 1, lastQuoteDayKey = "", lastAlertBucket = "", lastCountdownSignature = "";
+    let splashDismissed = false, fetchController = null, fetchGen = 0, lastAutoSyncAttemptDate = "", lastSyncSuccessMs = 0, lastStatusMode = "cached", storageWarningActive = false;
 
     function showStorageWarning() {
       storageWarningActive = true;
       statusEl.textContent = `${getCityLabel()} · Hafıza dolu`;
       clearTimeout(storageWarnTimer);
-      storageWarnTimer = setTimeout(() => {
-        storageWarningActive = false;
-        updateStatusLabel(lastStatusMode);
-      }, 3200);
+      storageWarnTimer = setTimeout(() => { storageWarningActive = false; updateStatusLabel(lastStatusMode); }, 3200);
     }
 
-    function safeStorageSet(key, value) {
-      try {
-        localStorage.setItem(key, value);
-        return true;
-      } catch (_) {
-        showStorageWarning();
-        return false;
-      }
-    }
-
-    function safeStorageRemove(key) {
-      try { localStorage.removeItem(key); } catch (_) {}
-    }
+    function safeStorageSet(key, value) { try { localStorage.setItem(key, value); return true; } catch (_) { showStorageWarning(); return false; } }
+    function safeStorageRemove(key) { try { localStorage.removeItem(key); } catch (_) {} }
 
     function getLocalIsoDate(date = new Date()) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     }
 
     function formatAladhanDate(date = new Date()) {
-      const d = String(date.getDate()).padStart(2, "0");
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const y = date.getFullYear();
-      return `${d}-${m}-${y}`;
+      return `${String(date.getDate()).padStart(2, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${date.getFullYear()}`;
     }
 
     function sanitizeClock(val, fallback) {
       if (typeof val !== "string") return fallback;
       const match = val.trim().match(/^(\d{1,2}):(\d{2})/);
       if (!match) return fallback;
-      const h = Number(match[1]);
-      const m = Number(match[2]);
+      const h = Number(match[1]), m = Number(match[2]);
       if (h < 0 || h > 23 || m < 0 || m > 59) return fallback;
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
     function dismissSplash() {
       if (splashDismissed || !splashEl) return;
-      splashDismissed = true;
-      splashEl.classList.add("hide");
+      splashDismissed = true; splashEl.classList.add("hide");
       setTimeout(() => { splashEl.remove(); }, 460);
     }
 
@@ -1402,41 +996,24 @@
 
     function loadTasbih() {
       try {
-        const raw = localStorage.getItem(TASBIH_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          tasbihState = {
-            count: Math.max(0, Number(parsed.count) || 0),
-            target: [33, 99, 0].includes(Number(parsed.target)) ? Number(parsed.target) : 33
-          };
-        }
+        const parsed = JSON.parse(localStorage.getItem(TASBIH_KEY) || "null");
+        if (parsed) tasbihState = { count: Math.max(0, Number(parsed.count) || 0), target: [33, 99, 0].includes(Number(parsed.target)) ? Number(parsed.target) : 33 };
       } catch (_) {}
     }
 
     function saveTasbih() { safeStorageSet(TASBIH_KEY, JSON.stringify(tasbihState)); }
 
-    function loadNote() {
-      try { personalNoteInputEl.value = localStorage.getItem(NOTE_KEY) || ""; } catch (_) {}
-    }
-
-    function saveNote() { safeStorageSet(NOTE_KEY, personalNoteInputEl.value.trim()); }
-
     function triggerTasbihFeedback(completedLap) {
       clearTimeout(tasbihPulseTimer);
       tasbihCardEl.classList.remove("tasbih-pulse", "lap-flash");
-      tasbihCountEl.classList.remove("pop");
-      tasbihIncBtnEl.classList.remove("pressed");
+      tasbihCountEl.classList.remove("pop"); tasbihIncBtnEl.classList.remove("pressed");
       void tasbihCardEl.offsetWidth;
       tasbihCardEl.classList.add(completedLap ? "lap-flash" : "tasbih-pulse");
-      tasbihCountEl.classList.add("pop");
-      tasbihIncBtnEl.classList.add("pressed");
-      try {
-        if (navigator.vibrate) navigator.vibrate(completedLap ? [28, 35, 28] : 14);
-      } catch (_) {}
+      tasbihCountEl.classList.add("pop"); tasbihIncBtnEl.classList.add("pressed");
+      try { if (navigator.vibrate) navigator.vibrate(completedLap ? [28, 35, 28] : 14); } catch (_) {}
       tasbihPulseTimer = setTimeout(() => {
         tasbihCardEl.classList.remove("tasbih-pulse", "lap-flash");
-        tasbihCountEl.classList.remove("pop");
-        tasbihIncBtnEl.classList.remove("pressed");
+        tasbihCountEl.classList.remove("pop"); tasbihIncBtnEl.classList.remove("pressed");
       }, completedLap ? 420 : 180);
     }
 
@@ -1446,129 +1023,35 @@
         const lap = Math.floor(tasbihState.count / tasbihState.target);
         const rem = tasbihState.count % tasbihState.target;
         tasbihGoalTextEl.textContent = `Tur: ${lap} · Kalan: ${rem}/${tasbihState.target}`;
+        tasbihTodayMetaEl.textContent = `Toplam: ${tasbihState.count} · Hedef: ${tasbihState.target}`;
       } else {
         tasbihGoalTextEl.textContent = "Serbest sayım";
+        tasbihTodayMetaEl.textContent = `Toplam: ${tasbihState.count} · Hedef: Serbest`;
       }
-      document.querySelectorAll("#tasbihPad .chip[data-target]").forEach((el) => {
-        el.classList.toggle("active", Number(el.dataset.target) === tasbihState.target);
-      });
+      document.querySelectorAll("#tasbihPad .chip[data-target]").forEach((el) => el.classList.toggle("active", Number(el.dataset.target) === tasbihState.target));
     }
 
-    function syncDots(page) {
-      activePage = page === 2 ? 2 : 1;
-      document.body.dataset.page = String(activePage);
-      document.querySelectorAll(".dots .dot").forEach((dot) => {
-        dot.classList.toggle("active", Number(dot.dataset.page) === activePage);
-      });
-    }
+    const EMPTY_TRACKER = () => ({ date: getLocalIsoDate(), tesbihat: [false, false, false, false, false], mevlevi: [false], ucaylar: [false] });
+    let trackerState = EMPTY_TRACKER();
 
-    function updateDotsFromScroll() {
-      const w = pagerEl.clientWidth || 1;
-      const ratio = pagerEl.scrollLeft / w;
-      const nextPage = ratio >= 0.5 ? 2 : 1;
-      if (nextPage !== activePage) syncDots(nextPage);
-    }
-
-    function setPage(page) {
-      const targetPage = page === 2 ? 2 : 1;
-      syncDots(targetPage);
-      pagerEl.scrollTo({ left: (targetPage - 1) * pagerEl.clientWidth, behavior: "smooth" });
-    }
-
-    function ensureRowsMounted() {
-      if (Object.keys(rowCache).length === ORDER.length) return;
-      rowsEl.innerHTML = "";
-      ORDER.forEach((name) => {
-        const row = document.createElement("div");
-        row.className = "row";
-        const label = document.createElement("span");
-        const val = document.createElement("span");
-        row.append(label, val);
-        rowsEl.appendChild(row);
-        rowCache[name] = { row, label, val };
-      });
-    }
-
-    function normalizeCityData(raw) {
-      const times = {};
-      ORDER.forEach((n) => {
-        times[n] = sanitizeClock(raw?.times?.[n], FALLBACK_TODAY.times[n]);
-      });
-      return {
-        date: typeof raw?.date === "string" && raw.date.trim() ? raw.date : FALLBACK_TODAY.date,
-        times,
-        tomorrow: {
-          İmsak: sanitizeClock(raw?.tomorrow?.İmsak, FALLBACK_TODAY.tomorrow.İmsak),
-          Güneş: sanitizeClock(raw?.tomorrow?.Güneş, FALLBACK_TODAY.tomorrow.Güneş)
-        },
-        updatedAt: typeof raw?.updatedAt === "string" ? raw.updatedAt : "",
-        lastSyncDate: typeof raw?.lastSyncDate === "string" ? raw.lastSyncDate : ""
-      };
-    }
-
-    function loadCache() {
+    function loadTracker() {
+      const today = getLocalIsoDate();
       try {
-        const rawMap = localStorage.getItem(CACHE_MAP_KEY);
-        if (rawMap) cacheMap = JSON.parse(rawMap) || {};
-      } catch (_) { cacheMap = {}; }
-
-      if (!cacheMap.Konya) {
-        try {
-          const legacyRaw = localStorage.getItem(LEGACY_CACHE_KEY);
-          if (legacyRaw) cacheMap.Konya = normalizeCityData(JSON.parse(legacyRaw));
-        } catch (_) {}
-      }
-      currentData = normalizeCityData(cacheMap[settings.city]);
-    }
-
-    function saveCityCache(cityKey, data) {
-      cacheMap[cityKey] = normalizeCityData(data);
-      safeStorageSet(CACHE_MAP_KEY, JSON.stringify(cacheMap));
-    }
-
-    function loadSettings() {
-      try {
-        const raw = localStorage.getItem(SETTINGS_KEY);
-        if (raw) {
-          const p = JSON.parse(raw);
-          const city = CITIES[p.city] ? p.city : "Konya";
-          const offsetsByCity = { ...(p.offsetsByCity || {}) };
-          if (p.offsets && !offsetsByCity.Konya) offsetsByCity.Konya = { ...ZERO_OFFSETS, ...p.offsets };
-          settings = {
-            ...DEFAULT_SETTINGS, ...p, city,
-            adhanSec: [60, 120, 180].includes(Number(p.adhanSec)) ? Number(p.adhanSec) : 180,
-            offsetsByCity
+        const parsed = JSON.parse(localStorage.getItem(TRACKER_KEY) || "null");
+        if (parsed && parsed.date === today) {
+          trackerState = {
+            date: today,
+            tesbihat: Array.from({ length: 5 }, (_, i) => Boolean(parsed.tesbihat?.[i])),
+            mevlevi: [Boolean(parsed.mevlevi?.[0])],
+            ucaylar: [Boolean(parsed.ucaylar?.[0])]
           };
+          return;
         }
       } catch (_) {}
+      trackerState = EMPTY_TRACKER(); saveTracker();
     }
 
-    function saveSettings() { safeStorageSet(SETTINGS_KEY, JSON.stringify(settings)); }
-
-    function parseMinutes(hhmm) {
-      const safe = sanitizeClock(hhmm, "00:00");
-      const [h, m] = safe.split(":").map(Number);
-      return h * 60 + m;
-    }
-
-    function formatOffsetMinutes(hhmm, offsetMin) {
-      const total = (((parseMinutes(hhmm) + offsetMin) % 1440) + 1440) % 1440;
-      return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-    }
-
-    function getEffectiveTimes() {
-      const offsets = getCityOffsets();
-      const out = {};
-      ORDER.forEach((n) => { out[n] = formatOffsetMinutes(currentData.times[n] || FALLBACK_TODAY.times[n], offsets[n] || 0); });
-      return out;
-    }
-
-    function getDervisGreeting(nowMin, times) {
-      if (nowMin >= parseMinutes(times.İmsak) && nowMin < parseMinutes(times.Öğle)) return "Hayırlı sabahlar Dervişan";
-      if (nowMin >= parseMinutes(times.Akşam) && nowMin < parseMinutes(times.Yatsı)) return "Hayırlı akşamlar Dervişan";
-      if (nowMin >= parseMinutes(times.Yatsı) || nowMin < parseMinutes(times.İmsak)) return "Hayırlı geceler Dervişan";
-      return "Hayırlı günler Dervişan";
-    }
+    function saveTracker() { safeStorageSet(TRACKER_KEY, JSON.stringify(trackerState)); }
 
     function blendHexColor(hexA, hexB, t) {
       const clamped = Math.min(1, Math.max(0, t));
@@ -1577,96 +1060,211 @@
       return `rgb(${Math.round(a[0] + (b[0] - a[0]) * clamped)}, ${Math.round(a[1] + (b[1] - a[1]) * clamped)}, ${Math.round(a[2] + (b[2] - a[2]) * clamped)})`;
     }
 
-    function getActiveAdhanPrayer(nowSec, times) {
-      const windowSec = Number(settings.adhanSec) || 180;
-      for (let i = 0; i < ORDER.length; i++) {
-        const name = ORDER[i];
-        const delta = nowSec - parseMinutes(times[name]) * 60;
-        if (delta >= 0 && delta <= windowSec) return name;
+    function renderTracker() {
+      let done = 0;
+      document.querySelectorAll("#trackerList .check-box").forEach((btn) => {
+        const group = btn.dataset.group, idx = Number(btn.dataset.idx);
+        const isChecked = Boolean(trackerState[group]?.[idx]);
+        if (isChecked) done += 1;
+        btn.classList.toggle("checked", isChecked);
+        btn.setAttribute("aria-pressed", String(isChecked));
+      });
+      const ratio = done / 7;
+      const color = done === 7
+        ? "#16a34a"
+        : (ratio <= 0.5 ? blendHexColor("#dc2626", "#f59e0b", ratio / 0.5) : blendHexColor("#f59e0b", "#16a34a", (ratio - 0.5) / 0.5));
+      trackerProgressTextEl.textContent = `${done} / 7`;
+      trackerProgressBarEl.style.width = `${(ratio * 100).toFixed(1)}%`;
+      trackerProgressBarEl.style.backgroundColor = color;
+      undoTrackerResetBtnEl.style.display = trackerUndoSnapshot ? "inline-block" : "none";
+
+      const justCompleted = prevTrackerDone >= 0 && prevTrackerDone < 7 && done === 7;
+      prevTrackerDone = done;
+      trackerCelebrationEl.classList.toggle("show", done === 7);
+      if (justCompleted) {
+        trackerCelebrationEl.classList.remove("celebrate");
+        void trackerCelebrationEl.offsetWidth;
+        trackerCelebrationEl.classList.add("celebrate");
       }
-      return null;
     }
 
+    function loadKazaAndCuz() {
+      try { const kp = JSON.parse(localStorage.getItem(KAZA_KEY) || "null"); if (kp) KAZA_PRAYERS.forEach((p) => { kazaState[p] = Math.max(0, Number(kp[p]) || 0); }); } catch (_) {}
+      try { const cp = JSON.parse(localStorage.getItem(CUZ_KEY) || "null"); if (Array.isArray(cp)) cuzState = Array.from({ length: 30 }, (_, i) => Boolean(cp[i])); } catch (_) {}
+      try { cuzNote = localStorage.getItem(CUZ_NOTE_KEY) || ""; } catch (_) { cuzNote = ""; }
+    }
+
+    function saveKaza() { safeStorageSet(KAZA_KEY, JSON.stringify(kazaState)); }
+    function saveCuz() { safeStorageSet(CUZ_KEY, JSON.stringify(cuzState)); }
+    function saveCuzNote() { safeStorageSet(CUZ_NOTE_KEY, cuzNote); }
+
+    function renderKazaAndCuz() {
+      kazaGridEl.innerHTML = KAZA_PRAYERS.map((p) => `<div class="kaza-item"><span class="kaza-name">${p}</span><span class="kaza-val">${kazaState[p]}</span><div class="kaza-actions"><button type="button" data-kaza="${p}" data-delta="-1">−</button><button type="button" data-kaza="${p}" data-delta="1">+</button></div></div>`).join("");
+      cuzNoteInputEl.value = cuzNote;
+      cuzGridEl.innerHTML = Array.from({ length: 30 }, (_, i) => `<button type="button" class="cuz-box ${cuzState[i] ? "checked" : ""}" data-cuz="${i}" aria-pressed="${cuzState[i]}">${i + 1}${cuzState[i] ? " ✓" : ""}</button>`).join("");
+      const cuzDone = cuzState.filter(Boolean).length;
+      const kazaTotal = KAZA_PRAYERS.reduce((sum, p) => sum + (kazaState[p] || 0), 0);
+      cuzHeadingEl.textContent = `30 Cüz Takibi (${cuzDone}/30)`;
+      pageThreeSummaryEl.textContent = `Kaza: ${kazaTotal} · Cüz: ${cuzDone}/30`;
+    }
+
+    function syncNotifPermLabel() {
+      if (!("Notification" in window)) { notifPermBtnEl.textContent = "Desteklenmiyor"; return; }
+      if (Notification.permission === "granted") notifPermBtnEl.textContent = "Açık";
+      else if (Notification.permission === "denied") notifPermBtnEl.textContent = "Engelli";
+      else notifPermBtnEl.textContent = "İzin İste";
+    }
+
+    function buildBackupPayload() {
+      return JSON.stringify({
+        version: APP_VERSION,
+        tasbih: tasbihState,
+        tracker: trackerState,
+        kaza: kazaState,
+        cuz: cuzState,
+        cuzNote
+      });
+    }
+
+    function applyBackupPayload(rawText) {
+      const parsed = JSON.parse(rawText);
+      if (parsed.tasbih) {
+        tasbihState = {
+          count: Math.max(0, Number(parsed.tasbih.count) || 0),
+          target: [33, 99, 0].includes(Number(parsed.tasbih.target)) ? Number(parsed.tasbih.target) : 33
+        };
+        saveTasbih();
+      }
+      if (parsed.tracker) {
+        trackerState = {
+          date: getLocalIsoDate(),
+          tesbihat: Array.from({ length: 5 }, (_, i) => Boolean(parsed.tracker.tesbihat?.[i])),
+          mevlevi: [Boolean(parsed.tracker.mevlevi?.[0])],
+          ucaylar: [Boolean(parsed.tracker.ucaylar?.[0])]
+        };
+        saveTracker();
+      }
+      if (parsed.kaza) {
+        KAZA_PRAYERS.forEach((p) => { kazaState[p] = Math.max(0, Number(parsed.kaza[p]) || 0); });
+        saveKaza();
+      }
+      if (Array.isArray(parsed.cuz)) {
+        cuzState = Array.from({ length: 30 }, (_, i) => Boolean(parsed.cuz[i]));
+        saveCuz();
+      }
+      if (typeof parsed.cuzNote === "string") {
+        cuzNote = parsed.cuzNote.slice(0, 120);
+        saveCuzNote();
+      }
+      prevTrackerDone = -1;
+      renderTasbih(); renderTracker(); renderKazaAndCuz();
+    }
+
+    function syncDots(page) {
+      activePage = [1, 2, 3].includes(page) ? page : 1;
+      document.body.dataset.page = String(activePage);
+      document.querySelectorAll(".dots .dot").forEach((dot) => dot.classList.toggle("active", Number(dot.dataset.page) === activePage));
+    }
+
+    function updateDotsFromScroll() {
+      const w = pagerEl.clientWidth || 1;
+      const nextPage = Math.min(3, Math.max(1, Math.round(pagerEl.scrollLeft / w) + 1));
+      if (nextPage !== activePage) syncDots(nextPage);
+    }
+
+    function setPage(page) {
+      const targetPage = [1, 2, 3].includes(page) ? page : 1;
+      syncDots(targetPage);
+      pagerEl.scrollTo({ left: (targetPage - 1) * pagerEl.clientWidth, behavior: "smooth" });
+    }
+
+    function ensureRowsMounted() {
+      if (Object.keys(rowCache).length === ORDER.length) return;
+      rowsEl.innerHTML = "";
+      ORDER.forEach((name) => {
+        const row = document.createElement("div"); row.className = "row";
+        const label = document.createElement("span"); const val = document.createElement("span");
+        row.append(label, val); rowsEl.appendChild(row); rowCache[name] = { row, label, val };
+      });
+    }
+
+    function normalizeCityData(raw) {
+      const times = {};
+      ORDER.forEach((n) => { times[n] = sanitizeClock(raw?.times?.[n], FALLBACK_TODAY.times[n]); });
+      return {
+        date: typeof raw?.date === "string" && raw.date.trim() ? raw.date : FALLBACK_TODAY.date, times,
+        tomorrow: { İmsak: sanitizeClock(raw?.tomorrow?.İmsak, FALLBACK_TODAY.tomorrow.İmsak), Güneş: sanitizeClock(raw?.tomorrow?.Güneş, FALLBACK_TODAY.tomorrow.Güneş) },
+        updatedAt: typeof raw?.updatedAt === "string" ? raw.updatedAt : "", lastSyncDate: typeof raw?.lastSyncDate === "string" ? raw.lastSyncDate : ""
+      };
+    }
+
+    function loadCache() {
+      try { const rawMap = localStorage.getItem(CACHE_MAP_KEY); if (rawMap) cacheMap = JSON.parse(rawMap) || {}; } catch (_) { cacheMap = {}; }
+      if (!cacheMap.Konya) { try { const legacyRaw = localStorage.getItem(LEGACY_CACHE_KEY); if (legacyRaw) cacheMap.Konya = normalizeCityData(JSON.parse(legacyRaw)); } catch (_) {} }
+      currentData = normalizeCityData(cacheMap[settings.city]);
+    }
+
+    function saveCityCache(cityKey, data) { cacheMap[cityKey] = normalizeCityData(data); safeStorageSet(CACHE_MAP_KEY, JSON.stringify(cacheMap)); }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (raw) {
+          const p = JSON.parse(raw); const city = CITIES[p.city] ? p.city : "Konya";
+          const offsetsByCity = { ...(p.offsetsByCity || {}) };
+          if (p.offsets && !offsetsByCity.Konya) offsetsByCity.Konya = { ...ZERO_OFFSETS, ...p.offsets };
+          settings = { ...DEFAULT_SETTINGS, ...p, city, adhanSec: [60, 120, 180].includes(Number(p.adhanSec)) ? Number(p.adhanSec) : 180, offsetsByCity };
+        }
+      } catch (_) {}
+    }
+
+    function saveSettings() { safeStorageSet(SETTINGS_KEY, JSON.stringify(settings)); }
+    function parseMinutes(hhmm) { const [h, m] = sanitizeClock(hhmm, "00:00").split(":").map(Number); return h * 60 + m; }
+    function formatOffsetMinutes(hhmm, offsetMin) { const total = (((parseMinutes(hhmm) + offsetMin) % 1440) + 1440) % 1440; return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`; }
+    function getEffectiveTimes() { const offsets = getCityOffsets(); const out = {}; ORDER.forEach((n) => { out[n] = formatOffsetMinutes(currentData.times[n] || FALLBACK_TODAY.times[n], offsets[n] || 0); }); return out; }
+    function getDervisGreeting(nowMin, times) {
+      if (nowMin >= parseMinutes(times.İmsak) && nowMin < parseMinutes(times.Öğle)) return "Hayırlı sabahlar Dervişan";
+      if (nowMin >= parseMinutes(times.Akşam) && nowMin < parseMinutes(times.Yatsı)) return "Hayırlı akşamlar Dervişan";
+      if (nowMin >= parseMinutes(times.Yatsı) || nowMin < parseMinutes(times.İmsak)) return "Hayırlı geceler Dervişan";
+      return "Hayırlı günler Dervişan";
+    }
+    function getActiveAdhanPrayer(nowSec, times) { const w = Number(settings.adhanSec) || 180; for (let i = 0; i < ORDER.length; i++) { const d = nowSec - parseMinutes(times[ORDER[i]]) * 60; if (d >= 0 && d <= w) return ORDER[i]; } return null; }
     function getProgressPercent(nowSec, times, nextIndex, targetSec) {
       const yatsiSec = parseMinutes(times.Yatsı) * 60;
-      let startSec;
-      if (nextIndex === -1) {
-        startSec = yatsiSec;
-      } else if (nextIndex === 0) {
-        startSec = nowSec >= yatsiSec ? yatsiSec : yatsiSec - 86400;
-      } else {
-        startSec = parseMinutes(times[ORDER[nextIndex - 1]]) * 60;
-      }
+      let startSec = nextIndex === -1 ? yatsiSec : (nextIndex === 0 ? (nowSec >= yatsiSec ? yatsiSec : yatsiSec - 86400) : parseMinutes(times[ORDER[nextIndex - 1]]) * 60);
       if (startSec >= targetSec) startSec = targetSec - 3600;
-      const span = Math.max(1, targetSec - startSec);
-      return Math.min(100, Math.max(0, ((nowSec - startSec) / span) * 100));
+      return Math.min(100, Math.max(0, ((nowSec - startSec) / Math.max(1, targetSec - startSec)) * 100));
     }
-
-    function getDayOfYearLocal(now) {
-      const startUtc = Date.UTC(now.getFullYear(), 0, 1);
-      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-      return Math.floor((todayUtc - startUtc) / 86400000);
-    }
-
+    function getDayOfYearLocal(now) { return Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 1)) / 86400000); }
     function renderDailyQuote(force = false) {
-      const now = new Date();
-      const idx = getDayOfYearLocal(now) % 365;
-      const key = `${now.getFullYear()}-${idx}-${settings.quoteMode}`;
-      if (!force && key === lastQuoteDayKey) return;
-      lastQuoteDayKey = key;
-      const item = settings.quoteMode === "hadith" ? HADITH_365[idx]
-        : settings.quoteMode === "mesnevi" ? MESNEVI_365[idx]
-        : (idx % 2 === 0 ? HADITH_365[idx] : MESNEVI_365[idx]);
-      quoteTextEl.textContent = item.text;
-      quoteSrcEl.textContent = item.src;
+      const now = new Date(), idx = getDayOfYearLocal(now) % 365, key = `${now.getFullYear()}-${idx}-${settings.quoteMode}`;
+      if (!force && key === lastQuoteDayKey) return; lastQuoteDayKey = key;
+      const item = settings.quoteMode === "hadith" ? HADITH_365[idx] : settings.quoteMode === "mesnevi" ? MESNEVI_365[idx] : (idx % 2 === 0 ? HADITH_365[idx] : MESNEVI_365[idx]);
+      quoteTextEl.textContent = item.text; quoteSrcEl.textContent = item.src;
     }
 
     function applyTheme() {
       let activeTheme = settings.theme;
-      if (activeTheme === "auto") {
-        const hour = new Date().getHours();
-        activeTheme = hour >= 7 && hour < 18 ? "light" : "dark";
-      }
-      document.body.dataset.theme = activeTheme;
-      document.body.dataset.bg = settings.bg;
-      document.body.dataset.tint = settings.tint;
-      document.body.dataset.ramadan = settings.ramadan ? "on" : "off";
-      document.body.dataset.greeting = settings.greeting ? "on" : "off";
-
-      let customBg = "";
-      try { customBg = localStorage.getItem(CUSTOM_BG_KEY) || ""; } catch (_) {}
+      if (activeTheme === "auto") { const hour = new Date().getHours(); activeTheme = hour >= 7 && hour < 18 ? "light" : "dark"; }
+      document.body.dataset.theme = activeTheme; document.body.dataset.bg = settings.bg; document.body.dataset.tint = settings.tint;
+      document.body.dataset.ramadan = settings.ramadan ? "on" : "off"; document.body.dataset.greeting = settings.greeting ? "on" : "off";
+      let customBg = ""; try { customBg = localStorage.getItem(CUSTOM_BG_KEY) || ""; } catch (_) {}
       const isCustom = settings.bg === "custom" && Boolean(customBg);
-      if (isCustom) {
-        bgLayerEl.style.backgroundImage = `url("${customBg.replace(/"/g, "%22")}")`;
-      } else {
-        bgLayerEl.style.backgroundImage = SCENE_STYLES[settings.bg] || SCENE_STYLES.emerald;
-      }
-
-      const rawGlass = Number(settings.glass) / 100;
-      const customGlassScale = isCustom ? 0.52 : 1;
-      const glassAlpha = activeTheme === "light"
-        ? Math.min(0.88, Math.max(isCustom ? 0.22 : 0.45, (rawGlass + 0.16) * customGlassScale))
-        : Math.min(0.85, Math.max(0.05, rawGlass * customGlassScale));
+      bgLayerEl.style.backgroundImage = isCustom ? `url("${customBg.replace(/"/g, "%22")}")` : (SCENE_STYLES[settings.bg] || SCENE_STYLES.emerald);
+      const rawGlass = Number(settings.glass) / 100, customGlassScale = isCustom ? 0.52 : 1;
+      const glassAlpha = activeTheme === "light" ? Math.min(0.88, Math.max(isCustom ? 0.22 : 0.45, (rawGlass + 0.16) * customGlassScale)) : Math.min(0.85, Math.max(0.05, rawGlass * customGlassScale));
       const rawVeil = Number(settings.veil) / 100;
-      const veilAlpha = activeTheme === "light"
-        ? Math.min(0.75, Math.max(0.14, (rawVeil + 0.08) * (isCustom ? 0.65 : 1)))
-        : Math.min(0.75, Math.max(0, rawVeil * (isCustom ? 0.55 : 1)));
-
+      const veilAlpha = activeTheme === "light" ? Math.min(0.75, Math.max(0.14, (rawVeil + 0.08) * (isCustom ? 0.65 : 1))) : Math.min(0.75, Math.max(0, rawVeil * (isCustom ? 0.55 : 1)));
       const glassBlurPx = isCustom ? Math.min(4, Math.max(0, Math.round(settings.blur * 0.4))) : Math.max(4, Math.round(settings.blur * 3 + 8));
-
       document.documentElement.style.setProperty("--glass-alpha", glassAlpha.toFixed(2));
       document.documentElement.style.setProperty("--glass-blur", `${glassBlurPx}px`);
       document.documentElement.style.setProperty("--bg-blur", `${isCustom ? Math.min(3, settings.blur) : settings.blur}px`);
       bgVeilEl.style.background = activeTheme === "light" ? `rgba(244, 249, 246, ${veilAlpha.toFixed(2)})` : `rgba(8, 16, 12, ${veilAlpha.toFixed(2)})`;
-
       glassSliderEl.value = settings.glass; blurSliderEl.value = settings.blur; veilSliderEl.value = settings.veil;
       glassValEl.textContent = `${settings.glass}%`; blurValEl.textContent = `${settings.blur}px`; veilValEl.textContent = `${settings.veil}%`;
-
-      ramadanToggleEl.textContent = settings.ramadan ? "Açık" : "Kapalı";
-      greetingToggleEl.textContent = settings.greeting ? "Açık" : "Kapalı";
-      modalVersionTitleEl.textContent = "Ayarlar";
-      offsetLabelEl.textContent = `Vakit Ofseti (${getCityLabel()} · Dakika)`;
-
+      ramadanToggleEl.textContent = settings.ramadan ? "Açık" : "Kapalı"; greetingToggleEl.textContent = settings.greeting ? "Açık" : "Kapalı";
+      syncNotifPermLabel();
+      modalVersionTitleEl.textContent = "Ayarlar"; offsetLabelEl.textContent = `Vakit Ofseti (${getCityLabel()} · Dakika)`;
       document.querySelectorAll("#cityChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.city === settings.city));
       document.querySelectorAll("#themeChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.theme === settings.theme));
       document.querySelectorAll("#bgChips .chip").forEach((el) => el.classList.toggle("active", el.dataset.bg === settings.bg));
@@ -1678,119 +1276,55 @@
 
     function renderOffsetControls() {
       const offsets = getCityOffsets();
-      offsetGridEl.innerHTML = "";
-      ORDER.forEach((name) => {
-        const val = offsets[name] || 0;
-        const sign = val > 0 ? `+${val}` : `${val}`;
-        const item = document.createElement("div");
-        item.className = "offset-item";
-        item.innerHTML = `<span>${name} (${sign}dk)</span><div class="stepper"><button type="button" data-name="${name}" data-delta="-1">−</button><button type="button" data-name="${name}" data-delta="1">+</button></div>`;
-        offsetGridEl.appendChild(item);
-      });
+      offsetGridEl.innerHTML = ORDER.map((name) => { const val = offsets[name] || 0, sign = val > 0 ? `+${val}` : `${val}`; return `<div class="offset-item"><span>${name} (${sign}dk)</span><div class="stepper"><button type="button" data-name="${name}" data-delta="-1">−</button><button type="button" data-name="${name}" data-delta="1">+</button></div></div>`; }).join("");
     }
 
     function formatTurkishDate(apiDate, targetDate = new Date()) {
       const nowTr = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" }).format(targetDate);
-      const hMonth = HIJRI_MONTHS_TR[apiDate?.hijri?.month?.en] || apiDate?.hijri?.month?.en || "";
-      const hDay = apiDate?.hijri?.day || "";
+      const hMonth = HIJRI_MONTHS_TR[apiDate?.hijri?.month?.en] || apiDate?.hijri?.month?.en || "", hDay = apiDate?.hijri?.day || "";
       return `${nowTr}${hDay && hMonth ? ` · ${hDay} ${hMonth}` : ""}${targetDate.getDay() === 5 ? " · Cumâ" : ""}`;
     }
 
     function updateStatusLabel(mode = lastStatusMode) {
-      lastStatusMode = mode;
-      if (storageWarningActive) return;
-      const cityLabel = getCityLabel();
-      const todayIso = getLocalIsoDate();
-      if (mode === "loading") {
-        statusEl.textContent = `${cityLabel} · Güncelleniyor`;
-        return;
-      }
-      if (mode === "live") {
-        statusEl.textContent = `${cityLabel} · Diyanet`;
-        return;
-      }
-      const driftNote = currentData.lastSyncDate && currentData.lastSyncDate !== todayIso ? " · ±1g" : "";
-      statusEl.textContent = `${cityLabel} · Yedek${driftNote}`;
+      lastStatusMode = mode; if (storageWarningActive) return;
+      const cityLabel = getCityLabel(), todayIso = getLocalIsoDate();
+      if (mode === "loading") { statusEl.textContent = `${cityLabel} · Güncelleniyor`; return; }
+      if (mode === "live") { statusEl.textContent = `${cityLabel} · Diyanet`; return; }
+      statusEl.textContent = `${cityLabel} · Yedek${currentData.lastSyncDate && currentData.lastSyncDate !== todayIso ? " · ±1g" : ""}`;
     }
 
     function renderPageTwoSummary(times) {
-      const cityLabel = getCityLabel();
-      pageTwoCityEl.textContent = `${cityLabel} · Tesbihat & Özet`;
-      const dayMin = Math.max(0, parseMinutes(times.Akşam) - parseMinutes(times.Güneş));
+      pageTwoCityEl.textContent = `${getCityLabel()} · Tesbihat & Ders Takibi`;
       const fastMin = Math.max(0, parseMinutes(times.Akşam) - parseMinutes(times.İmsak));
-      daylightSpanEl.textContent = `${Math.floor(dayMin / 60)} sa ${dayMin % 60} dk`;
-      fastingSpanEl.textContent = `${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`;
-      adhanWindowSpanEl.textContent = `${Math.round((Number(settings.adhanSec) || 180) / 60)} dk`;
-      syncClockSpanEl.textContent = currentData.updatedAt || "--:--";
       ramadanInfoEl.textContent = `İmsak–Akşam: ${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`;
     }
 
     function renderTimes(syncMeta = false) {
-      ensureRowsMounted();
-      renderDailyQuote();
-      const times = getEffectiveTimes();
-      const offsets = getCityOffsets();
-      const nextDateStr = currentData.date || FALLBACK_TODAY.date;
+      ensureRowsMounted(); renderDailyQuote();
+      const times = getEffectiveTimes(), offsets = getCityOffsets(), nextDateStr = currentData.date || FALLBACK_TODAY.date;
       if (dateEl.textContent !== nextDateStr) dateEl.textContent = nextDateStr;
-
-      const now = new Date();
-      const todayIso = getLocalIsoDate(now);
-      if (currentData.lastSyncDate && currentData.lastSyncDate !== todayIso && navigator.onLine && lastAutoSyncAttemptDate !== todayIso) {
-        lastAutoSyncAttemptDate = todayIso;
-        fetchTimes();
-      }
-
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const now = new Date(), todayIso = getLocalIsoDate(now);
+      const nowMin = now.getHours() * 60 + now.getMinutes(), nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
       const greetingStr = getDervisGreeting(nowMin, times);
       if (greetingEl.textContent !== greetingStr) greetingEl.textContent = greetingStr;
-
       const tmrImsak = formatOffsetMinutes(currentData.tomorrow?.İmsak || FALLBACK_TODAY.tomorrow.İmsak, offsets["İmsak"] || 0);
       const tmrGunes = formatOffsetMinutes(currentData.tomorrow?.Güneş || FALLBACK_TODAY.tomorrow.Güneş, offsets["Güneş"] || 0);
       const tmrStr = `İmsak ${tmrImsak} · Güneş ${tmrGunes}`;
       if (tomorrowEl.textContent !== tmrStr) tomorrowEl.textContent = tmrStr;
-
-      let nextName = "İmsak";
-      let nextTime = tmrImsak;
-      let nextIndex = 0;
-      let targetSec = 86400 + parseMinutes(nextTime) * 60;
-
-      for (let i = 0; i < ORDER.length; i++) {
-        const name = ORDER[i];
-        const sec = parseMinutes(times[name]) * 60;
-        if (sec > nowSec) {
-          nextName = name; nextTime = times[name]; nextIndex = i; targetSec = sec;
-          break;
-        }
-      }
-
+      let nextName = "İmsak", nextTime = tmrImsak, nextIndex = 0, targetSec = 86400 + parseMinutes(nextTime) * 60;
+      for (let i = 0; i < ORDER.length; i++) { const sec = parseMinutes(times[ORDER[i]]) * 60; if (sec > nowSec) { nextName = ORDER[i]; nextTime = times[ORDER[i]]; nextIndex = i; targetSec = sec; break; } }
       const activeAdhan = getActiveAdhanPrayer(nowSec, times);
-
       ORDER.forEach((name) => {
-        const entry = rowCache[name];
-        const isIftarHighlight = settings.ramadan && name === "Akşam";
-        const isAdhanNow = activeAdhan === name;
+        const entry = rowCache[name], isIftarHighlight = settings.ramadan && name === "Akşam", isAdhanNow = activeAdhan === name;
         const nextClass = "row" + (isAdhanNow ? " adhan-now" : (name === nextName ? " active" : ""));
         if (entry.row.className !== nextClass) entry.row.className = nextClass;
         const nextLabel = `${name}${isIftarHighlight ? " (İftar)" : ""}`;
         if (entry.label.textContent !== nextLabel) entry.label.textContent = nextLabel;
         if (entry.val.textContent !== times[name]) entry.val.textContent = times[name];
       });
-
-      const diff = Math.max(0, targetSec - nowSec);
-      const isWithinLastHour = diff <= 3600;
-      const isBlinkFinal = diff > 0 && diff <= 60;
-      const isUrgent = !activeAdhan && !isWithinLastHour && diff <= 5400;
-
+      const diff = Math.max(0, targetSec - nowSec), isWithinLastHour = diff <= 3600, isBlinkFinal = diff > 0 && diff <= 60, isUrgent = !activeAdhan && !isWithinLastHour && diff <= 5400;
       const alertBucket = activeAdhan ? "adhan" : (isWithinLastHour ? `crit-${Math.floor(diff / 30)}` : "calm");
-      if (alertBucket !== lastAlertBucket) {
-        lastAlertBucket = alertBucket;
-        document.documentElement.style.setProperty(
-          "--dynamic-alert",
-          isWithinLastHour ? blendHexColor("#f59e0b", "#dc2626", Math.pow(1 - diff / 3600, 0.7)) : "#f59e0b"
-        );
-      }
-
+      if (alertBucket !== lastAlertBucket) { lastAlertBucket = alertBucket; document.documentElement.style.setProperty("--dynamic-alert", isWithinLastHour ? blendHexColor("#f59e0b", "#dc2626", Math.pow(1 - diff / 3600, 0.7)) : "#f59e0b"); }
       const countdownSignature = `${activeAdhan || ""}|${isWithinLastHour}|${isBlinkFinal}|${isUrgent}|${nextName}|${nextTime}|${settings.ramadan}`;
       if (countdownSignature !== lastCountdownSignature) {
         lastCountdownSignature = countdownSignature;
@@ -1798,96 +1332,64 @@
         nextCardEl.classList.toggle("critical", !activeAdhan && isWithinLastHour);
         nextCardEl.classList.toggle("blink-final", !activeAdhan && isBlinkFinal);
         nextCardEl.classList.toggle("urgent", isUrgent);
-
-        let titleText = `Sıradaki Vakit: ${nextName}`;
-        if (activeAdhan) titleText = activeAdhan === "Güneş" ? "Güneş Doğdu" : `${activeAdhan} Ezanı Vakti`;
-        else if (settings.ramadan && nextName === "Akşam") titleText = isWithinLastHour ? "İftara son 1 saat" : "İftara Kalan Süre";
-        else if (settings.ramadan && nextName === "İmsak" && isWithinLastHour) titleText = "Sahura son 1 saat";
-
-        nextTitleEl.textContent = titleText;
-        nextTimeEl.textContent = activeAdhan
-          ? `Giren vakit: ${activeAdhan} (${times[activeAdhan]}) · Sıradaki: ${nextTime}`
-          : `Vakit saati: ${nextTime}`;
+        nextTitleEl.textContent = activeAdhan ? (activeAdhan === "Güneş" ? "Güneş Doğdu" : `${activeAdhan} Ezanı Vakti`) : (settings.ramadan && nextName === "Akşam" ? (isWithinLastHour ? "İftara son 1 saat" : "İftara Kalan Süre") : `Sıradaki Vakit: ${nextName}`);
+        nextTimeEl.textContent = activeAdhan ? `Giren vakit: ${activeAdhan} (${times[activeAdhan]}) · Sıradaki: ${nextTime}` : `Vakit saati: ${nextTime}`;
       }
-
       const countdownStr = `${String(Math.floor(diff / 3600)).padStart(2, "0")}:${String(Math.floor((diff % 3600) / 60)).padStart(2, "0")}:${String(diff % 60).padStart(2, "0")}`;
       if (countdownEl.textContent !== countdownStr) countdownEl.textContent = countdownStr;
       const pageTwoStr = activeAdhan ? `${activeAdhan} Ezanı` : `${nextName}: ${countdownStr}`;
       if (pageTwoCountdownEl.textContent !== pageTwoStr) pageTwoCountdownEl.textContent = pageTwoStr;
-
-      const pct = getProgressPercent(nowSec, times, nextIndex, targetSec);
-      const pctStr = `${pct.toFixed(1)}%`;
+      const pct = getProgressPercent(nowSec, times, nextIndex, targetSec), pctStr = `${pct.toFixed(1)}%`;
       if (progressEl.style.width !== pctStr) progressEl.style.width = pctStr;
       const minW = pct > 0 ? "6px" : "0px";
       if (progressEl.style.minWidth !== minW) progressEl.style.minWidth = minW;
-
       if (syncMeta) renderPageTwoSummary(times);
     }
 
     async function fetchTimingsForDate(cityKey, dateObj, signal) {
-      const dateStr = formatAladhanDate(dateObj);
-      const q = `city=${encodeURIComponent(cityKey)}&country=Turkey&method=${ALADHAN_METHOD}`;
-      const res = await fetch(`https://api.aladhan.com/v1/timingsByCity/${dateStr}?${q}`, { signal });
-      if (!res.ok) throw new Error("HTTP");
-      return res.json();
+      const res = await fetch(`https://api.aladhan.com/v1/timingsByCity/${formatAladhanDate(dateObj)}?city=${encodeURIComponent(cityKey)}&country=Turkey&method=${ALADHAN_METHOD}`, { signal });
+      if (!res.ok) throw new Error("HTTP"); return res.json();
     }
 
     async function fetchTimes() {
-      const cityKey = settings.city;
-      const gen = ++fetchGen;
+      const cityKey = settings.city, gen = ++fetchGen;
       if (fetchController) fetchController.abort();
-      const controller = new AbortController();
-      fetchController = controller;
+      const controller = new AbortController(); fetchController = controller;
       const timeoutId = setTimeout(() => controller.abort(), 8000);
-
       updateStatusLabel("loading");
       try {
-        const now = new Date();
-        const tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const now = new Date(), tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
         const json = await fetchTimingsForDate(cityKey, now, controller.signal);
         if (controller.signal.aborted || gen !== fetchGen) return;
-
-        const t = json.data.timings;
-        const d = json.data.date;
-
+        const t = json.data.timings, d = json.data.date;
         let tmr = cacheMap[cityKey]?.tomorrow || FALLBACK_TODAY.tomorrow;
-        try {
-          const tj = await fetchTimingsForDate(cityKey, tomorrowDate, controller.signal);
-          tmr = {
-            İmsak: sanitizeClock(tj.data.timings.Imsak, tmr.İmsak),
-            Güneş: sanitizeClock(tj.data.timings.Sunrise, tmr.Güneş)
-          };
-        } catch (_) {}
-
+        try { const tj = await fetchTimingsForDate(cityKey, tomorrowDate, controller.signal); tmr = { İmsak: sanitizeClock(tj.data.timings.Imsak, tmr.İmsak), Güneş: sanitizeClock(tj.data.timings.Sunrise, tmr.Güneş) }; } catch (_) {}
         if (controller.signal.aborted || gen !== fetchGen) return;
-
-        const cityData = normalizeCityData({
-          date: formatTurkishDate(d, now),
-          times: {
-            İmsak: t.Imsak, Güneş: t.Sunrise, Öğle: t.Dhuhr,
-            İkindi: t.Asr, Akşam: t.Maghrib, Yatsı: t.Isha
-          },
-          tomorrow: tmr,
-          updatedAt: new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(now),
-          lastSyncDate: getLocalIsoDate(now)
-        });
+        const cityData = normalizeCityData({ date: formatTurkishDate(d, now), times: { İmsak: t.Imsak, Güneş: t.Sunrise, Öğle: t.Dhuhr, İkindi: t.Asr, Akşam: t.Maghrib, Yatsı: t.Isha }, tomorrow: tmr, updatedAt: new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(now), lastSyncDate: getLocalIsoDate(now) });
         saveCityCache(cityKey, cityData);
         if (settings.city === cityKey && gen === fetchGen) {
           currentData = cityData;
+          lastSyncSuccessMs = Date.now();
+          lastAutoSyncAttemptDate = getLocalIsoDate(now);
           updateStatusLabel("live");
           lastCountdownSignature = "";
           renderTimes(true);
         }
       } catch (err) {
         if (err?.name === "AbortError" && gen !== fetchGen) return;
-        if (settings.city === cityKey && gen === fetchGen) {
-          updateStatusLabel("cached");
-          lastCountdownSignature = "";
-          renderTimes(true);
-        }
-      } finally {
-        clearTimeout(timeoutId);
-        if (fetchController === controller) fetchController = null;
+        if (settings.city === cityKey && gen === fetchGen) { updateStatusLabel("cached"); lastCountdownSignature = ""; renderTimes(true); }
+      } finally { clearTimeout(timeoutId); if (fetchController === controller) fetchController = null; }
+    }
+
+    function maybeAutoSync(force = false) {
+      if (!navigator.onLine) return;
+      const nowMs = Date.now();
+      const todayIso = getLocalIsoDate(new Date(nowMs));
+      const staleDay = currentData.lastSyncDate && currentData.lastSyncDate !== todayIso;
+      const dueByInterval = nowMs - lastSyncSuccessMs >= AUTO_SYNC_INTERVAL_MS;
+      if (force || staleDay || dueByInterval || lastSyncSuccessMs === 0) {
+        lastAutoSyncAttemptDate = todayIso;
+        fetchTimes();
       }
     }
 
@@ -1895,43 +1397,27 @@
       const payload = `${quoteTextEl.textContent} — ${quoteSrcEl.textContent}`;
       try {
         if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload);
-        else {
-          const ta = document.createElement("textarea");
-          ta.value = payload; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-        }
-        const prevSrc = quoteSrcEl.textContent;
-        quoteSrcEl.textContent = "Kopyalandı";
-        clearTimeout(copyToastTimer);
-        copyToastTimer = setTimeout(() => { quoteSrcEl.textContent = prevSrc; }, 1400);
+        else { const ta = document.createElement("textarea"); ta.value = payload; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+        const prevSrc = quoteSrcEl.textContent; quoteSrcEl.textContent = "Kopyalandı";
+        clearTimeout(copyToastTimer); copyToastTimer = setTimeout(() => { quoteSrcEl.textContent = prevSrc; }, 1400);
       } catch (_) {}
     }
 
     function handleQuoteTap() {
-      if (quoteTextEl.scrollHeight > quoteTextEl.clientHeight + 4) {
-        quoteFullTextEl.textContent = quoteTextEl.textContent;
-        quoteFullSrcEl.textContent = quoteSrcEl.textContent;
-        quoteModalEl.classList.add("open");
-      } else {
-        copyQuotePayload();
-      }
+      if (quoteTextEl.scrollHeight > quoteTextEl.clientHeight + 4) { quoteFullTextEl.textContent = quoteTextEl.textContent; quoteFullSrcEl.textContent = quoteSrcEl.textContent; quoteModalEl.classList.add("open"); }
+      else copyQuotePayload();
     }
 
     function compressImageToDataUrl(file, maxEdge = 1080, quality = 0.78) {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("read"));
+        const reader = new FileReader(); reader.onerror = () => reject(new Error("read"));
         reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error("img"));
+          const img = new Image(); img.onerror = () => reject(new Error("img"));
           img.onload = () => {
             const scale = Math.min(1, maxEdge / Math.max(img.width || 1, img.height || 1));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
-            const ctx = canvas.getContext("2d");
-            if (!ctx) return reject(new Error("ctx"));
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
+            const canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d"); if (!ctx) return reject(new Error("ctx"));
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL("image/jpeg", quality));
           };
           img.src = String(reader.result);
         };
@@ -1940,89 +1426,95 @@
     }
 
     function startTicker() {
-      if (tickTimer) return;
-      tickTimer = setInterval(() => renderTimes(false), 1000);
+      if (!tickTimer) {
+        tickTimer = setInterval(() => {
+          renderTimes(false);
+          if (new Date().getSeconds() === 0) maybeAutoSync(false);
+        }, 1000);
+      }
     }
-
-    function stopTicker() {
-      if (!tickTimer) return;
-      clearInterval(tickTimer);
-      tickTimer = null;
-    }
+    function stopTicker() { if (tickTimer) { clearInterval(tickTimer); tickTimer = null; } }
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        document.body.classList.add("is-hidden");
-        stopTicker();
-      } else {
+      if (document.hidden) { document.body.classList.add("is-hidden"); stopTicker(); }
+      else {
         document.body.classList.remove("is-hidden");
-        const todayIso = getLocalIsoDate();
-        if (currentData.lastSyncDate && currentData.lastSyncDate !== todayIso && navigator.onLine) {
-          lastAutoSyncAttemptDate = todayIso;
-          fetchTimes();
-        }
-        applyTheme();
-        lastCountdownSignature = "";
-        renderTimes(true);
-        startTicker();
+        maybeAutoSync(false);
+        applyTheme(); lastCountdownSignature = ""; renderTimes(true); startTicker();
       }
     });
 
-    pagerEl.addEventListener("scroll", () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = null;
-        updateDotsFromScroll();
-      });
-    }, { passive: true });
+    pagerEl.addEventListener("scroll", () => { if (!rafId) rafId = requestAnimationFrame(() => { rafId = null; updateDotsFromScroll(); }); }, { passive: true });
+    document.querySelectorAll(".dots .dot").forEach((dot) => dot.addEventListener("pointerdown", (e) => { e.preventDefault(); setPage(Number(dot.dataset.page)); }));
 
-    document.querySelectorAll(".dots .dot").forEach((dot) => {
-      dot.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        setPage(Number(dot.dataset.page));
-      });
-    });
-
-    function openSettings() { renderOffsetControls(); applyTheme(); modalEl.classList.add("open"); }
-
+    function openSettings() { backupStatusEl.textContent = ""; renderOffsetControls(); applyTheme(); modalEl.classList.add("open"); }
     document.getElementById("pageOneBtn").addEventListener("click", () => setPage(1));
+    document.getElementById("backToPageOneBtn").addEventListener("click", () => setPage(1));
     document.getElementById("settingsBtnTwo").addEventListener("click", openSettings);
+    document.getElementById("settingsBtnThree").addEventListener("click", openSettings);
 
-    document.getElementById("tasbihPad").addEventListener("click", (e) => {
-      const targetBtn = e.target.closest(".chip[data-target]");
-      if (targetBtn) {
-        tasbihState.target = Number(targetBtn.dataset.target);
-        saveTasbih();
-        renderTasbih();
+    document.getElementById("tasbihPad").addEventListener("click", (e) => { const targetBtn = e.target.closest(".chip[data-target]"); if (targetBtn) { tasbihState.target = Number(targetBtn.dataset.target); saveTasbih(); renderTasbih(); } });
+    tasbihIncBtnEl.addEventListener("click", () => { tasbihState.count += 1; const completedLap = tasbihState.target > 0 && tasbihState.count % tasbihState.target === 0; saveTasbih(); renderTasbih(); triggerTasbihFeedback(completedLap); });
+    tasbihUndoBtnEl.addEventListener("click", () => { if (tasbihState.count <= 0) return; tasbihState.count -= 1; saveTasbih(); renderTasbih(); });
+    document.getElementById("tasbihResetBtn").addEventListener("click", () => { tasbihState.count = 0; saveTasbih(); renderTasbih(); });
+
+    document.getElementById("trackerList").addEventListener("click", (e) => {
+      const btn = e.target.closest(".check-box"); if (!btn) return;
+      const group = btn.dataset.group, idx = Number(btn.dataset.idx);
+      if (!trackerState[group]) return;
+      trackerState[group][idx] = !trackerState[group][idx]; trackerState.date = getLocalIsoDate();
+      saveTracker(); renderTracker();
+    });
+    document.getElementById("resetTrackerBtn").addEventListener("click", () => {
+      trackerUndoSnapshot = structuredClone(trackerState);
+      clearTimeout(trackerUndoTimer);
+      trackerState = EMPTY_TRACKER(); saveTracker(); renderTracker();
+      trackerUndoTimer = setTimeout(() => { trackerUndoSnapshot = null; renderTracker(); }, 6000);
+    });
+    undoTrackerResetBtnEl.addEventListener("click", () => {
+      if (!trackerUndoSnapshot) return;
+      clearTimeout(trackerUndoTimer);
+      trackerState = trackerUndoSnapshot; trackerUndoSnapshot = null;
+      saveTracker(); renderTracker();
+    });
+
+    kazaGridEl.addEventListener("click", (e) => { const btn = e.target.closest("button[data-kaza]"); if (!btn) return; kazaState[btn.dataset.kaza] = Math.max(0, (kazaState[btn.dataset.kaza] || 0) + Number(btn.dataset.delta)); saveKaza(); renderKazaAndCuz(); });
+    document.getElementById("resetKazaBtn").addEventListener("click", () => { KAZA_PRAYERS.forEach((p) => { kazaState[p] = 0; }); saveKaza(); renderKazaAndCuz(); });
+
+    cuzNoteInputEl.addEventListener("input", () => { cuzNote = cuzNoteInputEl.value; saveCuzNote(); });
+    cuzGridEl.addEventListener("click", (e) => { const btn = e.target.closest("button[data-cuz]"); if (!btn) return; cuzState[Number(btn.dataset.cuz)] = !cuzState[Number(btn.dataset.cuz)]; saveCuz(); renderKazaAndCuz(); });
+    document.getElementById("allCuzBtn").addEventListener("click", () => { cuzState = Array(30).fill(true); saveCuz(); renderKazaAndCuz(); });
+    document.getElementById("resetCuzBtn").addEventListener("click", () => { cuzState = Array(30).fill(false); saveCuz(); renderKazaAndCuz(); });
+
+    notifPermBtnEl.addEventListener("click", async () => {
+      if (!("Notification" in window)) return;
+      try { await Notification.requestPermission(); } catch (_) {}
+      syncNotifPermLabel();
+    });
+
+    document.getElementById("exportBackupBtn").addEventListener("click", async () => {
+      const payload = buildBackupPayload();
+      backupAreaEl.value = payload;
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload);
+        backupStatusEl.textContent = "Yedek panoya kopyalandı.";
+      } catch (_) {
+        backupStatusEl.textContent = "Yedek metni aşağıda hazır.";
       }
     });
-    tasbihIncBtnEl.addEventListener("click", () => {
-      tasbihState.count += 1;
-      const completedLap = tasbihState.target > 0 && tasbihState.count % tasbihState.target === 0;
-      saveTasbih();
-      renderTasbih();
-      triggerTasbihFeedback(completedLap);
-    });
-    document.getElementById("tasbihResetBtn").addEventListener("click", () => {
-      tasbihState.count = 0;
-      saveTasbih();
-      renderTasbih();
-    });
-    personalNoteInputEl.addEventListener("input", saveNote);
 
-    document.getElementById("cityChips").addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip");
-      if (!btn || !CITIES[btn.dataset.city]) return;
-      settings.city = btn.dataset.city;
-      currentData = normalizeCityData(cacheMap[settings.city]);
-      saveSettings();
-      applyTheme();
-      renderOffsetControls();
-      lastCountdownSignature = "";
-      renderTimes(true);
-      fetchTimes();
+    document.getElementById("importBackupBtn").addEventListener("click", () => {
+      const raw = backupAreaEl.value.trim();
+      if (!raw) { backupStatusEl.textContent = "Önce yedek metni yapıştırın."; return; }
+      try {
+        applyBackupPayload(raw);
+        backupStatusEl.textContent = "Yedek geri yüklendi.";
+      } catch (_) {
+        backupStatusEl.textContent = "Geçersiz yedek formatı.";
+      }
     });
 
+    document.getElementById("cityChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn || !CITIES[btn.dataset.city]) return; settings.city = btn.dataset.city; currentData = normalizeCityData(cacheMap[settings.city]); lastSyncSuccessMs = 0; saveSettings(); applyTheme(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true); maybeAutoSync(true); });
     document.getElementById("glassPresets").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.glass = Number(btn.dataset.glass); saveSettings(); applyTheme(); });
     document.getElementById("adhanChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.adhanSec = Number(btn.dataset.sec); saveSettings(); lastCountdownSignature = ""; renderTimes(true); });
     quoteCardEl.addEventListener("click", handleQuoteTap);
@@ -2030,8 +1522,8 @@
     document.getElementById("closeQuoteModalBtn").addEventListener("click", () => quoteModalEl.classList.remove("open"));
     quoteModalEl.addEventListener("click", (e) => { if (e.target === quoteModalEl) quoteModalEl.classList.remove("open"); });
     nextCardEl.addEventListener("click", openSettings);
-    statusEl.addEventListener("click", () => { lastAutoSyncAttemptDate = getLocalIsoDate(); fetchTimes(); });
-    document.getElementById("refreshBtn").addEventListener("click", () => { lastAutoSyncAttemptDate = getLocalIsoDate(); fetchTimes(); });
+    statusEl.addEventListener("click", () => maybeAutoSync(true));
+    document.getElementById("refreshBtn").addEventListener("click", () => maybeAutoSync(true));
     document.getElementById("settingsBtn").addEventListener("click", openSettings);
     document.getElementById("closeSettingsBtn").addEventListener("click", () => modalEl.classList.remove("open"));
     modalEl.addEventListener("click", (e) => { if (e.target === modalEl) modalEl.classList.remove("open"); });
@@ -2039,62 +1531,22 @@
     document.getElementById("bgChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.bg = btn.dataset.bg; saveSettings(); applyTheme(); });
     document.getElementById("tintChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.tint = btn.dataset.tint; saveSettings(); applyTheme(); });
     document.getElementById("quoteChips").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; settings.quoteMode = btn.dataset.mode; saveSettings(); renderDailyQuote(true); applyTheme(); });
-
     glassSliderEl.addEventListener("input", () => { settings.glass = Number(glassSliderEl.value); saveSettings(); applyTheme(); });
     blurSliderEl.addEventListener("input", () => { settings.blur = Number(blurSliderEl.value); saveSettings(); applyTheme(); });
     veilSliderEl.addEventListener("input", () => { settings.veil = Number(veilSliderEl.value); saveSettings(); applyTheme(); });
-
-    document.getElementById("customBgInput").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const compressed = await compressImageToDataUrl(file);
-        if (safeStorageSet(CUSTOM_BG_KEY, compressed)) {
-          settings.bg = "custom";
-          saveSettings();
-          applyTheme();
-        }
-      } catch (_) {}
-      e.target.value = "";
-    });
-    document.getElementById("clearCustomBgBtn").addEventListener("click", () => {
-      safeStorageRemove(CUSTOM_BG_KEY);
-      if (settings.bg === "custom") settings.bg = "emerald";
-      saveSettings();
-      applyTheme();
-    });
-
+    document.getElementById("customBgInput").addEventListener("change", async (e) => { const file = e.target.files?.[0]; if (!file) return; try { const compressed = await compressImageToDataUrl(file); if (safeStorageSet(CUSTOM_BG_KEY, compressed)) { settings.bg = "custom"; saveSettings(); applyTheme(); } } catch (_) {} e.target.value = ""; });
+    document.getElementById("clearCustomBgBtn").addEventListener("click", () => { safeStorageRemove(CUSTOM_BG_KEY); if (settings.bg === "custom") settings.bg = "emerald"; saveSettings(); applyTheme(); });
     greetingToggleEl.addEventListener("click", () => { settings.greeting = !settings.greeting; saveSettings(); applyTheme(); renderTimes(false); });
     ramadanToggleEl.addEventListener("click", () => { settings.ramadan = !settings.ramadan; saveSettings(); applyTheme(); lastCountdownSignature = ""; renderTimes(true); });
+    offsetGridEl.addEventListener("click", (e) => { const btn = e.target.closest("button[data-name]"); if (!btn) return; const name = btn.dataset.name, nextOffsets = getCityOffsets(); nextOffsets[name] = Math.max(-15, Math.min(15, (nextOffsets[name] || 0) + Number(btn.dataset.delta))); settings.offsetsByCity = { ...(settings.offsetsByCity || {}), [settings.city]: nextOffsets }; saveSettings(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true); });
+    document.getElementById("resetOffsetsBtn").addEventListener("click", () => { settings.offsetsByCity = { ...(settings.offsetsByCity || {}), [settings.city]: { ...ZERO_OFFSETS } }; saveSettings(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true); });
 
-    offsetGridEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-name]");
-      if (!btn) return;
-      const name = btn.dataset.name;
-      const nextOffsets = getCityOffsets();
-      nextOffsets[name] = Math.max(-15, Math.min(15, (nextOffsets[name] || 0) + Number(btn.dataset.delta)));
-      settings.offsetsByCity = { ...(settings.offsetsByCity || {}), [settings.city]: nextOffsets };
-      saveSettings(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true);
-    });
-
-    document.getElementById("resetOffsetsBtn").addEventListener("click", () => {
-      settings.offsetsByCity = { ...(settings.offsetsByCity || {}), [settings.city]: { ...ZERO_OFFSETS } };
-      saveSettings(); renderOffsetControls(); lastCountdownSignature = ""; renderTimes(true);
-    });
-
-    loadSettings();
-    loadTasbih();
-    loadNote();
-    loadCache();
-    applyTheme();
-    renderTasbih();
-    renderTimes(true);
+    loadSettings(); loadTasbih(); loadTracker(); loadKazaAndCuz(); loadCache();
+    applyTheme(); renderTasbih(); renderTracker(); renderKazaAndCuz(); renderTimes(true);
     updateStatusLabel(currentData.updatedAt ? "cached" : "loading");
     requestAnimationFrame(() => setTimeout(dismissSplash, 2400));
     setTimeout(dismissSplash, 3200);
-    lastAutoSyncAttemptDate = getLocalIsoDate();
-    fetchTimes();
-    startTicker();
+    maybeAutoSync(true); startTicker();
   </script>
 </body>
 </html>

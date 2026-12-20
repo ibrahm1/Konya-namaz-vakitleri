@@ -50,6 +50,17 @@
       --crescent-glow: drop-shadow(0 0 6px rgba(9, 23, 17, 0.45));
     }
 
+    body[data-bg="custom"] {
+      --glass-blur: 3px;
+      --header-bg: rgba(10, 19, 15, 0.26);
+      --btn-bg: rgba(14, 24, 19, 0.36);
+    }
+
+    body[data-theme="light"][data-bg="custom"] {
+      --header-bg: rgba(255, 255, 255, 0.38);
+      --btn-bg: rgba(255, 255, 255, 0.46);
+    }
+
     body[data-tint="amber"] { --tint-color: rgba(245, 158, 11, 0.14); }
     body[data-tint="emerald"] { --tint-color: rgba(16, 185, 129, 0.13); }
     body[data-tint="navy"] { --tint-color: rgba(30, 64, 175, 0.16); }
@@ -151,30 +162,101 @@
       pointer-events: none;
     }
 
-    .app {
+    .pager {
       position: relative;
       z-index: 3;
+      width: 100vw;
       height: 100dvh;
-      padding: max(env(safe-area-inset-top), 10px) 13px calc(env(safe-area-inset-bottom) + 16px);
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+
+    .pager::-webkit-scrollbar { display: none; }
+
+    .page-panel {
+      flex: 0 0 100vw;
+      width: 100vw;
+      height: 100dvh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    .app {
+      padding: max(env(safe-area-inset-top), 10px) 13px calc(env(safe-area-inset-bottom) + 14px);
       display: grid;
-      grid-template-rows: auto auto minmax(118px, 0.94fr) minmax(96px, 0.76fr) minmax(0, 1.38fr) auto;
-      gap: 7px;
+      grid-template-rows: auto auto minmax(114px, 0.94fr) minmax(94px, 0.76fr) minmax(0, 1.38fr) auto auto;
+      gap: 6px;
+    }
+
+    .page-two {
+      padding: max(env(safe-area-inset-top), 10px) 13px calc(env(safe-area-inset-bottom) + 14px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1.25fr) minmax(0, 0.88fr) minmax(0, 0.82fr) auto auto;
+      gap: 8px;
     }
 
     .header {
+      position: relative;
       text-align: center;
       line-height: 1.26;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 3px;
-      padding: 6px 12px;
+      padding: 6px 46px;
       border-radius: 16px;
       background: var(--header-bg);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
       border: 1px solid var(--border);
       transform: translateZ(0);
+    }
+
+    .page-two .header {
+      padding: 6px 38px;
+      overflow: hidden;
+    }
+
+    .gear-btn {
+      position: absolute;
+      left: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .page-two .gear-btn {
+      left: 0;
+      top: 0;
+      bottom: 0;
+      transform: none;
+      width: 38px;
+      height: 100%;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-radius: 15px 0 0 15px;
+      background: transparent;
+    }
+
+    .gear-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
     }
 
     .header .date {
@@ -209,12 +291,13 @@
 
     .card {
       background: var(--bg-card);
-      backdrop-filter: blur(var(--glass-blur)) saturate(130%);
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(130%);
+      backdrop-filter: blur(var(--glass-blur)) saturate(125%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(125%);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 9px 13px;
       transform: translateZ(0);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
     }
 
     .next-card {
@@ -321,6 +404,7 @@
 
     .edep-calligraphy {
       font-family: var(--script-font);
+      font-style: italic;
       font-weight: 700;
       font-size: clamp(1.68rem, 4.3vh, 2.35rem);
       letter-spacing: 0.04em;
@@ -329,6 +413,8 @@
       line-height: 1.06;
       white-space: nowrap;
       text-align: center;
+      display: inline-block;
+      transform: skewX(-8deg);
     }
 
     .edep-body {
@@ -339,8 +425,6 @@
       gap: 12px;
       min-height: 0;
     }
-
-    body[data-seal="off"] .edep-body { grid-template-columns: 1fr; }
 
     .edep-sub {
       display: flex;
@@ -382,9 +466,6 @@
       flex-shrink: 0;
     }
 
-    body[data-seal="off"] .edep-seal { display: none; }
-    body[data-edep="off"] .edep-card { display: none; }
-
     .quote-card {
       display: flex;
       flex-direction: column;
@@ -425,7 +506,7 @@
       flex-direction: column;
       justify-content: space-between;
       min-height: 0;
-      padding: 7px 12px 14px;
+      padding: 7px 12px 12px;
     }
 
     .row {
@@ -469,9 +550,9 @@
 
     .tomorrow {
       width: 100%;
-      margin-top: 6px;
-      padding-top: 7px;
-      padding-bottom: 4px;
+      margin-top: 5px;
+      padding-top: 6px;
+      padding-bottom: 2px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: center;
@@ -484,6 +565,176 @@
       text-align: center;
     }
 
+    .page-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 7px;
+      min-height: 0;
+    }
+
+    .page-card.tasbih-pulse {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft), 0 0 22px rgba(52, 211, 153, 0.28);
+    }
+
+    .page-card.lap-flash {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 0 28px rgba(245, 158, 11, 0.35);
+    }
+
+    .page-heading {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-shadow: var(--text-shadow);
+    }
+
+    .page-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.3;
+      text-shadow: var(--text-shadow);
+    }
+
+    .summary-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .summary-box {
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-box span { font-size: 0.74rem; color: var(--muted); }
+    .summary-box strong { font-size: 0.96rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    .tasbih-count {
+      font-size: clamp(2.2rem, 6.4vh, 3.3rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      text-shadow: var(--text-shadow);
+      transition: transform 0.14s ease, color 0.14s ease;
+    }
+
+    .tasbih-count.pop {
+      transform: scale(1.14);
+      color: var(--accent);
+    }
+
+    .tasbih-pad {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr);
+      grid-template-rows: repeat(2, minmax(46px, 1fr));
+      gap: 7px;
+      align-items: stretch;
+    }
+
+    .tasbih-pad .chip,
+    .tasbih-pad .btn {
+      min-width: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 6px;
+      font-size: 0.84rem;
+      border-radius: 12px;
+      transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .tasbih-target-33 { grid-column: 1; grid-row: 1; }
+    .tasbih-target-99 { grid-column: 3; grid-row: 1; }
+    .tasbih-target-free { grid-column: 1; grid-row: 2; }
+    .tasbih-reset { grid-column: 3; grid-row: 2; }
+
+    .tasbih-btn-main {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 1rem !important;
+      font-weight: 700 !important;
+      border-color: var(--accent) !important;
+      color: var(--accent) !important;
+      background: linear-gradient(180deg, var(--btn-bg), var(--accent-soft)) !important;
+    }
+
+    .tasbih-btn-main:active,
+    .tasbih-btn-main.pressed {
+      transform: scale(0.95);
+      background: var(--accent) !important;
+      color: #07120d !important;
+      border-color: var(--accent) !important;
+    }
+
+    .tasbih-btn-main:active small,
+    .tasbih-btn-main.pressed small {
+      color: #07120d;
+    }
+
+    .tasbih-btn-main small {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .note-input {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      outline: none;
+      user-select: text;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 2px 0;
+    }
+
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: width 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #07120d;
+      width: 30px;
+    }
+
     .footer {
       display: flex;
       justify-content: space-between;
@@ -492,15 +743,18 @@
       font-size: clamp(0.74rem, 1.65vh, 0.84rem);
       color: var(--text);
       font-weight: 500;
-      padding: 6px 4px 2px;
+      padding: 2px 4px 0;
       text-shadow: var(--text-shadow);
     }
 
-    #statusText {
+    #statusText,
+    #pageTwoCountdown {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: pointer;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .footer-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -637,7 +891,7 @@
     }
   </style>
 </head>
-<body data-theme="dark" data-bg="emerald" data-tint="emerald" data-ramadan="off" data-greeting="on" data-edep="on" data-seal="on">
+<body data-theme="dark" data-bg="emerald" data-tint="emerald" data-ramadan="off" data-greeting="on" data-page="1">
   <div class="splash-screen" id="splashScreen" aria-hidden="true">
     <svg class="splash-crescent" viewBox="0 0 100 100">
       <defs>
@@ -657,71 +911,150 @@
   <div class="bg-veil" id="bgVeil"></div>
   <div class="bg-tint"></div>
 
-  <main class="app">
-    <header class="header">
-      <div class="date" id="dateText">Vakitler bekleniyor...</div>
-      <div class="greeting" id="greetingText">Hayırlı akşamlar Dervişan</div>
-    </header>
+  <div class="pager" id="pager">
+    <main class="app page-panel" id="pageOne">
+      <header class="header">
+        <button class="gear-btn" id="settingsBtn" type="button" aria-label="Ayarlar" title="Ayarlar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+        <div class="date" id="dateText">Vakitler bekleniyor...</div>
+        <div class="greeting" id="greetingText">Hayırlı akşamlar Dervişan</div>
+      </header>
 
-    <section class="card next-card" id="nextCard" title="Ayarları açmak için dokun">
-      <span class="hero-crescent" aria-hidden="true">
-        <svg viewBox="0 0 100 100">
-          <defs>
-            <mask id="heroCrescentMask">
-              <rect width="100" height="100" fill="#000" />
-              <circle cx="48" cy="50" r="34" fill="#fff" />
-              <circle cx="63" cy="43" r="29" fill="#000" />
-            </mask>
-          </defs>
-          <circle cx="50" cy="50" r="44" fill="var(--crescent-fill)" mask="url(#heroCrescentMask)" />
-        </svg>
-      </span>
-      <div class="next-title" id="nextTitle">Sıradaki Vakit: İmsak</div>
-      <div class="countdown" id="countdown">--:--:--</div>
-      <div class="next-sub" id="nextTime">Vakit saati: --:--</div>
-      <div class="progress"><div id="progressBar"></div></div>
-    </section>
+      <section class="card next-card" id="nextCard" title="Ayarları açmak için dokun">
+        <span class="hero-crescent" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <defs>
+              <mask id="heroCrescentMask">
+                <rect width="100" height="100" fill="#000" />
+                <circle cx="48" cy="50" r="34" fill="#fff" />
+                <circle cx="63" cy="43" r="29" fill="#000" />
+              </mask>
+            </defs>
+            <circle cx="50" cy="50" r="44" fill="var(--crescent-fill)" mask="url(#heroCrescentMask)" />
+          </svg>
+        </span>
+        <div class="next-title" id="nextTitle">Sıradaki Vakit: İmsak</div>
+        <div class="countdown" id="countdown">--:--:--</div>
+        <div class="next-sub" id="nextTime">Vakit saati: --:--</div>
+        <div class="progress"><div id="progressBar"></div></div>
+      </section>
 
-    <section class="card edep-card" aria-label="Edep Ya Hu">
-      <div class="edep-calligraphy">Edep Ya Hu</div>
-      <div class="edep-body">
-        <div class="edep-sub">
-          <span>Hâdimü'l-Fukarâ Abdullah Baba</span>
-          <span>Konya Mevlevî Dergâhı</span>
+      <section class="card edep-card" aria-label="Edep Ya Hu">
+        <div class="edep-calligraphy">Edep Ya Hu</div>
+        <div class="edep-body">
+          <div class="edep-sub">
+            <span>Hâdimü'l-Fukarâ Abdullah Baba</span>
+            <span>Konya Mevlevî Dergâhı</span>
+          </div>
+          <div class="edep-seal" id="edepSeal" dir="rtl" lang="ar">
+            <span>الشيخ المرشد الكامل</span>
+            <span>خادم الفقراء</span>
+            <span>عبد الله بابا نوشهري</span>
+          </div>
         </div>
-        <div class="edep-seal" id="edepSeal" dir="rtl" lang="ar">
-          <span>الشيخ المرشد الكامل</span>
-          <span>خادم الفقراء</span>
-          <span>عبد الله بابا نوشهري</span>
+      </section>
+
+      <section class="card quote-card" id="quoteCard" title="Kopyalamak veya tam metni açmak için dokun">
+        <div class="quote-text" id="quoteText">"Veren el, alan elden üstündür."</div>
+        <div class="quote-src" id="quoteSrc">Buhârî, Zekât 18</div>
+      </section>
+
+      <section class="card times-card">
+        <div id="rows"></div>
+        <div class="ramadan-bar">
+          <span>Ramazan Modu</span>
+          <span id="ramadanInfo">Oruç süresi: -- sa -- dk</span>
         </div>
-      </div>
-    </section>
+        <div class="tomorrow">
+          <span>Yarın:</span>
+          <span id="tomorrowText">İmsak --:-- · Güneş --:--</span>
+        </div>
+      </section>
 
-    <section class="card quote-card" id="quoteCard" title="Kopyalamak veya tam metni açmak için dokun">
-      <div class="quote-text" id="quoteText">"Veren el, alan elden üstündür."</div>
-      <div class="quote-src" id="quoteSrc">Buhârî, Zekât 18</div>
-    </section>
+      <div class="dots" role="tablist" aria-label="Sayfa göstergesi">
+        <button class="dot active" data-page="1" type="button" aria-label="Sayfa 1">1</button>
+        <button class="dot" data-page="2" type="button" aria-label="Sayfa 2">2</button>
+      </div>
 
-    <section class="card times-card">
-      <div id="rows"></div>
-      <div class="ramadan-bar">
-        <span>Ramazan Modu</span>
-        <span id="ramadanInfo">Oruç süresi: -- sa -- dk</span>
-      </div>
-      <div class="tomorrow">
-        <span>Yarın:</span>
-        <span id="tomorrowText">İmsak --:-- · Güneş --:--</span>
-      </div>
-    </section>
+      <footer class="footer">
+        <span id="statusText" title="Yenilemek için dokun">Konya · Diyanet · v1.3</span>
+        <div class="footer-actions">
+          <button class="btn" id="refreshBtn" type="button">Yenile</button>
+        </div>
+      </footer>
+    </main>
 
-    <footer class="footer">
-      <span id="statusText" title="Yenilemek için dokun">Konya · Diyanet · v1.3</span>
-      <div class="footer-actions">
-        <button class="btn" id="settingsBtn" type="button">Ayarlar</button>
-        <button class="btn" id="refreshBtn" type="button">Yenile</button>
+    <section class="page-two page-panel" id="pageTwo" aria-label="Tesbihat ve Gün Özeti">
+      <header class="header">
+        <button class="gear-btn" id="settingsBtnTwo" type="button" aria-label="Ayarlar" title="Ayarlar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+        <div class="date" id="pageTwoCity">Konya · Tesbihat &amp; Özet</div>
+      </header>
+
+      <section class="card page-card" id="tasbihCard">
+        <div class="page-heading">Tesbihat Sayacı</div>
+        <div class="tasbih-count" id="tasbihCount">0</div>
+        <div class="page-meta" id="tasbihGoalText">Tur: 0 · Kalan: 0/33</div>
+        <div class="tasbih-pad" id="tasbihPad">
+          <button class="chip tasbih-target-33 active" data-target="33" type="button">33</button>
+          <button class="chip tasbih-target-99" data-target="99" type="button">99</button>
+          <button class="chip tasbih-target-free" data-target="0" type="button">Serbest</button>
+          <button class="btn tasbih-btn-main" id="tasbihIncBtn" type="button">
+            <span>+1</span>
+            <small>Zikir Matik</small>
+          </button>
+          <button class="btn tasbih-reset" id="tasbihResetBtn" type="button">Sıfırla</button>
+        </div>
+      </section>
+
+      <section class="card page-card">
+        <div class="page-heading">Günün Vakit Özeti</div>
+        <div class="summary-grid">
+          <div class="summary-box">
+            <span>Gündüz Süresi</span>
+            <strong id="daylightSpan">-- sa -- dk</strong>
+          </div>
+          <div class="summary-box">
+            <span>İmsak–Akşam</span>
+            <strong id="fastingSpan">-- sa -- dk</strong>
+          </div>
+          <div class="summary-box">
+            <span>Ezan Penceresi</span>
+            <strong id="adhanWindowSpan">3 dk</strong>
+          </div>
+          <div class="summary-box">
+            <span>Son Senkron</span>
+            <strong id="syncClockSpan">--:--</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="card page-card">
+        <div class="page-heading">Kısa Hatırlatma / Niyet</div>
+        <input class="note-input" id="personalNoteInput" type="text" maxlength="120" placeholder="Kaza, okuma veya niyet notu..." />
+      </section>
+
+      <div class="dots" role="tablist" aria-label="Sayfa göstergesi">
+        <button class="dot" data-page="1" type="button" aria-label="Sayfa 1">1</button>
+        <button class="dot active" data-page="2" type="button" aria-label="Sayfa 2">2</button>
       </div>
-    </footer>
-  </main>
+
+      <footer class="footer">
+        <span id="pageTwoCountdown">Sıradaki: --:--:--</span>
+        <div class="footer-actions">
+          <button class="btn" id="pageOneBtn" type="button">Vakitler</button>
+        </div>
+      </footer>
+    </section>
+  </div>
 
   <div class="modal-backdrop" id="quoteModal" role="dialog" aria-modal="true" aria-label="Tam Söz">
     <div class="modal">
@@ -836,20 +1169,6 @@
 
       <div class="setting-group">
         <div class="toggle-row">
-          <span>Edep Ya Hu Hat Alanı</span>
-          <button class="btn" id="edepToggle" type="button">Açık</button>
-        </div>
-      </div>
-
-      <div class="setting-group">
-        <div class="toggle-row">
-          <span>Mühür Yazısı (Arapça)</span>
-          <button class="btn" id="sealToggle" type="button">Açık</button>
-        </div>
-      </div>
-
-      <div class="setting-group">
-        <div class="toggle-row">
           <span>Ramazan Modu (İftar &amp; Oruç Süresi)</span>
           <button class="btn" id="ramadanToggle" type="button">Kapalı</button>
         </div>
@@ -871,6 +1190,8 @@
     const CACHE_MAP_KEY = "konya_vakitler_cache_v2";
     const SETTINGS_KEY = "konya_vakitler_settings_v12";
     const CUSTOM_BG_KEY = "konya_custom_bg_v1";
+    const TASBIH_KEY = "konya_tasbih_v1";
+    const NOTE_KEY = "konya_dervis_note_v1";
     const ORDER = ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"];
     const CITIES = {
       Konya: "Konya",
@@ -898,7 +1219,7 @@
     const DEFAULT_SETTINGS = {
       city: "Konya",
       theme: "dark", bg: "emerald", tint: "emerald", glass: 36, blur: 0, veil: 18,
-      adhanSec: 180, ramadan: false, greeting: true, edep: true, seal: true, quoteMode: "mixed",
+      adhanSec: 180, ramadan: false, greeting: true, quoteMode: "mixed",
       offsetsByCity: { Konya: { ...ZERO_OFFSETS } }
     };
     const SCENE_STYLES = {
@@ -938,6 +1259,7 @@
     const splashEl = document.getElementById("splashScreen");
     const bgLayerEl = document.getElementById("bgLayer");
     const bgVeilEl = document.getElementById("bgVeil");
+    const pagerEl = document.getElementById("pager");
     const rowsEl = document.getElementById("rows");
     const dateEl = document.getElementById("dateText");
     const greetingEl = document.getElementById("greetingText");
@@ -948,6 +1270,17 @@
     const progressEl = document.getElementById("progressBar");
     const tomorrowEl = document.getElementById("tomorrowText");
     const statusEl = document.getElementById("statusText");
+    const pageTwoCityEl = document.getElementById("pageTwoCity");
+    const tasbihCardEl = document.getElementById("tasbihCard");
+    const tasbihIncBtnEl = document.getElementById("tasbihIncBtn");
+    const tasbihCountEl = document.getElementById("tasbihCount");
+    const tasbihGoalTextEl = document.getElementById("tasbihGoalText");
+    const daylightSpanEl = document.getElementById("daylightSpan");
+    const fastingSpanEl = document.getElementById("fastingSpan");
+    const adhanWindowSpanEl = document.getElementById("adhanWindowSpan");
+    const syncClockSpanEl = document.getElementById("syncClockSpan");
+    const personalNoteInputEl = document.getElementById("personalNoteInput");
+    const pageTwoCountdownEl = document.getElementById("pageTwoCountdown");
     const modalVersionTitleEl = document.getElementById("modalVersionTitle");
     const offsetLabelEl = document.getElementById("offsetLabel");
     const ramadanInfoEl = document.getElementById("ramadanInfo");
@@ -960,8 +1293,6 @@
     const modalEl = document.getElementById("settingsModal");
     const ramadanToggleEl = document.getElementById("ramadanToggle");
     const greetingToggleEl = document.getElementById("greetingToggle");
-    const edepToggleEl = document.getElementById("edepToggle");
-    const sealToggleEl = document.getElementById("sealToggle");
     const offsetGridEl = document.getElementById("offsetGrid");
     const glassSliderEl = document.getElementById("glassSlider");
     const blurSliderEl = document.getElementById("blurSlider");
@@ -974,8 +1305,12 @@
     let cacheMap = {};
     let currentData = FALLBACK_TODAY;
     let settings = structuredClone(DEFAULT_SETTINGS);
+    let tasbihState = { count: 0, target: 33 };
+    let tasbihPulseTimer = null;
     let copyToastTimer = null;
     let tickTimer = null;
+    let rafId = null;
+    let activePage = 1;
     let lastQuoteDayKey = "";
     let splashDismissed = false;
     let fetchController = null;
@@ -998,6 +1333,85 @@
 
     function getCityLabel(cityKey = settings.city) { return CITIES[cityKey] || CITIES.Konya; }
     function getCityOffsets(cityKey = settings.city) { return { ...ZERO_OFFSETS, ...(settings.offsetsByCity?.[cityKey] || {}) }; }
+
+    function loadTasbih() {
+      try {
+        const raw = localStorage.getItem(TASBIH_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          tasbihState = {
+            count: Math.max(0, Number(parsed.count) || 0),
+            target: [33, 99, 0].includes(Number(parsed.target)) ? Number(parsed.target) : 33
+          };
+        }
+      } catch (_) {}
+    }
+
+    function saveTasbih() {
+      try { localStorage.setItem(TASBIH_KEY, JSON.stringify(tasbihState)); } catch (_) {}
+    }
+
+    function loadNote() {
+      try { personalNoteInputEl.value = localStorage.getItem(NOTE_KEY) || ""; } catch (_) {}
+    }
+
+    function saveNote() {
+      try { localStorage.setItem(NOTE_KEY, personalNoteInputEl.value.trim()); } catch (_) {}
+    }
+
+    function triggerTasbihFeedback(completedLap) {
+      clearTimeout(tasbihPulseTimer);
+      tasbihCardEl.classList.remove("tasbih-pulse", "lap-flash");
+      tasbihCountEl.classList.remove("pop");
+      tasbihIncBtnEl.classList.remove("pressed");
+      void tasbihCardEl.offsetWidth;
+      tasbihCardEl.classList.add(completedLap ? "lap-flash" : "tasbih-pulse");
+      tasbihCountEl.classList.add("pop");
+      tasbihIncBtnEl.classList.add("pressed");
+      try {
+        if (navigator.vibrate) navigator.vibrate(completedLap ? [28, 35, 28] : 14);
+      } catch (_) {}
+      tasbihPulseTimer = setTimeout(() => {
+        tasbihCardEl.classList.remove("tasbih-pulse", "lap-flash");
+        tasbihCountEl.classList.remove("pop");
+        tasbihIncBtnEl.classList.remove("pressed");
+      }, completedLap ? 420 : 180);
+    }
+
+    function renderTasbih() {
+      tasbihCountEl.textContent = String(tasbihState.count);
+      if (tasbihState.target > 0) {
+        const lap = Math.floor(tasbihState.count / tasbihState.target);
+        const rem = tasbihState.count % tasbihState.target;
+        tasbihGoalTextEl.textContent = `Tur: ${lap} · Kalan: ${rem}/${tasbihState.target}`;
+      } else {
+        tasbihGoalTextEl.textContent = "Serbest sayım";
+      }
+      document.querySelectorAll("#tasbihPad .chip[data-target]").forEach((el) => {
+        el.classList.toggle("active", Number(el.dataset.target) === tasbihState.target);
+      });
+    }
+
+    function syncDots(page) {
+      activePage = page === 2 ? 2 : 1;
+      document.body.dataset.page = String(activePage);
+      document.querySelectorAll(".dots .dot").forEach((dot) => {
+        dot.classList.toggle("active", Number(dot.dataset.page) === activePage);
+      });
+    }
+
+    function updateDotsFromScroll() {
+      const w = pagerEl.clientWidth || 1;
+      const ratio = pagerEl.scrollLeft / w;
+      const nextPage = ratio >= 0.5 ? 2 : 1;
+      if (nextPage !== activePage) syncDots(nextPage);
+    }
+
+    function setPage(page) {
+      const targetPage = page === 2 ? 2 : 1;
+      syncDots(targetPage);
+      pagerEl.scrollTo({ left: (targetPage - 1) * pagerEl.clientWidth, behavior: "smooth" });
+    }
 
     function ensureRowsMounted() {
       if (Object.keys(rowCache).length === ORDER.length) return;
@@ -1044,7 +1458,6 @@
           settings = {
             ...DEFAULT_SETTINGS, ...p, city,
             adhanSec: [60, 120, 180].includes(Number(p.adhanSec)) ? Number(p.adhanSec) : 180,
-            seal: p.seal !== undefined ? Boolean(p.seal) : true,
             offsetsByCity
           };
         }
@@ -1136,24 +1549,30 @@
       document.body.dataset.tint = settings.tint;
       document.body.dataset.ramadan = settings.ramadan ? "on" : "off";
       document.body.dataset.greeting = settings.greeting ? "on" : "off";
-      document.body.dataset.edep = settings.edep ? "on" : "off";
-      document.body.dataset.seal = settings.seal ? "on" : "off";
 
       const customBg = localStorage.getItem(CUSTOM_BG_KEY);
-      if (settings.bg === "custom" && customBg) {
+      const isCustom = settings.bg === "custom" && Boolean(customBg);
+      if (isCustom) {
         bgLayerEl.style.backgroundImage = `url("${customBg}")`;
       } else {
         bgLayerEl.style.backgroundImage = SCENE_STYLES[settings.bg] || SCENE_STYLES.emerald;
       }
 
       const rawGlass = Number(settings.glass) / 100;
-      const glassAlpha = activeTheme === "light" ? Math.min(0.92, Math.max(0.45, rawGlass + 0.16)) : Math.min(0.85, Math.max(0.05, rawGlass));
+      const customGlassScale = isCustom ? 0.52 : 1;
+      const glassAlpha = activeTheme === "light"
+        ? Math.min(0.88, Math.max(isCustom ? 0.22 : 0.45, (rawGlass + 0.16) * customGlassScale))
+        : Math.min(0.85, Math.max(0.05, rawGlass * customGlassScale));
       const rawVeil = Number(settings.veil) / 100;
-      const veilAlpha = activeTheme === "light" ? Math.min(0.75, Math.max(0.18, rawVeil + 0.08)) : Math.min(0.75, Math.max(0, rawVeil));
+      const veilAlpha = activeTheme === "light"
+        ? Math.min(0.75, Math.max(0.14, (rawVeil + 0.08) * (isCustom ? 0.65 : 1)))
+        : Math.min(0.75, Math.max(0, rawVeil * (isCustom ? 0.55 : 1)));
+
+      const glassBlurPx = isCustom ? Math.min(4, Math.max(0, Math.round(settings.blur * 0.4))) : Math.max(4, Math.round(settings.blur * 3 + 8));
 
       document.documentElement.style.setProperty("--glass-alpha", glassAlpha.toFixed(2));
-      document.documentElement.style.setProperty("--glass-blur", `${Math.max(4, Math.round(settings.blur * 3 + 8))}px`);
-      document.documentElement.style.setProperty("--bg-blur", `${settings.blur}px`);
+      document.documentElement.style.setProperty("--glass-blur", `${glassBlurPx}px`);
+      document.documentElement.style.setProperty("--bg-blur", `${isCustom ? Math.min(3, settings.blur) : settings.blur}px`);
       bgVeilEl.style.background = activeTheme === "light" ? `rgba(244, 249, 246, ${veilAlpha.toFixed(2)})` : `rgba(8, 16, 12, ${veilAlpha.toFixed(2)})`;
 
       glassSliderEl.value = settings.glass; blurSliderEl.value = settings.blur; veilSliderEl.value = settings.veil;
@@ -1161,8 +1580,6 @@
 
       ramadanToggleEl.textContent = settings.ramadan ? "Açık" : "Kapalı";
       greetingToggleEl.textContent = settings.greeting ? "Açık" : "Kapalı";
-      edepToggleEl.textContent = settings.edep ? "Açık" : "Kapalı";
-      sealToggleEl.textContent = settings.seal ? "Açık" : "Kapalı";
       modalVersionTitleEl.textContent = `Ayarlar · ${APP_VERSION}`;
       offsetLabelEl.textContent = `Vakit Ofseti (${getCityLabel()} · Dakika)`;
 
@@ -1201,15 +1618,26 @@
       const todayIso = getLocalIsoDate();
       const syncSuffix = currentData.updatedAt ? ` · ${currentData.updatedAt}` : "";
       if (mode === "loading") {
-        statusEl.textContent = `${cityLabel} · Güncelleniyor · ${APP_VERSION}`;
+        statusEl.textContent = `${cityLabel} · Güncelleniyor`;
         return;
       }
       if (mode === "live") {
-        statusEl.textContent = `${cityLabel} · Diyanet${syncSuffix} · ${APP_VERSION}`;
+        statusEl.textContent = `${cityLabel} · Diyanet${syncSuffix}`;
         return;
       }
-      const driftNote = currentData.lastSyncDate && currentData.lastSyncDate !== todayIso ? " · ±1g sapma" : "";
-      statusEl.textContent = `${cityLabel} · Yedek${syncSuffix}${driftNote} · ${APP_VERSION}`;
+      const driftNote = currentData.lastSyncDate && currentData.lastSyncDate !== todayIso ? " · ±1g" : "";
+      statusEl.textContent = `${cityLabel} · Yedek${syncSuffix}${driftNote}`;
+    }
+
+    function renderPageTwoSummary(times) {
+      const cityLabel = getCityLabel();
+      pageTwoCityEl.textContent = `${cityLabel} · Tesbihat & Özet`;
+      const dayMin = Math.max(0, parseMinutes(times.Akşam) - parseMinutes(times.Güneş));
+      const fastMin = Math.max(0, parseMinutes(times.Akşam) - parseMinutes(times.İmsak));
+      daylightSpanEl.textContent = `${Math.floor(dayMin / 60)} sa ${dayMin % 60} dk`;
+      fastingSpanEl.textContent = `${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`;
+      adhanWindowSpanEl.textContent = `${Math.round((Number(settings.adhanSec) || 180) / 60)} dk`;
+      syncClockSpanEl.textContent = currentData.updatedAt || "--:--";
     }
 
     function renderTimes() {
@@ -1275,7 +1703,9 @@
       nextCardEl.classList.toggle("blink-final", !activeAdhan && isBlinkFinal);
       nextCardEl.classList.toggle("urgent", !activeAdhan && !isWithinLastHour && diff <= 5400);
 
-      countdownEl.textContent = `${String(Math.floor(diff / 3600)).padStart(2, "0")}:${String(Math.floor((diff % 3600) / 60)).padStart(2, "0")}:${String(diff % 60).padStart(2, "0")}`;
+      const countdownStr = `${String(Math.floor(diff / 3600)).padStart(2, "0")}:${String(Math.floor((diff % 3600) / 60)).padStart(2, "0")}:${String(diff % 60).padStart(2, "0")}`;
+      countdownEl.textContent = countdownStr;
+      pageTwoCountdownEl.textContent = activeAdhan ? `${activeAdhan} Ezanı` : `${nextName}: ${countdownStr}`;
 
       let titleText = `Sıradaki Vakit: ${nextName}`;
       if (activeAdhan) titleText = activeAdhan === "Güneş" ? "Güneş Doğdu" : `${activeAdhan} Ezanı Vakti`;
@@ -1292,6 +1722,7 @@
       const fastMin = Math.max(0, parseMinutes(times.Akşam) - parseMinutes(times.İmsak));
       ramadanInfoEl.textContent = `İmsak–Akşam: ${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`;
       tomorrowEl.textContent = `İmsak ${tmrImsak} · Güneş ${tmrGunes}`;
+      renderPageTwoSummary(times);
     }
 
     async function fetchTimes() {
@@ -1428,7 +1859,47 @@
       }
     });
 
+    pagerEl.addEventListener("scroll", () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        updateDotsFromScroll();
+      });
+    }, { passive: true });
+
+    document.querySelectorAll(".dots .dot").forEach((dot) => {
+      dot.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        setPage(Number(dot.dataset.page));
+      });
+    });
+
     function openSettings() { renderOffsetControls(); applyTheme(); modalEl.classList.add("open"); }
+
+    document.getElementById("pageOneBtn").addEventListener("click", () => setPage(1));
+    document.getElementById("settingsBtnTwo").addEventListener("click", openSettings);
+
+    document.getElementById("tasbihPad").addEventListener("click", (e) => {
+      const targetBtn = e.target.closest(".chip[data-target]");
+      if (targetBtn) {
+        tasbihState.target = Number(targetBtn.dataset.target);
+        saveTasbih();
+        renderTasbih();
+      }
+    });
+    tasbihIncBtnEl.addEventListener("click", () => {
+      tasbihState.count += 1;
+      const completedLap = tasbihState.target > 0 && tasbihState.count % tasbihState.target === 0;
+      saveTasbih();
+      renderTasbih();
+      triggerTasbihFeedback(completedLap);
+    });
+    document.getElementById("tasbihResetBtn").addEventListener("click", () => {
+      tasbihState.count = 0;
+      saveTasbih();
+      renderTasbih();
+    });
+    personalNoteInputEl.addEventListener("input", saveNote);
 
     document.getElementById("cityChips").addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
@@ -1477,8 +1948,6 @@
     document.getElementById("clearCustomBgBtn").addEventListener("click", () => { localStorage.removeItem(CUSTOM_BG_KEY); if (settings.bg === "custom") settings.bg = "emerald"; saveSettings(); applyTheme(); });
 
     greetingToggleEl.addEventListener("click", () => { settings.greeting = !settings.greeting; saveSettings(); renderTimes(); });
-    edepToggleEl.addEventListener("click", () => { settings.edep = !settings.edep; saveSettings(); renderTimes(); });
-    sealToggleEl.addEventListener("click", () => { settings.seal = !settings.seal; saveSettings(); renderTimes(); });
     ramadanToggleEl.addEventListener("click", () => { settings.ramadan = !settings.ramadan; saveSettings(); renderTimes(); });
 
     offsetGridEl.addEventListener("click", (e) => {
@@ -1497,7 +1966,10 @@
     });
 
     loadSettings();
+    loadTasbih();
+    loadNote();
     loadCache();
+    renderTasbih();
     renderTimes();
     updateStatusLabel(currentData.updatedAt ? "cached" : "loading");
     requestAnimationFrame(() => setTimeout(dismissSplash, 2400));

@@ -36,8 +36,7 @@ jobs:
             "private": true,
             "dependencies": {
               "@capacitor/core": "^6.0.0",
-              "@capacitor/android": "^6.0.0",
-              "@capacitor/local-notifications": "^6.0.0"
+              "@capacitor/android": "^6.0.0"
             },
             "devDependencies": {
               "@capacitor/cli": "^6.0.0"
@@ -71,6 +70,34 @@ jobs:
           import re
           import shutil
 
+          # 1) AndroidManifest.xml: dikey ekran kilidi + bildirim iznini kaldir
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          assert os.path.exists(manifest_path), "AndroidManifest.xml bulunamadi"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              manifest = f.read()
+
+          manifest = re.sub(
+              r'\s*<uses-permission[^>]*POST_NOTIFICATIONS[^>]*/>\s*',
+              '\n',
+              manifest,
+          )
+          if 'android:screenOrientation=' in manifest:
+              manifest = re.sub(
+                  r'android:screenOrientation="[^"]*"',
+                  'android:screenOrientation="portrait"',
+                  manifest,
+              )
+          else:
+              manifest = re.sub(
+                  r'(<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*)',
+                  r'\1\n            android:screenOrientation="portrait"',
+                  manifest,
+                  count=1,
+              )
+          with open(manifest_path, "w", encoding="utf-8") as f:
+              f.write(manifest)
+
+          # 2) MainActivity.java: status bar gizleme + programatik dikey kilit
           matches = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
           assert matches, "MainActivity.java bulunamadi"
           main_java = matches[0]
@@ -79,6 +106,7 @@ jobs:
               src_java = f.read()
 
           extra_imports = """
+          import android.content.pm.ActivityInfo;
           import android.os.Bundle;
           import androidx.core.view.WindowCompat;
           import androidx.core.view.WindowInsetsCompat;
@@ -96,6 +124,7 @@ jobs:
             public void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
               try {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
                 WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
                 WindowInsetsControllerCompat controller =
                     new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
@@ -113,6 +142,7 @@ jobs:
           with open(main_java, "w", encoding="utf-8") as f:
               f.write(src_java)
 
+          # 3) Splash / Launch tema
           launch_style = """<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen.IconBackground">
               <item name="android:windowFullscreen">true</item>
               <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
@@ -134,33 +164,72 @@ jobs:
               with open(style_path, "w", encoding="utf-8") as f:
                   f.write(s)
 
-          logo_path = "../logo.txt"
-          assert os.path.exists(logo_path), "logo.txt bulunamadi"
-
-          raw = open(logo_path, "r", encoding="utf-8").read().strip()
-          if "base64," in raw:
-              raw = raw.split("base64,", 1)[1]
-          raw = "".join(raw.split())
-          data = base64.b64decode(raw, validate=False)
-
+          # 4) Cami & Kubbe ikonu (logo.txt varsa onu kullan, yoksa PIL ile ciz)
           for anydpi_dir in glob.glob("android/app/src/main/res/mipmap-anydpi*"):
               shutil.rmtree(anydpi_dir, ignore_errors=True)
 
           targets = glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png")
           assert targets, "mipmap PNG bulunamadi"
 
+          def build_mosque_icon(size=512):
+              from PIL import Image, ImageDraw
+              img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              draw = ImageDraw.Draw(img)
+              for y in range(size):
+                  t = y / (size - 1)
+                  r = int(22 * (1 - t) + 8 * t)
+                  g = int(59 * (1 - t) + 18 * t)
+                  b = int(47 * (1 - t) + 14 * t)
+                  draw.line([(0, y), (size, y)], fill=(r, g, b, 255))
+              mask = Image.new("L", (size, size), 0)
+              ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=112, fill=255)
+              img.putalpha(mask)
+
+              gold = (253, 224, 71, 255)
+              dark = (13, 34, 27, 255)
+              draw.rounded_rectangle([96, 392, 416, 406], radius=7, fill=gold)
+              for x in (122, 368):
+                  draw.rounded_rectangle([x, 196, x + 22, 392], radius=6, fill=gold)
+                  draw.polygon([(x - 2, 196), (x + 11, 152), (x + 24, 196)], fill=gold)
+              draw.rectangle([158, 276, 354, 392], fill=gold)
+              draw.pieslice([158, 146, 354, 406], start=180, end=360, fill=gold)
+              draw.rectangle([222, 326, 290, 392], fill=dark)
+              draw.pieslice([222, 282, 290, 370], start=180, end=360, fill=dark)
+              draw.line([(256, 146), (256, 128)], fill=gold, width=8)
+              draw.ellipse([228, 84, 284, 140], fill=gold)
+              draw.ellipse([241, 87, 281, 127], fill=dark)
+              return img
+
+          img = None
+          logo_path = "../logo.txt"
+          if os.path.exists(logo_path):
+              raw = open(logo_path, "r", encoding="utf-8").read().strip()
+              if "base64," in raw:
+                  raw = raw.split("base64,", 1)[1]
+              raw = "".join(raw.split())
+              if raw:
+                  try:
+                      data = base64.b64decode(raw, validate=False)
+                      from PIL import Image
+                      img = Image.open(io.BytesIO(data)).convert("RGBA")
+                      print("Loaded icon from logo.txt")
+                  except Exception as e:
+                      print(f"WARN: logo.txt invalid ({e}), using mosque fallback")
+
           written = False
           try:
               from PIL import Image
-              img = Image.open(io.BytesIO(data)).convert("RGBA")
+              if img is None:
+                  img = build_mosque_icon(512)
+                  print("Generated mosque dome fallback icon with PIL")
               for path in targets:
                   size = 192
                   for folder in ("xxxhdpi", "xxhdpi", "xhdpi", "hdpi", "mdpi"):
                       if f"mipmap-{folder}" in path:
                           size = {"xxxhdpi": 192, "xxhdpi": 144, "xhdpi": 96, "hdpi": 72, "mdpi": 48}[folder]
                           break
-                  canvas = Image.new("RGBA", (size, size), (255, 255, 255, 255))
-                  pad = int(size * 0.16)
+                  canvas = Image.new("RGBA", (size, size), (13, 34, 27, 255))
+                  pad = int(size * 0.14)
                   inner = img.resize((size - pad * 2, size - pad * 2), Image.Resampling.LANCZOS)
                   canvas.paste(inner, (pad, pad), inner)
                   canvas.save(path, format="PNG")
@@ -170,13 +239,7 @@ jobs:
               print(f"WARN: PIL icon build failed ({e})")
 
           if not written:
-              if data[:8] == b"\x89PNG\r\n\x1a\n":
-                  for path in targets:
-                      with open(path, "wb") as f:
-                          f.write(data)
-                  print(f"Updated raw PNG mipmap icons ({len(targets)} files)")
-              else:
-                  print("WARN: logo.txt is not valid PNG; keeping Capacitor default icons")
+              print("WARN: keeping Capacitor default icons")
           PY
 
           ./node_modules/.bin/cap sync android

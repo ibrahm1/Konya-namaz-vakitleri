@@ -54,6 +54,7 @@ jobs:
 
           cd app_src
           npm install --no-audit --no-fund
+          python3 -m pip install -q pillow
           ./node_modules/.bin/cap add android
 
           CODE=$((6 + ${GITHUB_RUN_NUMBER:-1}))
@@ -63,12 +64,9 @@ jobs:
           grep -q 'versionName "1.6"' android/app/build.gradle
 
           python3 - << 'PY'
-          import base64
           import glob
-          import io
           import os
           import re
-          import shutil
 
           # 1) AndroidManifest.xml: dikey ekran kilidi + bildirim iznini kaldir
           manifest_path = "android/app/src/main/AndroidManifest.xml"
@@ -163,16 +161,19 @@ jobs:
                   s = re.sub(r"(\s*)</resources>", "\n    " + launch_style + "\n</resources>", s, count=1)
               with open(style_path, "w", encoding="utf-8") as f:
                   f.write(s)
+          PY
 
-          # 4) Cami & Kubbe ikonu (logo.txt varsa onu kullan, yoksa PIL ile ciz)
-          for anydpi_dir in glob.glob("android/app/src/main/res/mipmap-anydpi*"):
-              shutil.rmtree(anydpi_dir, ignore_errors=True)
+          ./node_modules/.bin/cap sync android
 
-          targets = glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png")
-          assert targets, "mipmap PNG bulunamadi"
+          python3 - << 'PY'
+          import base64
+          import glob
+          import io
+          import os
+          import shutil
+          from PIL import Image, ImageDraw
 
           def build_mosque_icon(size=512):
-              from PIL import Image, ImageDraw
               img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
               draw = ImageDraw.Draw(img)
               for y in range(size):
@@ -200,6 +201,9 @@ jobs:
               draw.ellipse([241, 87, 281, 127], fill=dark)
               return img
 
+          for anydpi_dir in glob.glob("android/app/src/main/res/mipmap-anydpi*"):
+              shutil.rmtree(anydpi_dir, ignore_errors=True)
+
           img = None
           logo_path = "../logo.txt"
           if os.path.exists(logo_path):
@@ -209,40 +213,34 @@ jobs:
               raw = "".join(raw.split())
               if raw:
                   try:
-                      data = base64.b64decode(raw, validate=False)
-                      from PIL import Image
-                      img = Image.open(io.BytesIO(data)).convert("RGBA")
+                      img = Image.open(io.BytesIO(base64.b64decode(raw, validate=False))).convert("RGBA")
                       print("Loaded icon from logo.txt")
                   except Exception as e:
                       print(f"WARN: logo.txt invalid ({e}), using mosque fallback")
+                      img = None
 
-          written = False
-          try:
-              from PIL import Image
-              if img is None:
-                  img = build_mosque_icon(512)
-                  print("Generated mosque dome fallback icon with PIL")
-              for path in targets:
-                  size = 192
-                  for folder in ("xxxhdpi", "xxhdpi", "xhdpi", "hdpi", "mdpi"):
-                      if f"mipmap-{folder}" in path:
-                          size = {"xxxhdpi": 192, "xxhdpi": 144, "xhdpi": 96, "hdpi": 72, "mdpi": 48}[folder]
-                          break
-                  canvas = Image.new("RGBA", (size, size), (13, 34, 27, 255))
-                  pad = int(size * 0.14)
-                  inner = img.resize((size - pad * 2, size - pad * 2), Image.Resampling.LANCZOS)
-                  canvas.paste(inner, (pad, pad), inner)
-                  canvas.save(path, format="PNG")
-              written = True
-              print(f"Updated padded PNG icons with PIL ({len(targets)} files)")
-          except Exception as e:
-              print(f"WARN: PIL icon build failed ({e})")
+          if img is None:
+              img = build_mosque_icon(512)
+              print("Generated mosque dome fallback icon with PIL")
 
-          if not written:
-              print("WARN: keeping Capacitor default icons")
+          sizes = {"xxxhdpi": 192, "xxhdpi": 144, "xhdpi": 96, "hdpi": 72, "mdpi": 48}
+          targets = glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png")
+          assert targets, "mipmap PNG bulunamadi"
+
+          for path in targets:
+              size = 192
+              for folder, px in sizes.items():
+                  if f"mipmap-{folder}" in path:
+                      size = px
+                      break
+              canvas = Image.new("RGBA", (size, size), (13, 34, 27, 255))
+              pad = int(size * 0.14)
+              inner = img.resize((size - pad * 2, size - pad * 2), Image.Resampling.LANCZOS)
+              canvas.paste(inner, (pad, pad), inner)
+              canvas.save(path, format="PNG")
+
+          print(f"FINAL_ICONS_OK: {len(targets)}")
           PY
-
-          ./node_modules/.bin/cap sync android
 
       - name: Decode Release Keystore
         env:

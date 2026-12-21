@@ -171,7 +171,7 @@ jobs:
           from PIL import Image, ImageDraw
 
           def build_mosque_icon(size=512):
-              img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              img = Image.new("RGBA", (size, size), (13, 34, 27, 255))
               draw = ImageDraw.Draw(img)
               for y in range(size):
                   t = y / (size - 1)
@@ -179,9 +179,6 @@ jobs:
                   g = int(59 * (1 - t) + 18 * t)
                   b = int(47 * (1 - t) + 14 * t)
                   draw.line([(0, y), (size, y)], fill=(r, g, b, 255))
-              mask = Image.new("L", (size, size), 0)
-              ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=112, fill=255)
-              img.putalpha(mask)
 
               gold = (253, 224, 71, 255)
               dark = (13, 34, 27, 255)
@@ -202,7 +199,7 @@ jobs:
               shutil.rmtree(anydpi_dir, ignore_errors=True)
 
           img = build_mosque_icon(512)
-          print("Forced mosque dome icon with PIL")
+          print("Forced full-bleed mosque dome icon with PIL")
 
           sizes = {"xxxhdpi": 192, "xxhdpi": 144, "xhdpi": 96, "hdpi": 72, "mdpi": 48}
           targets = glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png")
@@ -214,11 +211,8 @@ jobs:
                   if f"mipmap-{folder}" in path:
                       size = px
                       break
-              canvas = Image.new("RGBA", (size, size), (13, 34, 27, 255))
-              pad = int(size * 0.14)
-              inner = img.resize((size - pad * 2, size - pad * 2), Image.Resampling.LANCZOS)
-              canvas.paste(inner, (pad, pad), inner)
-              canvas.save(path, format="PNG")
+              resized = img.resize((size, size), Image.Resampling.LANCZOS)
+              resized.save(path, format="PNG")
 
           print(f"FINAL_ICONS_OK: {len(targets)}")
           PY

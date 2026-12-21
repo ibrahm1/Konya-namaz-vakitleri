@@ -282,11 +282,12 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
 
+    /* Dervis selami: Edep Ya Hu ile birebir ayni isik supurmesi ve sabit boyut */
     .header .greeting {
       font-family: var(--greeting-font);
       font-style: italic;
       font-weight: 700;
-      font-size: clamp(1.04rem, 2.35vh, 1.26rem);
+      font-size: clamp(1.06rem, 2.2vh, 1.24rem);
       letter-spacing: 0.04em;
       line-height: 1.15;
       transform: skewX(-8deg) translateZ(0);
@@ -314,7 +315,6 @@
         drop-shadow(0 0 14px rgba(254, 240, 138, 0.48))
         drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65));
       animation: edepFlashlight 8.5s ease-in-out infinite;
-      transition: color 1.2s ease;
     }
 
     body[data-theme="light"] .header .greeting {
@@ -400,7 +400,6 @@
         drop-shadow(0 0 14px rgba(254, 240, 138, 0.48))
         drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65));
       animation: edepFlashlight 8.5s ease-in-out infinite;
-      transition: color 1.2s ease;
     }
 
     body[data-theme="light"] .edep-calligraphy {
@@ -432,7 +431,7 @@
     .edep-body { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 0; }
     .edep-sub { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: clamp(0.66rem, 1.45vh, 0.8rem); color: var(--muted); font-weight: 600; text-align: center; text-shadow: var(--text-shadow); line-height: 1.25; }
     .edep-sub span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .edep-seal { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; border-left: 1px solid var(--border); font-family: var(--arabic-font); font-size: clamp(0.64rem, 1.32vh, 0.78rem); line-height: 1.32; color: var(--edep-color); text-shadow: var(--text-shadow); white-space: nowrap; flex-shrink: 0; transition: color 1.2s ease; }
+    .edep-seal { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; border-left: 1px solid var(--border); font-family: var(--arabic-font); font-size: clamp(0.64rem, 1.32vh, 0.78rem); line-height: 1.32; color: var(--edep-color); text-shadow: var(--text-shadow); white-space: nowrap; flex-shrink: 0; }
 
     .quote-card { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; padding: 7px 12px; gap: 3px; min-height: 0; overflow: hidden; }
     .quote-text { font-size: clamp(0.88rem, 2.05vh, 1.08rem); font-weight: 500; line-height: 1.28; text-shadow: var(--text-shadow); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -632,10 +631,6 @@
       .pager { width: min(100vw, 460px); border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
       .page-panel { flex: 0 0 100%; width: 100%; }
       .modal { max-width: 460px; margin: 0 auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-radius: 20px; }
-    }
-
-    @media (max-width: 900px) and (orientation: landscape) {
-      .countdown { font-size: clamp(1.5rem, 7vh, 2.2rem); }
     }
   </style>
 </head>
@@ -1100,7 +1095,15 @@
     let prevTrackerDone = -1;
     let tasbihPulseTimer = null, copyToastTimer = null, storageWarnTimer = null, tickTimer = null, rafId = null;
     let activePage = 1, lastQuoteDayKey = "", lastAlertBucket = "", lastCountdownSignature = "", lastEdepPeriod = "";
-    let splashDismissed = false, fetchController = null, fetchGen = 0, lastAutoSyncAttemptDate = "", lastSyncSuccessMs = 0, lastStatusMode = "cached", storageWarningActive = false;
+    let splashDismissed = false, fetchController = null, fetchGen = 0, lastSyncSuccessMs = 0, lastStatusMode = "cached", storageWarningActive = false;
+
+    function lockPortraitOrientation() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === "function") {
+          screen.orientation.lock("portrait").catch(() => {});
+        }
+      } catch (_) {}
+    }
 
     function showStorageWarning() {
       storageWarningActive = true;
@@ -1410,13 +1413,13 @@
         const correctedImsak = addMinutesToClock(t.Imsak, IMSAK_API_CORRECTION_MIN);
         const cityData = normalizeCityData({ date: formatTurkishDate(d, now), times: { İmsak: correctedImsak, Güneş: t.Sunrise, Öğle: t.Dhuhr, İkindi: t.Asr, Akşam: t.Maghrib, Yatsı: t.Isha }, tomorrow: tmr, updatedAt: new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(now), lastSyncDate: getLocalIsoDate(now) });
         saveCityCache(cityKey, cityData);
-        if (settings.city === cityKey && gen === fetchGen) { currentData = cityData; lastSyncSuccessMs = Date.now(); lastAutoSyncAttemptDate = getLocalIsoDate(now); updateStatusLabel("live"); lastCountdownSignature = ""; renderTimes(true); }
+        if (settings.city === cityKey && gen === fetchGen) { currentData = cityData; lastSyncSuccessMs = Date.now(); updateStatusLabel("live"); lastCountdownSignature = ""; renderTimes(true); }
       } catch (err) {
         if (err?.name === "AbortError" && gen !== fetchGen) return;
         if (settings.city === cityKey && gen === fetchGen) { updateStatusLabel("cached"); lastCountdownSignature = ""; renderTimes(true); }
       } finally { clearTimeout(timeoutId); if (fetchController === controller) fetchController = null; }
     }
-    function maybeAutoSync(force = false) { if (!navigator.onLine) return; const nowMs = Date.now(), todayIso = getLocalIsoDate(new Date(nowMs)); if (force || (currentData.lastSyncDate && currentData.lastSyncDate !== todayIso) || (nowMs - lastSyncSuccessMs >= AUTO_SYNC_INTERVAL_MS) || lastSyncSuccessMs === 0) { lastAutoSyncAttemptDate = todayIso; fetchTimes(); } }
+    function maybeAutoSync(force = false) { if (!navigator.onLine) return; const nowMs = Date.now(), todayIso = getLocalIsoDate(new Date(nowMs)); if (force || (currentData.lastSyncDate && currentData.lastSyncDate !== todayIso) || (nowMs - lastSyncSuccessMs >= AUTO_SYNC_INTERVAL_MS) || lastSyncSuccessMs === 0) { fetchTimes(); } }
 
     async function copyQuotePayload() { const payload = `${quoteTextEl.textContent} — ${quoteSrcEl.textContent}`; try { if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload); else { const ta = document.createElement("textarea"); ta.value = payload; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } const prevSrc = quoteSrcEl.textContent; quoteSrcEl.textContent = "Kopyalandı"; clearTimeout(copyToastTimer); copyToastTimer = setTimeout(() => { quoteSrcEl.textContent = prevSrc; }, 1400); } catch (_) {} }
     function handleQuoteTap() { if (quoteTextEl.scrollHeight > quoteTextEl.clientHeight + 4) { quoteFullTextEl.textContent = quoteTextEl.textContent; quoteFullSrcEl.textContent = quoteSrcEl.textContent; quoteModalEl.classList.add("open"); } else copyQuotePayload(); }
@@ -1424,7 +1427,7 @@
     function startTicker() { if (!tickTimer) tickTimer = setInterval(() => { renderTimes(false); if (new Date().getSeconds() === 0) maybeAutoSync(false); }, 1000); }
     function stopTicker() { if (tickTimer) { clearInterval(tickTimer); tickTimer = null; } }
 
-    document.addEventListener("visibilitychange", () => { if (document.hidden) { document.body.classList.add("is-hidden"); stopTicker(); } else { document.body.classList.remove("is-hidden"); maybeAutoSync(false); applyTheme(); lastCountdownSignature = ""; renderTimes(true); startTicker(); } });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { document.body.classList.add("is-hidden"); stopTicker(); } else { document.body.classList.remove("is-hidden"); lockPortraitOrientation(); maybeAutoSync(false); applyTheme(); lastCountdownSignature = ""; renderTimes(true); startTicker(); } });
     pagerEl.addEventListener("scroll", () => { if (!rafId) rafId = requestAnimationFrame(() => { rafId = null; updateDotsFromScroll(); }); }, { passive: true });
     document.querySelectorAll(".dots .dot").forEach((dot) => dot.addEventListener("pointerdown", (e) => { e.preventDefault(); setPage(Number(dot.dataset.page)); }));
 
@@ -1479,6 +1482,7 @@
     greetingToggleEl.addEventListener("click", () => { settings.greeting = !settings.greeting; saveSettings(); applyTheme(); renderTimes(false); });
     ramadanToggleEl.addEventListener("click", () => { settings.ramadan = !settings.ramadan; saveSettings(); applyTheme(); lastCountdownSignature = ""; renderTimes(true); });
 
+    lockPortraitOrientation();
     loadCache(); loadSettings(); loadTasbih(); loadTracker(); loadKazaAndCuz();
     applyTheme(); renderTasbih(); renderTracker(); renderKazaAndCuz(); renderTimes(true);
     updateStatusLabel(currentData.updatedAt ? "cached" : "loading");

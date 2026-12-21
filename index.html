@@ -67,8 +67,8 @@
     }
 
     body[data-theme="light"][data-bg="custom"] {
-      --header-bg: rgba(250, 247, 240, 0.72);
-      --btn-bg: rgba(250, 247, 240, 0.78);
+      --header-bg: rgba(250, 247, 240, 0.82);
+      --btn-bg: rgba(250, 247, 240, 0.86);
     }
 
     body[data-tint="amber"] { --tint-color: rgba(212, 168, 79, 0.13); }
@@ -1335,18 +1335,28 @@
       const isCustom = settings.bg === "custom" && Boolean(customBg);
       bgLayerEl.style.backgroundImage = isCustom ? `url("${customBg.replace(/"/g, "%22")}")` : (SCENE_STYLES[settings.bg] || SCENE_STYLES.emerald);
       const bgBlurPx = isCustom ? Math.min(3, settings.blur) : settings.blur;
-      bgLayerEl.style.filter = activeTheme === "light"
-        ? `blur(${bgBlurPx}px) brightness(1.18) saturate(0.62) contrast(0.96)`
-        : `blur(${bgBlurPx}px) contrast(1.03)`;
-      const rawGlass = Number(settings.glass) / 100, customGlassScale = isCustom ? 0.58 : 1;
-      const glassAlpha = activeTheme === "light" ? Math.min(0.88, Math.max(isCustom ? 0.56 : 0.68, (rawGlass * 0.65 + 0.34) * customGlassScale)) : Math.min(0.9, Math.max(0.22, rawGlass * customGlassScale));
+      if (activeTheme === "light") {
+        bgLayerEl.style.filter = isCustom
+          ? `blur(${bgBlurPx}px) brightness(0.84) saturate(0.86) contrast(1.04)`
+          : `blur(${bgBlurPx}px) brightness(1.08) saturate(0.72) contrast(0.98)`;
+      } else {
+        bgLayerEl.style.filter = `blur(${bgBlurPx}px) contrast(1.03)`;
+      }
+      const rawGlass = Number(settings.glass) / 100, customGlassScale = isCustom ? 0.68 : 1;
+      const glassAlpha = activeTheme === "light" ? Math.min(0.86, Math.max(isCustom ? 0.62 : 0.68, (rawGlass * 0.62 + 0.32) * customGlassScale)) : Math.min(0.9, Math.max(0.22, rawGlass * customGlassScale));
       const rawVeil = Number(settings.veil) / 100;
-      const veilAlpha = activeTheme === "light" ? Math.min(0.84, Math.max(0.52, (rawVeil * 0.45 + 0.48) * (isCustom ? 0.85 : 1))) : Math.min(0.75, Math.max(0, rawVeil * (isCustom ? 0.55 : 1)));
+      const veilAlpha = activeTheme === "light"
+        ? (isCustom ? Math.min(0.42, Math.max(0.18, rawVeil * 0.45)) : Math.min(0.76, Math.max(0.46, rawVeil * 0.45 + 0.44)))
+        : Math.min(0.75, Math.max(0, rawVeil * (isCustom ? 0.55 : 1)));
       const glassBlurPx = isCustom ? Math.min(2, Math.max(0, Math.round(settings.blur * 0.2))) : Math.min(8, Math.max(0, Math.round(settings.blur * 0.6)));
       document.documentElement.style.setProperty("--glass-alpha", glassAlpha.toFixed(2));
       document.documentElement.style.setProperty("--glass-blur", `${glassBlurPx}px`);
       document.documentElement.style.setProperty("--bg-blur", `${bgBlurPx}px`);
-      bgVeilEl.style.background = activeTheme === "light" ? `rgba(246, 242, 233, ${veilAlpha.toFixed(2)})` : `rgba(8, 16, 12, ${veilAlpha.toFixed(2)})`;
+      bgVeilEl.style.background = activeTheme === "light"
+        ? (isCustom
+            ? `linear-gradient(180deg, rgba(246, 242, 233, ${(veilAlpha * 0.75).toFixed(2)}) 0%, rgba(20, 34, 28, ${(veilAlpha * 0.35).toFixed(2)}) 100%)`
+            : `rgba(246, 242, 233, ${veilAlpha.toFixed(2)})`)
+        : `rgba(8, 16, 12, ${veilAlpha.toFixed(2)})`;
       glassSliderEl.value = settings.glass; blurSliderEl.value = settings.blur; veilSliderEl.value = settings.veil;
       glassValEl.textContent = `${settings.glass}%`; blurValEl.textContent = `${settings.blur}px`; veilValEl.textContent = `${settings.veil}%`;
       ramadanToggleEl.textContent = settings.ramadan ? "Açık" : "Kapalı"; greetingToggleEl.textContent = settings.greeting ? "Açık" : "Kapalı";

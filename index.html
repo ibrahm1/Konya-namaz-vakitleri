@@ -4,7 +4,163 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Konya Namaz Vakitleri</title>
-  <style>
+  
+/* ===== NATURE REFRESH: görsel iyileştirmeler ===== */
+:root {
+  --accent: #8fc9a2;
+  --gold-accent: #dfc18a;
+  --edep-color: #d9e7d7;
+  --accent-soft: rgba(143, 201, 162, 0.17);
+  --border: rgba(218, 232, 215, 0.24);
+  --modal-bg: #14251d;
+  --btn-bg: rgba(18, 37, 28, 0.76);
+  --header-bg: rgba(17, 39, 29, 0.66);
+}
+
+body[data-theme="light"] {
+  --accent: #397b59;
+  --gold-accent: #98713b;
+  --edep-color: #285b43;
+  --accent-soft: rgba(57, 123, 89, 0.12);
+  --border: rgba(44, 83, 59, 0.19);
+  --modal-bg: #f5f3e9;
+  --btn-bg: rgba(247, 246, 237, 0.9);
+  --header-bg: rgba(246, 246, 235, 0.86);
+}
+
+.header,
+.card,
+.page-card,
+.page-heading,
+.page-meta,
+.schedule-card,
+.cuz-card,
+.quote-card,
+.edep-card,
+.times-card,
+.next-card {
+  border-radius: 20px;
+  border-color: var(--border);
+}
+
+.header {
+  box-shadow: 0 8px 24px rgba(4, 17, 10, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.card,
+.page-card,
+.schedule-card,
+.cuz-card,
+.times-card,
+.quote-card,
+.edep-card,
+.next-card {
+  box-shadow: 0 10px 28px rgba(4, 17, 10, 0.15);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+.next-card {
+  border: 1px solid rgba(223, 193, 138, 0.35);
+}
+
+.edep-card {
+  border: 1px solid rgba(143, 201, 162, 0.32);
+}
+
+.quote-card {
+  border: 1px solid rgba(223, 193, 138, 0.28);
+}
+
+.tracker-row,
+.kaza-item {
+  border-radius: 15px;
+  border-color: var(--border);
+}
+
+.tracker-row {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+.check-box,
+.cuz-box {
+  border-radius: 9px;
+}
+
+.cuz-box.checked {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.tasbih-pad .chip,
+.tasbih-pad .btn,
+.chip,
+.btn,
+.kaza-actions button {
+  border-radius: 13px;
+  transition: transform 150ms ease, filter 150ms ease, background-color 150ms ease;
+}
+
+.chip.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.tasbih-btn-main {
+  box-shadow: 0 10px 24px rgba(3, 20, 12, 0.24);
+}
+
+.progress,
+.tracker-bar {
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.progress > div,
+.tracker-bar > div {
+  border-radius: inherit;
+}
+
+.modal {
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+}
+
+.setting-group {
+  border-radius: 16px;
+}
+
+.backup-area,
+.cuz-note-input {
+  border-radius: 13px;
+}
+
+body[data-theme="light"] .header,
+body[data-theme="light"] .card,
+body[data-theme="light"] .page-card,
+body[data-theme="light"] .schedule-card,
+body[data-theme="light"] .cuz-card,
+body[data-theme="light"] .times-card,
+body[data-theme="light"] .quote-card,
+body[data-theme="light"] .edep-card,
+body[data-theme="light"] .next-card {
+  box-shadow: 0 8px 22px rgba(40, 63, 44, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tasbih-pad .chip,
+  .tasbih-pad .btn,
+  .chip,
+  .btn,
+  .kaza-actions button {
+    transition: none;
+  }
+}
+<style>
     :root {
       --glass-alpha: 0.36;
       --bg-card: rgba(13, 22, 18, var(--glass-alpha));

@@ -164,13 +164,13 @@
 
     .bg-layer {
       position: fixed;
-      inset: -8px;
+      inset: -18px;
       z-index: 0;
       background-position: center;
       background-size: cover;
       background-repeat: no-repeat;
       filter: blur(var(--bg-blur)) contrast(1.03);
-      transform: scale(1.01) translateZ(0);
+      transform: translateZ(0);
       pointer-events: none;
     }
 
@@ -185,13 +185,12 @@
       display: flex;
       overflow-x: auto;
       overflow-y: hidden;
-      scroll-snap-type: x proximity;
+      scroll-snap-type: x mandatory;
       scroll-behavior: auto;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-x: contain;
       touch-action: pan-x;
-      will-change: scroll-position;
       contain: layout style;
     }
 
@@ -202,8 +201,16 @@
       width: 100vw;
       height: 100dvh;
       scroll-snap-align: start;
+      scroll-snap-stop: always;
+      content-visibility: auto;
+      contain-intrinsic-size: 100vw 100dvh;
       transform: translateZ(0);
       contain: layout style;
+    }
+
+    .pager.is-scrolling .edep-calligraphy,
+    .pager.is-scrolling .header .greeting {
+      animation-play-state: paused;
     }
 
     .app {
@@ -319,9 +326,7 @@
       background-position: 100% 0;
       -webkit-background-clip: text;
       background-clip: text;
-      filter:
-        drop-shadow(0 0 10px rgba(212, 168, 79, 0.34))
-        drop-shadow(0 1px 5px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
       animation: edepFlashlight 8.5s ease-in-out infinite;
     }
 
@@ -401,9 +406,7 @@
       background-position: 100% 0;
       -webkit-background-clip: text;
       background-clip: text;
-      filter:
-        drop-shadow(0 0 11px rgba(212, 168, 79, 0.34))
-        drop-shadow(0 1px 6px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
       animation: edepFlashlight 8.5s ease-in-out infinite;
     }
 
@@ -1103,7 +1106,7 @@
     let trackerUndoSnapshot = null;
     let trackerUndoTimer = null;
     let prevTrackerDone = -1;
-    let tasbihPulseTimer = null, copyToastTimer = null, storageWarnTimer = null, tickTimer = null, rafId = null;
+    let tasbihPulseTimer = null, copyToastTimer = null, storageWarnTimer = null, tickTimer = null, rafId = null, scrollIdleTimer = null;
     let activePage = 1, lastQuoteDayKey = "", lastAlertBucket = "", lastCountdownSignature = "", lastEdepPeriod = "";
     let splashDismissed = false, fetchController = null, fetchGen = 0, lastSyncSuccessMs = 0, lastStatusMode = "cached", storageWarningActive = false;
 
@@ -1442,7 +1445,12 @@
     function stopTicker() { if (tickTimer) { clearInterval(tickTimer); tickTimer = null; } }
 
     document.addEventListener("visibilitychange", () => { if (document.hidden) { document.body.classList.add("is-hidden"); stopTicker(); } else { document.body.classList.remove("is-hidden"); lockPortraitOrientation(); maybeAutoSync(false); applyTheme(); lastCountdownSignature = ""; renderTimes(true); startTicker(); } });
-    pagerEl.addEventListener("scroll", () => { if (!rafId) rafId = requestAnimationFrame(() => { rafId = null; updateDotsFromScroll(); }); }, { passive: true });
+    pagerEl.addEventListener("scroll", () => {
+      pagerEl.classList.add("is-scrolling");
+      clearTimeout(scrollIdleTimer);
+      scrollIdleTimer = setTimeout(() => pagerEl.classList.remove("is-scrolling"), 120);
+      if (!rafId) rafId = requestAnimationFrame(() => { rafId = null; updateDotsFromScroll(); });
+    }, { passive: true });
     document.querySelectorAll(".dots .dot").forEach((dot) => dot.addEventListener("pointerdown", (e) => { e.preventDefault(); setPage(Number(dot.dataset.page)); }));
 
     function openSettings() { backupStatusEl.textContent = ""; applyTheme(); modalEl.classList.add("open"); }

@@ -1,8 +1,14 @@
+```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#183729" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Namaz Vakitleri" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Konya Namaz Vakitleri</title>
   <style>
     :root {
@@ -13,11 +19,11 @@
       --muted: rgba(235, 229, 214, 0.80);
       --accent: #34d399;
       --gold-accent: #d4a84f;
-      --edep-color: #d8d0be;
+      --edep-color: #f4efe4;
       --accent-soft: rgba(52, 211, 153, 0.14);
       --warn: #d4a84f;
       --danger: #c2413b;
-      --dynamic-alert: #d4a84f;
+      --dynamic-alert: #e6d7b8;
       --danger-soft: rgba(194, 65, 59, 0.24);
       --modal-bg: #111c17;
       --btn-bg: rgba(13, 22, 18, 0.68);
@@ -30,8 +36,8 @@
       --tint-blend: soft-light;
       --glass-blur: 6px;
       --text-shadow: 0 1px 6px rgba(5, 10, 8, 0.55);
-      --crescent-fill: #f3efe6;
-      --crescent-glow: drop-shadow(0 0 11px rgba(212, 168, 79, 0.34));
+      --crescent-fill: #f6f2e9;
+      --crescent-glow: drop-shadow(0 0 16px rgba(246, 242, 233, 0.72)) drop-shadow(0 0 28px rgba(230, 215, 184, 0.45));
       --script-font: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
       --greeting-font: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
       --arabic-font: "Scheherazade New", "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
@@ -44,7 +50,7 @@
       --muted: rgba(18, 36, 29, 0.72);
       --accent: #0f766e;
       --gold-accent: #8a5a14;
-      --edep-color: #1f4d3e;
+      --edep-color: #f4efe4;
       --accent-soft: rgba(15, 118, 110, 0.11);
       --danger: #b42318;
       --danger-soft: rgba(180, 35, 24, 0.12);
@@ -56,8 +62,8 @@
       --veil-color: rgba(246, 242, 233, 0.56);
       --tint-blend: multiply;
       --text-shadow: none;
-      --crescent-fill: #0f766e;
-      --crescent-glow: none;
+      --crescent-fill: #f6f2e9;
+      --crescent-glow: drop-shadow(0 0 12px rgba(246, 242, 233, 0.65));
     }
 
     body[data-bg="custom"] {
@@ -112,14 +118,31 @@
       gap: 14px;
       padding: 0 24px;
       text-align: center;
-      background: radial-gradient(circle at 50% 35%, rgba(212, 168, 79, 0.18), transparent 58%), linear-gradient(165deg, #132820 0%, #0b1712 55%, #070e0b 100%);
-      transition: opacity 0.35s ease;
+      background: radial-gradient(circle at 50% 35%, rgba(246, 242, 233, 0.16), transparent 58%), linear-gradient(165deg, #132820 0%, #0b1712 55%, #070e0b 100%);
+      transition: opacity 0.45s ease;
       pointer-events: auto;
     }
 
     .splash-screen.hide { opacity: 0; pointer-events: none; }
 
-    .splash-crescent { width: 84px; height: 84px; display: block; filter: var(--crescent-glow); }
+    .splash-crescent {
+      width: 88px;
+      height: 88px;
+      display: block;
+      filter: drop-shadow(0 0 18px rgba(250, 247, 240, 0.85)) drop-shadow(0 0 34px rgba(230, 215, 184, 0.52));
+      animation: moonGlowPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes moonGlowPulse {
+      0%, 100% {
+        transform: scale(0.98);
+        filter: drop-shadow(0 0 14px rgba(250, 247, 240, 0.7)) drop-shadow(0 0 26px rgba(230, 215, 184, 0.38));
+      }
+      50% {
+        transform: scale(1.03);
+        filter: drop-shadow(0 0 24px rgba(255, 253, 247, 0.98)) drop-shadow(0 0 42px rgba(230, 215, 184, 0.65));
+      }
+    }
 
     .splash-title {
       font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
@@ -296,6 +319,7 @@
       font-size: clamp(0.88rem, 2.15vh, 1.06rem);
       font-weight: 500;
       letter-spacing: 0.01em;
+      color: #f6f2e9;
       text-shadow: var(--text-shadow);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
@@ -316,33 +340,20 @@
       background-image:
         linear-gradient(
           108deg,
-          var(--edep-color) 0%,
-          var(--edep-color) 28%,
-          #ebd08c 43%,
-          #fbf7ec 50%,
-          #ebd08c 57%,
-          var(--edep-color) 72%,
-          var(--edep-color) 100%
+          #f4efe4 0%,
+          #ede3cf 28%,
+          #fff9eb 48%,
+          #ede3cf 72%,
+          #f4efe4 100%
         );
       background-size: 320% 100%;
       background-position: 100% 0;
       -webkit-background-clip: text;
       background-clip: text;
-      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+      filter:
+        drop-shadow(0 0 10px rgba(244, 239, 228, 0.45))
+        drop-shadow(0 1px 4px rgba(0, 0, 0, 0.42));
       animation: edepFlashlight 8.5s ease-in-out infinite;
-    }
-
-    body[data-theme="light"] .header .greeting {
-      background-image:
-        linear-gradient(
-          108deg,
-          var(--edep-color) 0%,
-          var(--edep-color) 32%,
-          #8a5a14 48%,
-          var(--edep-color) 64%,
-          var(--edep-color) 100%
-        );
-      filter: none;
     }
 
     body.is-hidden .header .greeting { animation-play-state: paused; }
@@ -354,6 +365,7 @@
       border-radius: 16px;
       padding: 8px 12px;
       transform: translateZ(0);
+      overflow: hidden;
     }
 
     .next-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
@@ -375,12 +387,18 @@
     .next-card.adhan-active .countdown, .next-card.adhan-active .next-title { color: var(--gold-accent); }
     .next-sub { font-size: clamp(0.8rem, 1.85vh, 0.94rem); color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; text-align: center; }
 
-    .progress { width: 100%; height: 4px; border-radius: 999px; background: rgba(148, 163, 155, 0.24); overflow: hidden; margin-top: 3px; }
-    .progress > div { height: 100%; width: 0%; min-width: 0; border-radius: 999px; background: var(--accent); transition: width 0.4s linear, background-color 0.4s linear; }
-    .next-card.urgent .progress > div, .next-card.critical .progress > div { background: var(--dynamic-alert); }
+    .progress { width: 100%; height: 5px; border-radius: 999px; background: rgba(148, 163, 155, 0.24); overflow: hidden; margin-top: 4px; }
+    .progress > div {
+      height: 100%;
+      width: 0%;
+      min-width: 0;
+      border-radius: 999px;
+      background: var(--dynamic-alert);
+      box-shadow: 0 0 8px rgba(230, 215, 184, 0.35);
+      transition: width 0.4s linear, background-color 0.4s linear;
+    }
 
-    .edep-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; overflow: hidden; padding: 7px 12px; background: linear-gradient(180deg, var(--bg-card), rgba(212, 168, 79, 0.09)); }
-    body[data-theme="light"] .edep-card { background: linear-gradient(180deg, var(--bg-card), rgba(138, 90, 20, 0.05)); }
+    .edep-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; overflow: hidden; padding: 7px 12px; background: var(--bg-card); }
 
     .edep-calligraphy {
       position: relative;
@@ -416,11 +434,11 @@
       background-image:
         linear-gradient(
           108deg,
-          var(--edep-color) 0%,
-          var(--edep-color) 32%,
+          #285b43 0%,
+          #285b43 32%,
           #8a5a14 48%,
-          var(--edep-color) 64%,
-          var(--edep-color) 100%
+          #285b43 64%,
+          #285b43 100%
         );
       filter: none;
     }
@@ -437,19 +455,19 @@
     .edep-body { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 0; }
     .edep-sub { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: clamp(0.66rem, 1.45vh, 0.79rem); color: var(--muted); font-weight: 500; text-align: center; text-shadow: var(--text-shadow); line-height: 1.28; }
     .edep-sub span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .edep-seal { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; border-left: 1px solid var(--border); font-family: var(--arabic-font); font-size: clamp(0.66rem, 1.38vh, 0.8rem); line-height: 1.38; color: var(--edep-color); text-shadow: var(--text-shadow); white-space: nowrap; flex-shrink: 0; }
+    .edep-seal { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; border-left: 1px solid var(--border); font-family: var(--arabic-font); font-size: clamp(0.66rem, 1.38vh, 0.8rem); line-height: 1.38; color: var(--muted); text-shadow: var(--text-shadow); white-space: nowrap; flex-shrink: 0; }
 
     .quote-card { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; padding: 7px 12px; gap: 3px; min-height: 0; overflow: hidden; }
     .quote-text { font-family: var(--script-font); font-size: clamp(0.88rem, 2.02vh, 1.05rem); font-weight: 500; line-height: 1.36; text-shadow: var(--text-shadow); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .quote-src { font-size: clamp(0.71rem, 1.52vh, 0.82rem); color: var(--muted); font-weight: 400; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
-    .times-card { display: flex; flex-direction: column; justify-content: space-between; min-height: 0; padding: 6px 10px 10px; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 10px; border-radius: 7px; border-left: 2px solid transparent; font-size: clamp(0.9rem, 2.02vh, 1.06rem); font-weight: 400; font-variant-numeric: tabular-nums; text-shadow: var(--text-shadow); }
+    .times-card { display: flex; flex-direction: column; justify-content: space-between; min-height: 0; padding: 7px 10px 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 10px; border-radius: 9px; font-size: clamp(0.9rem, 2.02vh, 1.06rem); font-weight: 400; font-variant-numeric: tabular-nums; text-shadow: var(--text-shadow); }
     .row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .row > span:last-child { white-space: nowrap; flex-shrink: 0; font-weight: 500; }
-    .row.active { color: var(--gold-accent); background: rgba(212, 168, 79, 0.11); border-left-color: var(--gold-accent); font-weight: 600; }
-    body[data-theme="light"] .row.active { background: rgba(138, 90, 20, 0.09); }
-    .row.adhan-now { color: var(--accent); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 700; }
+    .row.active { color: var(--gold-accent); background: rgba(212, 168, 79, 0.12); font-weight: 600; }
+    body[data-theme="light"] .row.active { background: rgba(138, 90, 20, 0.10); }
+    .row.adhan-now { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
 
     .ramadan-bar { display: none; margin-top: 2px; padding-top: 3px; border-top: 1px dashed var(--border); justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: clamp(0.72rem, 1.5vh, 0.82rem); color: var(--gold-accent); font-weight: 500; font-variant-numeric: tabular-nums; }
     body[data-ramadan="on"] .ramadan-bar { display: flex; }
@@ -466,7 +484,15 @@
     .schedule-card, .cuz-card { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
     .schedule-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-    .tracker-list { display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; }
+    .tracker-list {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
     .tracker-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--btn-bg); }
     .tracker-label { font-size: clamp(0.84rem, 1.92vh, 0.96rem); font-weight: 500; color: var(--text); text-shadow: var(--text-shadow); }
     .tracker-boxes { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
@@ -491,7 +517,10 @@
     .tracker-celebration {
       position: relative;
       display: none;
-      margin-top: auto;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      margin: 0;
       padding: 10px 16px;
       text-align: center;
       font-family: var(--script-font);
@@ -648,9 +677,6 @@
       .modal { max-width: 460px; margin: 0 auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-radius: 20px; }
     }
 
-    /* ==========================================
-       NATURE PREMIUM THEME (Entegre & Grid-Uyumlu)
-    ========================================== */
     :root {
       --nature-forest: #234b38;
       --nature-deep: #183729;
@@ -667,7 +693,7 @@
 
       --accent: #8fc9a2;
       --gold-accent: #dfc18a;
-      --edep-color: #d9e7d7;
+      --edep-color: #f4efe4;
       --accent-soft: rgba(143, 201, 162, 0.17);
       --border: rgba(218, 232, 215, 0.24);
       --modal-bg: #14251d;
@@ -678,7 +704,7 @@
     body[data-theme="light"] {
       --accent: #397b59;
       --gold-accent: #98713b;
-      --edep-color: #285b43;
+      --edep-color: #f4efe4;
       --accent-soft: rgba(57, 123, 89, 0.12);
       --border: rgba(44, 83, 59, 0.19);
       --modal-bg: #f5f3e9;
@@ -694,7 +720,7 @@
 
     .header {
       background: linear-gradient(135deg, rgba(24, 55, 41, 0.92), rgba(54, 91, 63, 0.84));
-      border-bottom: 1px solid rgba(220, 231, 216, 0.22);
+      border: 1px solid rgba(220, 231, 216, 0.22);
       box-shadow: 0 8px 24px rgba(17, 43, 29, 0.20);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -742,114 +768,32 @@
       box-shadow: var(--nature-shadow);
       backdrop-filter: blur(var(--glass-blur));
       -webkit-backdrop-filter: blur(var(--glass-blur));
-    }
-
-    .next-card {
-      border: 1px solid rgba(223, 193, 138, 0.35);
-    }
-
-    .next-card:not(.critical):not(.adhan-active) {
-      background: linear-gradient(135deg, rgba(49, 93, 67, 0.86), rgba(82, 123, 91, 0.78));
-    }
-
-    .edep-card {
-      border: 1px solid rgba(143, 201, 162, 0.32);
-      border-left: 4px solid var(--nature-gold);
-    }
-
-    .quote-card {
-      border: 1px solid rgba(223, 193, 138, 0.28);
-    }
-
-    .tracker-row, .kaza-item {
-      border-radius: 14px;
-      border-color: var(--border);
-    }
-
-    .cuz-note-input {
-      border-radius: 12px;
-      border-color: var(--border);
-    }
-
-    .cuz-note-input:focus {
-      border-color: var(--nature-green);
-      box-shadow: 0 0 0 3px rgba(82, 123, 91, 0.14);
-    }
-
-    .tasbih-pad .chip, .tasbih-pad .btn, .chip, .btn, .kaza-actions button {
-      border-radius: 13px;
-      transition: transform 150ms ease, filter 150ms ease, background-color 150ms ease;
-    }
-
-    .tasbih-btn-main {
-      background: radial-gradient(circle at 35% 25%, #91a98b, #527b5b 55%, #234b38) !important;
-      color: #ffffff !important;
-      border: 2px solid rgba(245, 242, 232, 0.72) !important;
-      box-shadow: 0 8px 20px rgba(24, 55, 41, 0.26);
-    }
-
-    .tasbih-btn-main small {
-      color: rgba(245, 242, 232, 0.88) !important;
-    }
-
-    .chip.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-soft);
-    }
-
-    .tracker-bar {
-      background: rgba(82, 123, 91, 0.18);
-      border-radius: 999px;
       overflow: hidden;
     }
 
-    .progress > div, .tracker-bar > div {
-      border-radius: inherit;
-    }
-
-    .modal {
-      border: 1px solid rgba(82, 123, 91, 0.24);
-      border-radius: 22px;
-      box-shadow: 0 20px 60px rgba(20, 45, 30, 0.28);
-    }
-
-    .backup-area {
-      border-radius: 13px;
-      border-color: var(--border);
-    }
-
+    .next-card { border: 1px solid var(--border); }
+    .next-card:not(.critical):not(.adhan-active) { background: linear-gradient(135deg, rgba(49, 93, 67, 0.86), rgba(82, 123, 91, 0.78)); }
+    .edep-card { border: 1px solid var(--border); }
+    .quote-card { border: 1px solid var(--border); }
+    .tracker-row, .kaza-item { border-radius: 14px; border-color: var(--border); }
+    .cuz-note-input { border-radius: 12px; border-color: var(--border); }
+    .cuz-note-input:focus { border-color: var(--nature-green); box-shadow: 0 0 0 3px rgba(82, 123, 91, 0.14); }
+    .tasbih-pad .chip, .tasbih-pad .btn, .chip, .btn, .kaza-actions button { border-radius: 13px; transition: transform 150ms ease, filter 150ms ease, background-color 150ms ease; }
+    .tasbih-btn-main { background: radial-gradient(circle at 35% 25%, #91a98b, #527b5b 55%, #234b38) !important; color: #ffffff !important; border: 2px solid rgba(245, 242, 232, 0.72) !important; box-shadow: 0 8px 20px rgba(24, 55, 41, 0.26); }
+    .tasbih-btn-main small { color: rgba(245, 242, 232, 0.88) !important; }
+    .chip.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .tracker-bar { background: rgba(82, 123, 91, 0.18); border-radius: 999px; overflow: hidden; }
+    .progress > div, .tracker-bar > div { border-radius: inherit; }
+    .modal { border: 1px solid rgba(82, 123, 91, 0.24); border-radius: 22px; box-shadow: 0 20px 60px rgba(20, 45, 30, 0.28); }
+    .backup-area { border-radius: 13px; border-color: var(--border); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(145, 169, 139, 0.10); }
     ::-webkit-scrollbar-thumb { background: rgba(82, 123, 91, 0.55); border-radius: 20px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--nature-forest); }
-
-    ::selection {
-      background: rgba(145, 169, 139, 0.40);
-      color: var(--nature-deep);
-    }
-
-    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-      outline: 2px solid var(--nature-gold);
-      outline-offset: 2px;
-    }
-
-    @media (max-width: 480px) {
-      .header { padding: 6px 46px; }
-      .page-two .header, .page-three .header { padding: 8px 56px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .tasbih-pad .chip,
-      .tasbih-pad .btn,
-      .chip,
-      .btn,
-      .kaza-actions button,
-      .tasbih-btn-main,
-      .progress > div,
-      .tracker-bar > div {
-        transition: none;
-      }
-    }
+    ::selection { background: rgba(145, 169, 139, 0.40); color: var(--nature-deep); }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--nature-gold); outline-offset: 2px; }
+    @media (max-width: 480px) { .header { padding: 6px 46px; } .page-two .header, .page-three .header { padding: 8px 56px; } }
+    @media (prefers-reduced-motion: reduce) { .tasbih-pad .chip, .tasbih-pad .btn, .chip, .btn, .kaza-actions button, .tasbih-btn-main, .progress > div, .tracker-bar > div { transition: none; } }
   </style>
 </head>
 <body data-theme="dark" data-bg="emerald" data-tint="emerald" data-ramadan="off" data-greeting="on" data-page="1">
@@ -862,7 +806,7 @@
           <circle cx="63" cy="43" r="29" fill="#000" />
         </mask>
       </defs>
-      <circle cx="50" cy="50" r="44" fill="var(--crescent-fill)" mask="url(#splashCrescentMask)" />
+      <circle cx="50" cy="50" r="44" fill="#f6f2e9" mask="url(#splashCrescentMask)" />
     </svg>
     <div class="splash-title">Edep Ya Hu</div>
     <div class="splash-sub">Konya Namaz Vakitleri</div>
@@ -1191,7 +1135,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v1.9";
+    const APP_VERSION = "v1.9-pwa";
     const ALADHAN_METHOD = 13;
     const IMSAK_API_CORRECTION_MIN = 10;
     const AUTO_SYNC_INTERVAL_MS = 60 * 60 * 1000;
@@ -1313,6 +1257,8 @@
     let prevTrackerDone = -1;
     let tasbihPulseTimer = null, copyToastTimer = null, storageWarnTimer = null, tickTimer = null, rafId = null, scrollIdleTimer = null;
     let activePage = 1, lastQuoteDayKey = "", lastAlertBucket = "", lastCountdownSignature = "", lastEdepPeriod = "";
+    let lastObservedDayKey = getLocalIsoDate();
+    let pwaManifestUrl = null;
     let splashDismissed = false, fetchController = null, fetchGen = 0, lastSyncSuccessMs = 0, lastStatusMode = "cached", storageWarningActive = false;
 
     function lockPortraitOrientation() {
@@ -1353,7 +1299,7 @@
     function dismissSplash() {
       if (splashDismissed || !splashEl) return;
       splashDismissed = true; splashEl.classList.add("hide");
-      setTimeout(() => { splashEl.remove(); }, 360);
+      setTimeout(() => { splashEl.remove(); }, 460);
     }
 
     function getCityLabel(cityKey = settings.city) { return CITIES[cityKey] || CITIES.Konya; }
@@ -1427,9 +1373,11 @@
       trackerProgressBarEl.style.width = `${(ratio * 100).toFixed(1)}%`;
       trackerProgressBarEl.style.backgroundColor = color;
       undoTrackerResetBtnEl.style.display = trackerUndoSnapshot ? "inline-block" : "none";
-      const justCompleted = prevTrackerDone >= 0 && prevTrackerDone < 7 && done === 7;
+      const isComplete = done === 7;
+      document.querySelectorAll("#trackerList .tracker-row").forEach((row) => { row.style.display = isComplete ? "none" : ""; });
+      const justCompleted = prevTrackerDone >= 0 && prevTrackerDone < 7 && isComplete;
       prevTrackerDone = done;
-      trackerCelebrationEl.classList.toggle("show", done === 7);
+      trackerCelebrationEl.classList.toggle("show", isComplete);
       if (justCompleted) { trackerCelebrationEl.classList.remove("celebrate"); void trackerCelebrationEl.offsetWidth; trackerCelebrationEl.classList.add("celebrate"); }
     }
 
@@ -1514,7 +1462,7 @@
       else if (nowMin >= parseMinutes(times.Öğle) && nowMin < parseMinutes(times.İkindi)) period = "noon";
       else if (nowMin >= parseMinutes(times.İkindi) && nowMin < parseMinutes(times.Akşam)) period = "asr";
       const key = `${activeTheme}-${period}`; if (key === lastEdepPeriod) return; lastEdepPeriod = key;
-      const palette = activeTheme === "light" ? { morning: "#195244", noon: "#5c4623", asr: "#6e4d17", night: "#1f4d3e" } : { morning: "#a4d4c2", noon: "#e6dbc3", asr: "#dec089", night: "#d8d0be" };
+      const palette = activeTheme === "light" ? { morning: "#285b43", noon: "#5c4623", asr: "#6e4d17", night: "#285b43" } : { morning: "#f4efe4", noon: "#f4efe4", asr: "#f4efe4", night: "#f4efe4" };
       document.documentElement.style.setProperty("--edep-color", palette[period]);
     }
     function getActiveAdhanPrayer(nowSec, times) { const w = Number(settings.adhanSec) || 180; for (let i = 0; i < ORDER.length; i++) { const d = nowSec - parseMinutes(times[ORDER[i]]) * 60; if (d >= 0 && d <= w) return ORDER[i]; } return null; }
@@ -1580,6 +1528,13 @@
     function updateStatusLabel(mode = lastStatusMode) { lastStatusMode = mode; if (storageWarningActive) return; const cityLabel = getCityLabel(), todayIso = getLocalIsoDate(); if (mode === "loading") { statusEl.textContent = `${cityLabel} · Güncelleniyor`; return; } if (mode === "live") { statusEl.textContent = `${cityLabel} · Diyanet`; return; } statusEl.textContent = `${cityLabel} · Yedek${currentData.lastSyncDate && currentData.lastSyncDate !== todayIso ? " · ±1g" : ""}`; }
     function renderPageTwoSummary(times) { pageTwoCityEl.textContent = `${getCityLabel()} · Tesbihat & Ders Takibi`; const fastMin = Math.max(0, parseMinutes(times.Akşam) - parseMinutes(times.İmsak)); ramadanInfoEl.textContent = `İmsak–Akşam: ${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`; }
 
+    function getTimelineColorByRemaining(diffSec) {
+      const totalWindow = 4 * 3600;
+      const t = Math.min(1, Math.max(0, 1 - diffSec / totalWindow));
+      if (t <= 0.5) return blendHexColor("#e6d7b8", "#d4a84f", t / 0.5);
+      return blendHexColor("#d4a84f", "#c2413b", (t - 0.5) / 0.5);
+    }
+
     function renderTimes(syncMeta = false) {
       ensureRowsMounted(); renderDailyQuote();
       const times = getEffectiveTimes(), nextDateStr = currentData.date || FALLBACK_TODAY.date;
@@ -1605,8 +1560,12 @@
         if (entry.val.textContent !== times[name]) entry.val.textContent = times[name];
       });
       const diff = Math.max(0, targetSec - nowSec), isWithinLastHour = diff <= 3600, isBlinkFinal = diff > 0 && diff <= 60, isUrgent = !activeAdhan && !isWithinLastHour && diff <= 5400;
-      const alertBucket = activeAdhan ? "adhan" : (isWithinLastHour ? `crit-${Math.floor(diff / 30)}` : "calm");
-      if (alertBucket !== lastAlertBucket) { lastAlertBucket = alertBucket; document.documentElement.style.setProperty("--dynamic-alert", isWithinLastHour ? blendHexColor("#d4a84f", "#c2413b", Math.pow(1 - diff / 3600, 0.7)) : "#d4a84f"); }
+      const timelineColor = activeAdhan ? "#e6d7b8" : getTimelineColorByRemaining(diff);
+      const alertBucket = activeAdhan ? "adhan" : `tl-${Math.floor(diff / 30)}`;
+      if (alertBucket !== lastAlertBucket) {
+        lastAlertBucket = alertBucket;
+        document.documentElement.style.setProperty("--dynamic-alert", timelineColor);
+      }
       const countdownSignature = `${activeAdhan || ""}|${isWithinLastHour}|${isBlinkFinal}|${isUrgent}|${nextName}|${nextTime}|${settings.ramadan}`;
       if (countdownSignature !== lastCountdownSignature) {
         lastCountdownSignature = countdownSignature;
@@ -1623,6 +1582,7 @@
       if (pageTwoCountdownEl.textContent !== pageTwoStr) pageTwoCountdownEl.textContent = pageTwoStr;
       const pct = getProgressPercent(nowSec, times, nextIndex, targetSec), pctStr = `${pct.toFixed(1)}%`;
       if (progressEl.style.width !== pctStr) progressEl.style.width = pctStr;
+      if (progressEl.style.backgroundColor !== timelineColor) progressEl.style.backgroundColor = timelineColor;
       const minW = pct > 0 ? "6px" : "0px";
       if (progressEl.style.minWidth !== minW) progressEl.style.minWidth = minW;
       if (syncMeta) renderPageTwoSummary(times);
@@ -1656,10 +1616,102 @@
     async function copyQuotePayload() { const payload = `${quoteTextEl.textContent} — ${quoteSrcEl.textContent}`; try { if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(payload); else { const ta = document.createElement("textarea"); ta.value = payload; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } const prevSrc = quoteSrcEl.textContent; quoteSrcEl.textContent = "Kopyalandı"; clearTimeout(copyToastTimer); copyToastTimer = setTimeout(() => { quoteSrcEl.textContent = prevSrc; }, 1400); } catch (_) {} }
     function handleQuoteTap() { if (quoteTextEl.scrollHeight > quoteTextEl.clientHeight + 4) { quoteFullTextEl.textContent = quoteTextEl.textContent; quoteFullSrcEl.textContent = quoteSrcEl.textContent; quoteModalEl.classList.add("open"); } else copyQuotePayload(); }
     function compressImageToDataUrl(file, maxEdge = 1080, quality = 0.78) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onerror = () => reject(new Error("read")); reader.onload = () => { const img = new Image(); img.onerror = () => reject(new Error("img")); img.onload = () => { const scale = Math.min(1, maxEdge / Math.max(img.width || 1, img.height || 1)); const canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale)); const ctx = canvas.getContext("2d"); if (!ctx) return reject(new Error("ctx")); ctx.drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL("image/jpeg", quality)); }; img.src = String(reader.result); }; reader.readAsDataURL(file); }); }
-    function startTicker() { if (!tickTimer) tickTimer = setInterval(() => { renderTimes(false); if (new Date().getSeconds() === 0) maybeAutoSync(false); }, 1000); }
+
+    function checkMidnightRollover() {
+      const todayKey = getLocalIsoDate();
+      if (todayKey === lastObservedDayKey) return;
+      lastObservedDayKey = todayKey;
+      trackerUndoSnapshot = null;
+      prevTrackerDone = -1;
+      loadTracker();
+      renderTracker();
+      renderDailyQuote(true);
+      lastCountdownSignature = "";
+      lastEdepPeriod = "";
+      applyTheme();
+      renderTimes(true);
+      maybeAutoSync(true);
+    }
+
+    function setupPwaSupport() {
+      // Kalıcı PWA için manifest.json ve sw.js önceliklidir; yalnızca yerel/Blob ortamında yedek üretir.
+      if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        return;
+      }
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {
+          try {
+            const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#183729"/><circle cx="52" cy="50" r="30" fill="#f6f2e9"/><circle cx="65" cy="43" r="26" fill="#183729"/></svg>`;
+            const iconUrl = `data:image/svg+xml,${encodeURIComponent(iconSvg)}`;
+            const manifest = {
+              name: "Konya Namaz Vakitleri",
+              short_name: "Vakitler",
+              start_url: "./",
+              display: "standalone",
+              background_color: "#0b1410",
+              theme_color: "#183729",
+              icons: [{ src: iconUrl, sizes: "any", type: "image/svg+xml", purpose: "any" }]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+            if (pwaManifestUrl) URL.revokeObjectURL(pwaManifestUrl);
+            pwaManifestUrl = URL.createObjectURL(manifestBlob);
+            const manifestLink = document.querySelector('link[rel="manifest"]');
+            if (manifestLink) manifestLink.href = pwaManifestUrl;
+
+            const swCode = `
+              const CACHE_NAME = "vakitler-pwa-v1";
+              self.addEventListener("install", (event) => { event.waitUntil(self.skipWaiting()); });
+              self.addEventListener("activate", (event) => { event.waitUntil(self.clients.claim()); });
+              self.addEventListener("fetch", (event) => {
+                if (event.request.method !== "GET") return;
+                const url = new URL(event.request.url);
+                if (url.hostname.includes("api.aladhan.com")) {
+                  event.respondWith(
+                    fetch(event.request).then((res) => {
+                      const copy = res.clone();
+                      caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
+                      return res;
+                    }).catch(() => caches.match(event.request))
+                  );
+                }
+              });
+            `;
+            const swBlob = new Blob([swCode], { type: "application/javascript" });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(() => {});
+          } catch (_) {}
+        });
+      }
+    }
+
+    function startTicker() {
+      if (!tickTimer) {
+        tickTimer = setInterval(() => {
+          checkMidnightRollover();
+          renderTimes(false);
+          if (new Date().getSeconds() === 0) maybeAutoSync(false);
+        }, 1000);
+      }
+    }
     function stopTicker() { if (tickTimer) { clearInterval(tickTimer); tickTimer = null; } }
 
-    document.addEventListener("visibilitychange", () => { if (document.hidden) { document.body.classList.add("is-hidden"); stopTicker(); } else { document.body.classList.remove("is-hidden"); lockPortraitOrientation(); maybeAutoSync(false); applyTheme(); lastCountdownSignature = ""; renderTimes(true); startTicker(); } });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        document.body.classList.add("is-hidden");
+        stopTicker();
+      } else {
+        document.body.classList.remove("is-hidden");
+        lockPortraitOrientation();
+        checkMidnightRollover();
+        maybeAutoSync(false);
+        applyTheme();
+        lastCountdownSignature = "";
+        renderTimes(true);
+        startTicker();
+      }
+    });
+
     pagerEl.addEventListener("scroll", () => {
       pagerEl.classList.add("is-scrolling");
       clearTimeout(scrollIdleTimer);
@@ -1719,13 +1771,41 @@
     greetingToggleEl.addEventListener("click", () => { settings.greeting = !settings.greeting; saveSettings(); applyTheme(); renderTimes(false); });
     ramadanToggleEl.addEventListener("click", () => { settings.ramadan = !settings.ramadan; saveSettings(); applyTheme(); lastCountdownSignature = ""; renderTimes(true); });
 
+    document.addEventListener("keydown", (e) => {
+      const target = e.target;
+      const isTyping = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+
+      if (e.key === "Escape") {
+        if (modalEl.classList.contains("open")) {
+          modalEl.classList.remove("open");
+          e.preventDefault();
+          return;
+        }
+        if (quoteModalEl.classList.contains("open")) {
+          quoteModalEl.classList.remove("open");
+          e.preventDefault();
+          return;
+        }
+      }
+
+      if (isTyping || modalEl.classList.contains("open") || quoteModalEl.classList.contains("open")) return;
+
+      if (activePage === 2 && (e.code === "Space" || e.key === "Enter")) {
+        if (target && target.closest("button")) return;
+        e.preventDefault();
+        tasbihIncBtnEl.click();
+      }
+    });
+
     lockPortraitOrientation();
     loadCache(); loadSettings(); loadTasbih(); loadTracker(); loadKazaAndCuz();
     applyTheme(); renderTasbih(); renderTracker(); renderKazaAndCuz(); renderTimes(true);
     updateStatusLabel(currentData.updatedAt ? "cached" : "loading");
-    requestAnimationFrame(() => setTimeout(dismissSplash, 2200));
-    setTimeout(dismissSplash, 3000);
+    requestAnimationFrame(() => setTimeout(dismissSplash, 5000));
+    setTimeout(dismissSplash, 5800);
+    setupPwaSupport();
     maybeAutoSync(true); startTicker();
   </script>
 </body>
 </html>
+```

@@ -28,6 +28,8 @@ jobs:
           rm -rf app_src
           mkdir -p app_src/www
           cp index.html app_src/www/index.html
+          cp manifest.json app_src/www/manifest.json
+          cp sw.js app_src/www/sw.js
 
           cat << 'EOF' > app_src/package.json
           {

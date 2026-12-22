@@ -366,6 +366,7 @@
       padding: 8px 12px;
       transform: translateZ(0);
       overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .next-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; min-height: 0; }
@@ -480,115 +481,7 @@
 
     .page-heading { font-size: 0.94rem; font-weight: 600; letter-spacing: 0.01em; color: var(--gold-accent); text-shadow: var(--text-shadow); }
     .page-meta { font-size: 0.81rem; color: var(--muted); line-height: 1.35; font-variant-numeric: tabular-nums; text-shadow: var(--text-shadow); }
-
-    .schedule-card, .cuz-card { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
-    .schedule-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-
-    .tracker-list {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex: 1;
-      min-height: 0;
-      overflow: hidden;
-    }
-    .tracker-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--btn-bg); }
-    .tracker-label { font-size: clamp(0.84rem, 1.92vh, 0.96rem); font-weight: 500; color: var(--text); text-shadow: var(--text-shadow); }
-    .tracker-boxes { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-
-    .check-box {
-      width: 27px; height: 27px; border-radius: 8px; border: 1.5px solid var(--border);
-      background: transparent; color: #051610; display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; contain: layout style;
-    }
-    .check-box:active { opacity: 0.82; }
-    .check-box.checked { background: #6ee7b7; border-color: #a7f3d0; }
-    .check-box.checked::after { content: "✓"; font-size: 0.98rem; font-weight: 900; line-height: 1; }
-
-    .tracker-row[data-key="tesbihat"] .check-box.checked { background: #34d399; border-color: #a7f3d0; color: #042016; }
-    .tracker-row[data-key="mevlevi"] .check-box.checked { background: #e2b857; border-color: #f3dc9e; color: #2a1800; }
-    .tracker-row[data-key="ucaylar"] .check-box.checked { background: #7dd3fc; border-color: #e0f2fe; color: #051c2c; }
-
-    body[data-theme="light"] .tracker-row[data-key="tesbihat"] .check-box.checked { background: #0f766e; border-color: #115e59; color: #ffffff; }
-    body[data-theme="light"] .tracker-row[data-key="mevlevi"] .check-box.checked { background: #8a5a14; border-color: #6b440e; color: #ffffff; }
-    body[data-theme="light"] .tracker-row[data-key="ucaylar"] .check-box.checked { background: #0284c7; border-color: #0369a1; color: #ffffff; }
-
-    .tracker-celebration {
-      position: relative;
-      display: none;
-      flex: 1 1 auto;
-      width: 100%;
-      min-height: 0;
-      margin: 0;
-      padding: 10px 16px;
-      text-align: center;
-      font-family: var(--script-font);
-      font-style: italic;
-      font-size: clamp(1.3rem, 3.2vh, 1.72rem);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: #f3d58d;
-      text-shadow: 0 0 14px rgba(212, 168, 79, 0.42), var(--text-shadow);
-      border-radius: 14px;
-      background:
-        radial-gradient(circle at 50% 50%, rgba(212, 168, 79, 0.2), rgba(52, 211, 153, 0.07) 72%),
-        linear-gradient(110deg, transparent 22%, rgba(243, 213, 141, 0.18) 50%, transparent 78%);
-      background-size: 100% 100%, 240% 100%;
-      border: 1px solid rgba(212, 168, 79, 0.42);
-      box-shadow: 0 0 18px rgba(212, 168, 79, 0.16), inset 0 0 12px rgba(243, 213, 141, 0.1);
-      overflow: hidden;
-    }
-    body[data-theme="light"] .tracker-celebration {
-      color: #7c4d0e;
-      text-shadow: none;
-      background: rgba(138, 90, 20, 0.10);
-      border-color: rgba(138, 90, 20, 0.35);
-      box-shadow: none;
-    }
-    .tracker-celebration::before,
-    .tracker-celebration::after {
-      content: "✦";
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      font-style: normal;
-      font-size: 0.92rem;
-      color: var(--gold-accent);
-      text-shadow: 0 0 10px rgba(212, 168, 79, 0.72);
-      animation: sparklePulse 2.1s ease-in-out infinite;
-    }
-    .tracker-celebration::before { left: 14px; }
-    .tracker-celebration::after { right: 14px; animation-delay: 1.05s; }
-    .tracker-celebration.show {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: shimmerSweep 3.4s ease-in-out infinite;
-    }
-
-    @keyframes shimmerSweep {
-      0%, 100% { background-position: 0 0, 180% 0; }
-      50% { background-position: 0 0, -80% 0; }
-    }
-
-    @keyframes sparklePulse {
-      0%, 100% { opacity: 0.45; transform: translateY(-50%) scale(0.85); }
-      50% { opacity: 1; transform: translateY(-50%) scale(1.22); }
-    }
-
-    @keyframes celebrationPop {
-      0% { opacity: 0; transform: translateY(6px) scale(0.96); }
-      60% { opacity: 1; transform: translateY(0) scale(1.03); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .tracker-celebration.celebrate { animation: celebrationPop 0.65s ease-out, shimmerSweep 3.4s ease-in-out 0.65s infinite; }
-
-    .tracker-progress-wrap { display: flex; flex-direction: column; gap: 5px; padding-top: 2px; }
     .tracker-progress-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-    .tracker-bar { width: 100%; height: 8px; border-radius: 999px; background: rgba(148, 163, 155, 0.22); overflow: hidden; border: 1px solid var(--border); }
-    .tracker-bar > div { height: 100%; width: 0%; border-radius: 999px; background: var(--danger); transition: width 0.25s ease, background-color 0.25s ease; }
-
     .tasbih-subbar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 2px; font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
     .kaza-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
@@ -629,7 +522,7 @@
     .tasbih-btn-main small { font-size: 0.7rem; font-weight: 500; color: var(--muted); }
 
     .dots { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 1px 0; }
-    .dot { width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--border); background: var(--btn-bg); color: var(--muted); font-size: 0.7rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .dot { width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--border); background: var(--btn-bg); color: var(--muted); font-size: 0.7rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: width 220ms ease, background-color 220ms ease, color 220ms ease, border-color 220ms ease; }
     .dot.active { background: var(--gold-accent); border-color: var(--gold-accent); color: #13110b; width: 30px; }
 
     .footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 6px 8px; font-size: clamp(0.72rem, 1.56vh, 0.83rem); color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; padding: 0 4px; text-shadow: var(--text-shadow); }
@@ -779,8 +672,8 @@
     .cuz-note-input { border-radius: 12px; border-color: var(--border); }
     .cuz-note-input:focus { border-color: var(--nature-green); box-shadow: 0 0 0 3px rgba(82, 123, 91, 0.14); }
     .tasbih-pad .chip, .tasbih-pad .btn, .chip, .btn, .kaza-actions button { border-radius: 13px; transition: transform 150ms ease, filter 150ms ease, background-color 150ms ease; }
-    .tasbih-btn-main { background: radial-gradient(circle at 35% 25%, #91a98b, #527b5b 55%, #234b38) !important; color: #ffffff !important; border: 2px solid rgba(245, 242, 232, 0.72) !important; box-shadow: 0 8px 20px rgba(24, 55, 41, 0.26); }
-    .tasbih-btn-main small { color: rgba(245, 242, 232, 0.88) !important; }
+    .tasbih-pad .chip:active, .tasbih-pad .btn:active, .chip:active, .btn:active, .kaza-actions button:active { transform: scale(0.98); }
+    @media (prefers-reduced-motion: reduce) { .tasbih-pad .chip, .tasbih-pad .btn, .chip, .btn, .kaza-actions button, .tasbih-btn-main, .progress > div, .tracker-bar > div, .dot { transition: none; } }
     .chip.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
     .tracker-bar { background: rgba(82, 123, 91, 0.18); border-radius: 999px; overflow: hidden; }
     .progress > div, .tracker-bar > div { border-radius: inherit; }
@@ -1314,7 +1207,6 @@
       void tasbihCardEl.offsetWidth;
       tasbihCardEl.classList.add(completedLap ? "lap-flash" : "tasbih-pulse");
       tasbihCountEl.classList.add("pop"); tasbihIncBtnEl.classList.add("pressed");
-      try { if (navigator.vibrate) navigator.vibrate(completedLap ? [28, 35, 28] : 14); } catch (_) {}
       tasbihPulseTimer = setTimeout(() => {
         tasbihCardEl.classList.remove("tasbih-pulse", "lap-flash");
         tasbihCountEl.classList.remove("pop"); tasbihIncBtnEl.classList.remove("pressed");

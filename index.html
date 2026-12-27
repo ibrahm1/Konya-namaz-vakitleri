@@ -41,11 +41,9 @@
     <div class="splash-sub">Konya Namaz Vakitleri</div>
   </div>
   <script>
-    // Açılış ekranı: tek sefer oynar, sayfa tamamen hazır olunca kapanır
+    // Açılış ekranı: her açılışta oynar, sayfa tamamen hazır olunca kapanır
     (function () {
-      var el = document.getElementById("splashScreen"), start = Date.now(), last = 0;
-      try { last = +localStorage.getItem("konya_acilis") || 0; localStorage.setItem("konya_acilis", start); } catch (e) {}
-      if (start - last < 15000) return el.remove(); // hemen yeniden yüklenirse tekrar oynamaz
+      var el = document.getElementById("splashScreen"), start = Date.now();
       function hide() {
         if (!el.isConnected) return;
         el.classList.add("hide");

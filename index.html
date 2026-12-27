@@ -15,7 +15,8 @@
     .splash-screen.hide{opacity:0;pointer-events:none}
     .yildiz{display:grid;place-items:center;width:160px;height:160px}
     .yildiz>*{grid-area:1/1}
-    .yildiz>svg:first-child{width:160px;height:160px;animation:don 10s linear infinite}
+    .yildiz>.cark{width:160px;height:160px;animation:don 10s linear infinite;will-change:transform}
+    .cark svg{display:block;width:100%;height:100%}
     .yildiz .splash-crescent{width:62px;height:62px}
     @keyframes don{to{transform:rotate(360deg)}}
   </style>
@@ -25,7 +26,7 @@
 <body data-theme="dark" data-bg="emerald" data-tint="emerald" data-ramadan="off" data-greeting="on" data-page="1">
   <div class="splash-screen" id="splashScreen" aria-hidden="true">
     <div class="yildiz">
-      <svg viewBox="-60 -60 120 120" fill="none" stroke="#e6c888" stroke-width="1.6"><rect x="-38" y="-38" width="76" height="76"/><rect x="-38" y="-38" width="76" height="76" transform="rotate(45)"/><circle r="55" stroke-opacity=".35"/><circle r="38" stroke-opacity=".5"/></svg>
+      <div class="cark"><svg viewBox="-60 -60 120 120" fill="none" stroke="#e6c888" stroke-width="1.6"><g stroke-width="6" stroke-opacity=".16"><rect x="-38" y="-38" width="76" height="76"/><rect x="-38" y="-38" width="76" height="76" transform="rotate(45)"/></g><rect x="-38" y="-38" width="76" height="76"/><rect x="-38" y="-38" width="76" height="76" transform="rotate(45)"/><circle r="55" stroke-opacity=".35"/><circle r="38" stroke-opacity=".5"/></svg></div>
     <svg class="splash-crescent" viewBox="0 0 100 100">
       <defs>
         <mask id="splashCrescentMask">

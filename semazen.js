@@ -59,6 +59,49 @@
     q(".isik").setAttribute("opacity", Math.max(0, Math.sin(light)));
     q(".bas").setAttribute("transform", `rotate(${-9 * Math.cos(angle)} 120 112)`);
   }
+  // Göğe yükselme: hızlı zikirde ışıklarla yükselir, "Huuuu" çıkar, yavaşlayınca döner
+  const sky = document.createElement("div"); sky.className = "gok";
+  const beam = document.createElement("div"); beam.className = "isin";
+  const hu = document.createElement("div"); hu.className = "hu"; hu.textContent = "Huuuu";
+  const canvas = document.createElement("canvas"); canvas.className = "kivilcim";
+  svg.before(sky); sky.append(beam, svg, hu); z.append(canvas);
+  const ctx = canvas.getContext("2d");
+  const dot = document.createElement("canvas"); dot.width = dot.height = 32;
+  const dctx = dot.getContext("2d"), glow = dctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+  glow.addColorStop(0, "#fff"); glow.addColorStop(0.25, "rgba(255,224,140,.9)"); glow.addColorStop(1, "rgba(255,200,90,0)");
+  dctx.fillStyle = glow; dctx.fillRect(0, 0, 32, 32);
+  let up = 0, speed = 0, hold = 0, sparks = [];
+  function ascend(dt) {
+    speed += (boost - speed) * Math.min(1, dt / 0.5);
+    if (speed > 5.2) { up = Math.min(1, up + dt / 3.5); hold = 1.8; }
+    else if (speed < 3) { if (up >= 1 && hold > 0) hold -= dt; else up = Math.max(0, up - dt / 5); }
+    const e = up * up * (3 - 2 * up), box = sky.getBoundingClientRect();
+    svg.style.transform = e ? `translateY(${-e * (box.bottom + 30)}px) scale(${1 - 0.45 * e})` : "";
+    svg.style.opacity = 1 - e * e;
+    beam.style.opacity = Math.min(1, e * 1.8) * (1 - 0.45 * e);
+    hu.classList.toggle("acik", up > 0.97);
+    if (canvas.width !== innerWidth || canvas.height !== innerHeight) { canvas.width = innerWidth; canvas.height = innerHeight; }
+    if (!calm && up > 0.02 && sparks.length < 90) {
+      const high = up >= 1; // yukarıdayken "Huuuu" çevresinde az parıltı
+      for (let i = 0; i < (high ? 1 : 3); i++) sparks.push({
+        x: box.left + box.width * (0.15 + Math.random() * 0.7),
+        y: box.top + box.height * (high ? 0.2 + Math.random() * 0.6 : Math.random() * 0.9 + 0.1) - (high ? 0 : e * box.bottom * 0.8),
+        vx: (Math.random() - 0.5) * 34, vy: -20 - Math.random() * (high ? 30 : 110), life: 1, size: 5 + Math.random() * 13
+      });
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    sparks = sparks.filter((s) => (s.life -= dt / 1.7) > 0);
+    sparks.forEach((s) => {
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      ctx.globalAlpha = s.life * (0.65 + 0.35 * Math.sin(s.life * 28));
+      ctx.drawImage(dot, s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
+    });
+  }
+  function land() {
+    up = speed = hold = 0; sparks = [];
+    svg.style.transform = ""; svg.style.opacity = ""; beam.style.opacity = 0;
+    hu.classList.remove("acik"); ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function tick(time) {
     const dt = Math.max(0, Math.min(0.05, (time - last) / 1000));
@@ -66,13 +109,14 @@
     angle += ((calm ? 0 : 0.8) + boost) * dt;
     boost *= Math.exp(-dt / 0.9);
     draw();
+    ascend(dt);
     frame = requestAnimationFrame(tick);
   }
   // Yalnızca zikir modu açıkken çalışır
   new MutationObserver(() => {
     const open = z.classList.contains("open");
     if (open && !frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
-    if (!open && frame) { cancelAnimationFrame(frame); frame = 0; }
+    if (!open && frame) { cancelAnimationFrame(frame); frame = 0; land(); }
   }).observe(z, { attributes: true, attributeFilter: ["class"] });
   tasbihIncBtnEl.addEventListener("click", () => { boost = Math.min(9, boost + 3); });
   draw();

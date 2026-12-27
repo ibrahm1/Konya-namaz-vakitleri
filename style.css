@@ -96,7 +96,7 @@
       overflow: hidden;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
-      background: #0b1712;
+      background: #0b1410;
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -115,11 +115,11 @@
       padding: 0 24px;
       text-align: center;
       background: radial-gradient(circle at 50% 35%, rgba(246, 242, 233, 0.16), transparent 58%), linear-gradient(165deg, #132820 0%, #0b1712 55%, #070e0b 100%);
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.45s ease;
       pointer-events: auto;
     }
 
-    .splash-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-screen.hide { opacity: 0; pointer-events: none; }
 
     .splash-crescent {
       width: 88px;
@@ -863,11 +863,11 @@ html body[data-look]:not([data-look="klasik"])[data-theme="dark"][data-bg="custo
 @media (max-height:760px){#yay{max-width:270px}}
 .tasbih-pad .tasbih-btn-main.tamam{animation:altin 1.3s ease-out 2}
 @keyframes altin{0%,100%{box-shadow:0 0 0 0 rgba(240,208,135,0)}35%{box-shadow:0 0 34px 12px rgba(240,208,135,.85)}}
-.yildiz{display:grid;place-items:center;width:160px;height:160px;contain:layout style;filter:drop-shadow(0 0 8px rgba(230,200,136,.5));transform:translate3d(0,0,0)}
+.yildiz{display:grid;place-items:center;width:160px;height:160px}
 .yildiz>*{grid-area:1/1}
-.yildiz>svg:first-child{width:160px;height:160px;animation:don 12s linear infinite;transform-origin:50% 50%;transform-box:fill-box;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;filter:none}
+.yildiz>svg:first-child{width:160px;height:160px;animation:don 10s linear infinite;filter:drop-shadow(0 0 8px rgba(230,200,136,.5))}
 .yildiz .splash-crescent{width:62px;height:62px}
-@keyframes don{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(0,0,0) rotate(360deg)}}
+@keyframes don{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.yildiz>svg,.tasbih-btn-main.tamam{animation:none!important}}
 
 /* Geri sayım kartı: her temada parlak yazı */
@@ -947,3 +947,17 @@ html body.arus[data-theme] .pager .header,html body.arus[data-theme] .pager .nex
 
 .zikir .semazen{width:min(74vw,310px);height:auto;max-height:48vh;flex:0 0 auto}
 .zikir b{font-size:5rem}
+
+/* Açılış: kasmaması için yalnızca GPU dostu hareketler */
+.splash-screen .splash-crescent{animation:ay 2.8s ease-in-out infinite;will-change:transform;filter:drop-shadow(0 0 14px rgba(250,247,240,.75))}
+.splash-screen .splash-title{animation:none}
+@keyframes ay{50%{transform:scale(1.05)}}
+
+/* Semazenin göğe yükselmesi */
+.gok{position:relative;display:grid;place-items:center;flex:0 0 auto}
+.gok>*{grid-area:1/1}
+.gok .semazen{position:relative;will-change:transform,opacity}
+.isin{position:absolute;left:50%;bottom:-10%;width:100vw;height:110vh;transform:translateX(-50%);opacity:0;pointer-events:none;background:radial-gradient(ellipse 34% 50% at 50% 60%,rgba(255,222,150,.34),transparent 70%)}
+.hu{font:700 3.8rem Georgia,serif;color:#f8e5b0;text-shadow:0 0 14px rgba(255,214,120,.95),0 0 36px rgba(255,190,80,.7);letter-spacing:.02em;opacity:0;pointer-events:none;transition:opacity 1.4s ease,letter-spacing 2.8s ease}
+.hu.acik{opacity:1;letter-spacing:.2em}
+.kivilcim{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}

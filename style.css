@@ -96,7 +96,7 @@
       overflow: hidden;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
-      background: #0b1410;
+      background: #0b1712;
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -863,11 +863,11 @@ html body[data-look]:not([data-look="klasik"])[data-theme="dark"][data-bg="custo
 @media (max-height:760px){#yay{max-width:270px}}
 .tasbih-pad .tasbih-btn-main.tamam{animation:altin 1.3s ease-out 2}
 @keyframes altin{0%,100%{box-shadow:0 0 0 0 rgba(240,208,135,0)}35%{box-shadow:0 0 34px 12px rgba(240,208,135,.85)}}
-.yildiz{display:grid;place-items:center;width:160px;height:160px}
+.yildiz{display:grid;place-items:center;width:160px;height:160px;contain:layout style;filter:drop-shadow(0 0 8px rgba(230,200,136,.5));transform:translate3d(0,0,0)}
 .yildiz>*{grid-area:1/1}
-.yildiz>svg:first-child{width:160px;height:160px;animation:don 10s linear infinite;filter:drop-shadow(0 0 8px rgba(230,200,136,.5))}
+.yildiz>svg:first-child{width:160px;height:160px;animation:don 12s linear infinite;transform-origin:50% 50%;transform-box:fill-box;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;filter:none}
 .yildiz .splash-crescent{width:62px;height:62px}
-@keyframes don{to{transform:rotate(360deg)}}
+@keyframes don{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(0,0,0) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.yildiz>svg,.tasbih-btn-main.tamam{animation:none!important}}
 
 /* Geri sayım kartı: her temada parlak yazı */

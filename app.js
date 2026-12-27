@@ -406,7 +406,6 @@
     function updateStatusLabel(mode = lastStatusMode) { lastStatusMode = mode; if (storageWarningActive) return; const cityLabel = getCityLabel(), todayIso = getLocalIsoDate(); if (mode === "loading") { statusEl.textContent = `${cityLabel} · Güncelleniyor`; return; } if (mode === "live") { statusEl.textContent = `${cityLabel} · Aladhan · +10dk`; return; } statusEl.textContent = `${cityLabel} · Yedek${currentData.lastSyncDate && currentData.lastSyncDate !== todayIso ? " · ±1g" : ""}`; }
     function renderPageTwoSummary(times) { pageTwoCityEl.textContent = `${getCityLabel()} · Tesbihat ve Ders`; const fastMin = Math.max(0, parseMinutes(times.Akşam) - parseMinutes(times.İmsak)); ramadanInfoEl.textContent = `İmsak–Akşam: ${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`; }
 
-    // Son 1 saatte beyazdan sarıya, sonra kırmızıya
     function getTimelineColorByRemaining(diffSec) {
       const t = Math.min(1, Math.max(0, 1 - diffSec / 3600));
       return t <= 0.5 ? blendHexColor("#fdf8ec", "#ffd062", t * 2) : blendHexColor("#ffd062", "#ff6253", t * 2 - 1);
@@ -656,7 +655,6 @@
     loadCache(); loadSettings(); loadTasbih(); loadTracker(); loadKazaAndCuz();
     applyTheme(); renderTasbih(); renderTracker(); renderKazaAndCuz(); renderTimes(true);
     updateStatusLabel(currentData.updatedAt ? "cached" : "loading");
-    requestAnimationFrame(() => setTimeout(dismissSplash, 1900));
-    setTimeout(dismissSplash, 2400);
+    setTimeout(dismissSplash, 1900);
     setupPwaSupport();
     maybeAutoSync(true); startTicker();

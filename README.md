@@ -1,1 +1,0 @@
-# Konya-namaz-vakitleri

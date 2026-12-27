@@ -27,9 +27,29 @@ jobs:
           set -euo pipefail
           rm -rf app_src
           mkdir -p app_src/www
-          cp index.html app_src/www/index.html
-          cp manifest.json app_src/www/manifest.json
-          cp sw.js app_src/www/sw.js
+
+          cp \
+            index.html \
+            style.css \
+            manifest.json \
+            sw.js \
+            app.js \
+            ekstra.js \
+            gorunum.js \
+            hatim.js \
+            menu.js \
+            ozel.js \
+            semazen.js \
+            soz.js \
+            takip.js \
+            takvim.js \
+            yay.js \
+            yeni.js \
+            duyurular.json \
+            sozler.json \
+            firebase-kurallar.json \
+            BENIOKU.md \
+            app_src/www/
 
           cat << 'EOF' > app_src/package.json
           {

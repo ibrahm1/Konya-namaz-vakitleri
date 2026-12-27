@@ -1,6 +1,6 @@
 // Sürümü artırınca bu uygulamanın eski önbelleği silinir.
-const CACHE_NAME = "konya-vakitler-v11";
-const CORE = ["./", "./index.html", "./manifest.json", "./style.css", "./app.js", "./takip.js", "./gorunum.js", "./hatim.js", "./takvim.js", "./ekstra.js", "./soz.js", "./yay.js", "./menu.js", "./semazen.js", "./ozel.js", "./yeni.js", "./sozler.json", "./duyurular.json"];
+const CACHE_NAME = "konya-vakitler-v12";
+const CORE = ["./", "./index.html", "./manifest.json", "./style.css", "./app.js", "./takip.js", "./gorunum.js", "./hatim.js", "./takvim.js", "./ekstra.js", "./soz.js", "./yay.js", "./menu.js", "./semazen.js", "./ozel.js", "./yeni.js", "./sozler.json", "./duyurular.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

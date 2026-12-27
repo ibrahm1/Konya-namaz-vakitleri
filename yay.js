@@ -50,14 +50,4 @@
     timer = setTimeout(() => { tasbihIncBtnEl.classList.remove("tamam"); renderTasbih(); }, 2600);
   });
 
-  // Açılışta dönen Selçuklu yıldızı
-  const moon = document.querySelector(".splash-crescent");
-  if (moon) {
-    const wrap = document.createElement("div");
-    wrap.className = "yildiz";
-    wrap.innerHTML = '<svg viewBox="-60 -60 120 120" fill="none" stroke="#e6c888" stroke-width="1.6"><rect x="-38" y="-38" width="76" height="76"/><rect x="-38" y="-38" width="76" height="76" transform="rotate(45)"/><circle r="55" stroke-opacity=".35"/><circle r="38" stroke-opacity=".5"/></svg>';
-    moon.before(wrap);
-    wrap.append(moon);
-  }
-
 })();

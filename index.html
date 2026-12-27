@@ -9,11 +9,23 @@
   <meta name="apple-mobile-web-app-title" content="Namaz Vakitleri" />
   <link rel="manifest" href="./manifest.json" />
   <title>Konya Namaz Vakitleri</title>
+  <style>
+    html,body{background:#0b1410;margin:0}
+    .splash-screen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:linear-gradient(165deg,#132820,#0b1712 55%,#070e0b);color:#f3d58d;transition:opacity .45s}
+    .splash-screen.hide{opacity:0;pointer-events:none}
+    .yildiz{display:grid;place-items:center;width:160px;height:160px}
+    .yildiz>*{grid-area:1/1}
+    .yildiz>svg:first-child{width:160px;height:160px;animation:don 10s linear infinite}
+    .yildiz .splash-crescent{width:62px;height:62px}
+    @keyframes don{to{transform:rotate(360deg)}}
+  </style>
   <link rel="stylesheet" href="./style.css" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&display=swap" rel="stylesheet">
 </head>
 <body data-theme="dark" data-bg="emerald" data-tint="emerald" data-ramadan="off" data-greeting="on" data-page="1">
   <div class="splash-screen" id="splashScreen" aria-hidden="true">
+    <div class="yildiz">
+      <svg viewBox="-60 -60 120 120" fill="none" stroke="#e6c888" stroke-width="1.6"><rect x="-38" y="-38" width="76" height="76"/><rect x="-38" y="-38" width="76" height="76" transform="rotate(45)"/><circle r="55" stroke-opacity=".35"/><circle r="38" stroke-opacity=".5"/></svg>
     <svg class="splash-crescent" viewBox="0 0 100 100">
       <defs>
         <mask id="splashCrescentMask">
@@ -24,9 +36,26 @@
       </defs>
       <circle cx="50" cy="50" r="44" fill="#f6f2e9" mask="url(#splashCrescentMask)" />
     </svg>
+    </div>
     <div class="splash-title">Edep Ya Hu</div>
     <div class="splash-sub">Konya Namaz Vakitleri</div>
   </div>
+  <script>
+    // Açılış ekranı: tek sefer oynar, sayfa tamamen hazır olunca kapanır
+    (function () {
+      var el = document.getElementById("splashScreen"), start = Date.now(), last = 0;
+      try { last = +localStorage.getItem("konya_acilis") || 0; localStorage.setItem("konya_acilis", start); } catch (e) {}
+      if (start - last < 15000) return el.remove(); // hemen yeniden yüklenirse tekrar oynamaz
+      function hide() {
+        if (!el.isConnected) return;
+        el.classList.add("hide");
+        setTimeout(function () { el.remove(); }, 460);
+      }
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(hide, Math.max(0, 1800 - (Date.now() - start))); });
+      setTimeout(hide, 7000);
+    })();
+  </script>
+
 
   <div class="bg-layer" id="bgLayer"></div>
   <div class="bg-veil" id="bgVeil"></div>

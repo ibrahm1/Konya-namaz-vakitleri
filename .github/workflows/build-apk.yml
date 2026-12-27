@@ -162,12 +162,16 @@ jobs:
           with open(main_java, "w", encoding="utf-8") as f:
               f.write(src_java)
 
-          # 3) Splash / Launch tema
-          launch_style = """<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen.IconBackground">
+          # 3) Splash / Launch tema (sistem ara splash'ini devre disi birak)
+          launch_style = """<style name="AppTheme.NoActionBarLaunch" parent="Theme.MaterialComponents.NoActionBar">
               <item name="android:windowFullscreen">true</item>
               <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
               <item name="android:statusBarColor">@android:color/transparent</item>
               <item name="android:navigationBarColor">@android:color/transparent</item>
+              <item name="android:windowDisablePreview">true</item>
+              <item name="android:windowSplashScreenBackground">#0b1712</item>
+              <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+              <item name="android:windowSplashScreenAnimationDuration">0</item>
             </style>"""
 
           for style_path in glob.glob("android/app/src/main/res/values*/styles.xml"):

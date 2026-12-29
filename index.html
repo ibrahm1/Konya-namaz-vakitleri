@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#183729" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Namaz Vakitleri" />
+  <meta name="description" content="Konya namaz vakitleri, tesbihat, kaza ve hadis külliyatı. Edep Ya Hu." />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Konya Namaz Vakitleri</title>
+
+  <style>
+    html, body { background: #0b1410; margin: 0; }
+    .splash-screen {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; text-align: center;
+      background: linear-gradient(165deg, #132820, #0b1712 55%, #070e0b);
+      color: #f3d58d; transition: opacity .45s;
+    }
+    .splash-screen.hide { opacity: 0; pointer-events: none; }
+    .yildiz {
+      display: grid; place-items: center; width: 160px; height: 160px;
+      background: radial-gradient(circle, rgba(250,247,240,.28), transparent 46%);
+    }
+    .yildiz > * { grid-area: 1 / 1; }
+    .yildiz > .cark { width: 160px; height: 160px; animation: don 10s linear infinite; will-change: transform; }
+    .cark svg { display: block; width: 100%; height: 100%; }
+    .yildiz .splash-crescent { width: 62px; height: 62px; }
+    @keyframes don { to { transform: rotate(360deg); } }
+    html.acilis body > :not(#splashScreen) { visibility: hidden; }
+    html .splash-screen { transition: opacity .8s ease; }
+    html .splash-screen > * { transition: transform .8s ease; }
+    html .splash-screen.hide > * { transform: scale(1.08); }
+    html .splash-screen .splash-crescent { filter: none; }
+    html .splash-screen .splash-sub { color: rgba(235,229,214,.85); }
+    .no-js {
+      position: fixed; top: 0; left: 0; right: 0; padding: 12px;
+      background: #7a1a1a; color: #fff; text-align: center; z-index: 9999;
+      font: 14px/1.4 system-ui, -apple-system, sans-serif;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .yildiz > .cark { animation: none; }
+      .splash-screen, .splash-screen > * { transition: none; }
+    }
+  </style>
+
+  <link rel="stylesheet" href="./style.css" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&display=swap" rel="stylesheet" /></noscript>
+</head>
+
+<body data-theme="dark" data-bg="emerald" data-tint="emerald" data-ramadan="off" data-greeting="on" data-page="1">
+
+  <noscript><div class="no-js" role="alert">JavaScript kapalı — uygulama çalışmaz. Lütfen JavaScript'i etkinleştirin.</div></noscript>
+
+  <div class="splash-screen" id="splashScreen" aria-hidden="true">
+    <div class="yildiz">
+      <div class="cark">
+        <svg viewBox="-60 -60 120 120" fill="none" stroke="#e6c888" stroke-width="1.6">
+          <g stroke-width="6" stroke-opacity=".16">
+            <rect x="-38" y="-38" width="76" height="76" />
+            <rect x="-38" y="-38" width="76" height="76" transform="rotate(45)" />
+          </g>
+          <rect x="-38" y="-38" width="76" height="76" />
+          <rect x="-38" y="-38" width="76" height="76" transform="rotate(45)" />
+          <circle r="55" stroke-opacity=".35" />
+          <circle r="38" stroke-opacity=".5" />
+        </svg>
+      </div>
+      <svg class="splash-crescent" viewBox="0 0 100 100">
+        <defs>
+          <mask id="splashCrescentMask">
+            <rect width="100" height="100" fill="#000" />
+            <circle cx="48" cy="50" r="34" fill="#fff" />
+            <circle cx="63" cy="43" r="29" fill="#000" />
+          </mask>
+        </defs>
+        <circle cx="50" cy="50" r="44" fill="#f6f2e9" mask="url(#splashCrescentMask)" />
+      </svg>
+    </div>
+    <div class="splash-title">Edep Ya Hu</div>
+    <div class="splash-sub">Konya Namaz Vakitleri</div>
+  </div>
+
+  <script>
+    (function () {
+      var el = document.getElementById("splashScreen"), root = document.documentElement, start = Date.now(), done = false;
+      var KEY = "edep_splash_shown", alreadyShown = false;
+      try { alreadyShown = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
+      if (alreadyShown && el) { el.remove(); return; }
+      root.classList.add("acilis");
+      var TOTAL_MS = 2400;
+      function hide() {
+        if (done) return; done = true;
+        root.classList.remove("acilis");
+        try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+        setTimeout(function () {
+          if (!el) return;
+          el.classList.add("hide");
+          setTimeout(function () { el.remove(); }, 850);
+        }, 350);
+      }
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(hide, Math.max(0, TOTAL_MS - (Date.now() - start))); });
+      setTimeout(hide, 9000);
+    })();
+  </script>
+
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="bg-veil" id="bgVeil"></div>
+  <div class="bg-tint"></div>
+
+  <div class="pager" id="pager">
+
+    <!-- ==================== SAYFA 1: VAKİTLER ==================== -->
+    <main class="app page-panel" id="pageOne">
+      <header class="header">
+        <button class="gear-btn js-settings-trigger" id="settingsBtn" data-settings-trigger aria-haspopup="dialog" type="button" aria-label="Ayarlar" title="Ayarlar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+        <div class="date" id="dateText">Vakitler bekleniyor...</div>
+        <div class="greeting" id="greetingText">Hayırlı akşamlar Dervişan</div>
+      </header>
+
+      <section class="card next-card" id="nextCard" title="Ayarları açmak için dokun" tabindex="0" role="button" aria-label="Sıradaki vakit kartı" data-keyboard-click>
+        <span class="hero-crescent" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <defs>
+              <mask id="heroCrescentMask">
+                <rect width="100" height="100" fill="#000" />
+                <circle cx="48" cy="50" r="34" fill="#fff" />
+                <circle cx="63" cy="43" r="29" fill="#000" />
+              </mask>
+            </defs>
+            <circle cx="50" cy="50" r="44" fill="var(--crescent-fill)" mask="url(#heroCrescentMask)" />
+          </svg>
+        </span>
+        <div class="next-title" id="nextTitle">Sıradaki Vakit: İmsak</div>
+        <div class="countdown" id="countdown">--:--:--</div>
+        <div class="next-sub" id="nextTime">Vakit saati: --:--</div>
+        <div class="progress"><div id="progressBar"></div></div>
+      </section>
+
+      <section class="card edep-card" aria-label="Edep Ya Hu">
+        <div class="edep-calligraphy">Edep Ya Hu</div>
+        <div class="edep-body">
+          <div class="edep-sub">
+            <span>Hâdimü'l-Fukarâ Abdullah Baba</span>
+            <span>Konya Mevlevî Dergâhı</span>
+          </div>
+          <div class="edep-seal" id="edepSeal" dir="rtl" lang="ar">
+            <span>الشيخ المرشد الكامل</span>
+            <span>خادم الفقراء</span>
+            <span>عبد الله بابا نوشهري</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card times-card">
+        <div id="rows"></div>
+        <div class="ramadan-bar">
+          <span>Ramazan Modu</span>
+          <span id="ramadanInfo">Oruç süresi: -- sa -- dk</span>
+        </div>
+        <div class="tomorrow">
+          <span>Yarın:</span>
+          <span id="tomorrowText">İmsak --:-- · Güneş --:--</span>
+        </div>
+      </section>
+
+      <div class="dots" role="tablist" aria-label="Sayfa göstergesi">
+        <button class="dot active" data-page="1" type="button" aria-label="Sayfa 1">1</button>
+        <button class="dot" data-page="2" type="button" aria-label="Sayfa 2">2</button>
+        <button class="dot" data-page="3" type="button" aria-label="Sayfa 3">3</button>
+        <button class="dot" data-page="4" type="button" aria-label="Sayfa 4">4</button>
+      </div>
+
+      <footer class="footer">
+        <span id="statusText" title="Yenilemek için dokun">Konya · Aladhan · +10dk</span>
+        <div class="footer-actions">
+          <button class="btn" id="refreshBtn" type="button">Yenile</button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- ==================== SAYFA 2: TESBİHAT & DERS ==================== -->
+    <section class="page-two page-panel" id="pageTwo" aria-label="Tesbihat ve Günlük Ders Takibi">
+      <header class="header">
+        <button class="gear-btn js-settings-trigger" id="settingsBtnTwo" data-settings-trigger aria-haspopup="dialog" type="button" aria-label="Ayarlar" title="Ayarlar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+        <div class="date" id="pageTwoCity">Konya · Tesbihat ve Ders</div>
+      </header>
+
+      <section class="card page-card" id="tasbihCard">
+        <div class="page-heading">Tesbihat Sayacı</div>
+        <div class="tasbih-count" id="tasbihCount">0</div>
+        <div class="page-meta" id="tasbihGoalText">Tur: 0 · Kalan: 0/33</div>
+        <div class="tasbih-pad" id="tasbihPad">
+          <button class="chip tasbih-target-33 active" data-target="33" type="button">33</button>
+          <button class="chip tasbih-target-99" data-target="99" type="button">99</button>
+          <button class="chip tasbih-target-free" data-target="0" type="button">Serbest</button>
+          <button class="btn tasbih-btn-main" id="tasbihIncBtn" type="button">
+            <span>+1</span>
+            <small>Zikir Matik</small>
+          </button>
+          <button class="btn tasbih-reset" id="tasbihResetBtn" type="button">Sıfırla</button>
+        </div>
+        <div class="tasbih-subbar">
+          <span id="tasbihTodayMeta">Toplam: 0 · Hedef: 33</span>
+          <button class="btn" id="tasbihUndoBtn" type="button">Geri Al (−1)</button>
+        </div>
+      </section>
+
+      <section class="card schedule-card" id="pageTwoSchedule" aria-label="Günlük Ders Takibi">
+        <div class="schedule-head">
+          <div class="page-heading">Günlük Ders Takibi</div>
+          <div class="footer-actions">
+            <button class="btn" id="undoTrackerResetBtn" type="button" style="display:none;">Geri Al</button>
+            <button class="btn" id="resetTrackerBtn" type="button">Sıfırla</button>
+          </div>
+        </div>
+        <div class="tracker-list" id="trackerList">
+          <div class="tracker-row" data-key="tesbihat">
+            <span class="tracker-label">Namaz Tesbihatları</span>
+            <div class="tracker-boxes">
+              <button class="check-box" type="button" data-group="tesbihat" data-idx="0" aria-pressed="false" aria-label="Tesbihat 1"></button>
+              <button class="check-box" type="button" data-group="tesbihat" data-idx="1" aria-pressed="false" aria-label="Tesbihat 2"></button>
+              <button class="check-box" type="button" data-group="tesbihat" data-idx="2" aria-pressed="false" aria-label="Tesbihat 3"></button>
+              <button class="check-box" type="button" data-group="tesbihat" data-idx="3" aria-pressed="false" aria-label="Tesbihat 4"></button>
+              <button class="check-box" type="button" data-group="tesbihat" data-idx="4" aria-pressed="false" aria-label="Tesbihat 5"></button>
+            </div>
+          </div>
+          <div class="tracker-row" data-key="mevlevi">
+            <span class="tracker-label">Günlük Mevlevi Dersi</span>
+            <div class="tracker-boxes">
+              <button class="check-box" type="button" data-group="mevlevi" data-idx="0" aria-pressed="false" aria-label="Günlük Mevlevi Dersi"></button>
+            </div>
+          </div>
+          <div class="tracker-row" data-key="ucaylar">
+            <span class="tracker-label">3 Aylar Dersi</span>
+            <div class="tracker-boxes">
+              <button class="check-box" type="button" data-group="ucaylar" data-idx="0" aria-pressed="false" aria-label="3 Aylar Dersi"></button>
+            </div>
+          </div>
+          <div class="tracker-celebration" id="trackerCelebration" aria-live="polite">Allah kabul etsin</div>
+        </div>
+        <div class="tracker-progress-wrap">
+          <div class="tracker-progress-top">
+            <span>Günlük Tamamlanma</span>
+            <span id="trackerProgressText">0 / 7</span>
+          </div>
+          <div class="tracker-bar"><div id="trackerProgressBar"></div></div>
+        </div>
+      </section>
+
+      <div class="dots" role="tablist" aria-label="Sayfa göstergesi">
+        <button class="dot" data-page="1" type="button" aria-label="Sayfa 1">1</button>
+        <button class="dot active" data-page="2" type="button" aria-label="Sayfa 2">2</button>
+        <button class="dot" data-page="3" type="button" aria-label="Sayfa 3">3</button>
+        <button class="dot" data-page="4" type="button" aria-label="Sayfa 4">4</button>
+      </div>
+
+      <footer class="footer">
+        <span id="pageTwoCountdown">Sıradaki: --:--:--</span>
+        <div class="footer-actions">
+          <button class="btn" id="pageOneBtn" type="button">Vakitler</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== SAYFA 3: KAZA & CÜZ ==================== -->
+    <section class="page-three page-panel" id="pageThree" aria-label="Kaza Namazı ve Cüz Takibi">
+      <header class="header">
+        <button class="gear-btn js-settings-trigger" id="settingsBtnThree" data-settings-trigger aria-haspopup="dialog" type="button" aria-label="Ayarlar" title="Ayarlar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+        <div class="date">Kaza ve Cüz Takibi</div>
+      </header>
+
+      <section class="card schedule-card" aria-label="Kaza Namazı Takibi">
+        <div class="schedule-head">
+          <div class="page-heading">Kaza Namazı Takibi</div>
+          <button class="btn" id="resetKazaBtn" type="button">Sıfırla</button>
+        </div>
+        <div class="kaza-grid" id="kazaGrid"></div>
+      </section>
+
+      <section class="card cuz-card" aria-label="30 Cüz Onay Penceresi">
+        <div class="schedule-head">
+          <div class="page-heading" id="cuzHeading">30 Cüz Takibi (0/30)</div>
+          <div class="footer-actions">
+            <button class="btn" id="allCuzBtn" type="button">Tümünü Tikle</button>
+            <button class="btn" id="resetCuzBtn" type="button">Temizle</button>
+          </div>
+        </div>
+        <input class="cuz-note-input" id="cuzNoteInput" type="text" maxlength="120" placeholder="Hafız / hatim notu" aria-label="Hatim notu" />
+        <div class="cuz-grid" id="cuzGrid"></div>
+      </section>
+
+      <div class="dots" role="tablist" aria-label="Sayfa göstergesi">
+        <button class="dot" data-page="1" type="button" aria-label="Sayfa 1">1</button>
+        <button class="dot" data-page="2" type="button" aria-label="Sayfa 2">2</button>
+        <button class="dot active" data-page="3" type="button" aria-label="Sayfa 3">3</button>
+        <button class="dot" data-page="4" type="button" aria-label="Sayfa 4">4</button>
+      </div>
+
+      <footer class="footer">
+        <span id="pageThreeSummary">Kaza: 0 · Cüz: 0/30</span>
+        <div class="footer-actions">
+          <button class="btn" id="backToPageOneBtn" type="button">Vakitler</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== SAYFA 4: HADİS KÜLLİYATI ==================== -->
+    <section class="page-four page-panel" id="pageFour" aria-label="Hadis Külliyatı">
+      <header class="header">
+        <button class="gear-btn js-settings-trigger" id="settingsBtnFour" data-settings-trigger aria-haspopup="dialog" type="button" aria-label="Ayarlar" title="Ayarlar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+        <div class="date" id="pageFourHeader">Hadis Külliyatı</div>
+      </header>
+
+      <section class="card hadis-card" aria-label="Hadis Listesi">
+        <div class="hadis-books" id="hadisBooks"></div>
+        <select class="hadis-kitab-select" id="hadisKitabSelect" aria-label="Kitab seç"></select>
+        <div class="hadis-toolbar">
+          <input type="search" class="hadis-search" id="hadisSearch" placeholder="Bu kitapta ara..." aria-label="Hadis ara" autocomplete="off" />
+          <button class="hadis-arabic-btn" id="hadisArabicToggle" type="button" aria-label="Arapça göster/gizle" title="Arapça göster/gizle">AR</button>
+        </div>
+        <div class="hadis-status" id="hadisStatus">Katalog yükleniyor…</div>
+        <div class="hadis-list" id="hadisList" role="list"></div>
+      </section>
+
+      <div class="dots" role="tablist" aria-label="Sayfa göstergesi">
+        <button class="dot" data-page="1" type="button" aria-label="Sayfa 1">1</button>
+        <button class="dot" data-page="2" type="button" aria-label="Sayfa 2">2</button>
+        <button class="dot" data-page="3" type="button" aria-label="Sayfa 3">3</button>
+        <button class="dot active" data-page="4" type="button" aria-label="Sayfa 4">4</button>
+      </div>
+
+      <footer class="footer">
+        <span id="pageFourSummary">Kitap seç…</span>
+        <div class="footer-actions">
+          <button class="btn" id="hadisRandomBtn" type="button">Rastgele</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- ==================== AYARLAR MODALI ==================== -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="Ayarlar">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="modalVersionTitle">Ayarlar</span>
+        <button class="btn" id="closeSettingsBtn" type="button">Kapat</button>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">Şehir</div>
+        <div class="chip-row" id="cityChips">
+          <button class="chip" data-city="Konya" type="button">Konya</button>
+          <button class="chip" data-city="Ankara" type="button">Ankara</button>
+          <button class="chip" data-city="Istanbul" type="button">İstanbul</button>
+          <button class="chip" data-city="Izmir" type="button">İzmir</button>
+          <button class="chip" data-city="Bursa" type="button">Bursa</button>
+          <button class="chip" data-city="Antalya" type="button">Antalya</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">Tema</div>
+        <div class="chip-row" id="themeChips">
+          <button class="chip" data-theme="dark" type="button">Koyu</button>
+          <button class="chip" data-theme="light" type="button">Açık</button>
+          <button class="chip" data-theme="auto" type="button">Otomatik</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">Arka Plan Sahnesi</div>
+        <div class="chip-row" id="bgChips">
+          <button class="chip" data-bg="emerald" type="button">Zümrüt</button>
+          <button class="chip" data-bg="navy" type="button">Gece</button>
+          <button class="chip" data-bg="gradient" type="button">Gradyan</button>
+          <button class="chip" data-bg="amber" type="button">Kehribar</button>
+          <button class="chip" data-bg="sapphire" type="button">Safir</button>
+          <button class="chip" data-bg="silk" type="button">İpek</button>
+        </div>
+        <div class="chip-row two" style="margin-top:2px;">
+          <div class="btn file-btn"><span>Özel Resim Seç</span><input type="file" id="customBgInput" accept="image/*" /></div>
+          <button class="btn" id="clearCustomBgBtn" type="button">Resmi Sil</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">Buzlu Cam Yoğunluğu, Perde ve Bulanıklık</div>
+        <div class="chip-row two" id="glassPresets">
+          <button class="chip" data-glass="22" type="button">Net Cam (%22)</button>
+          <button class="chip" data-glass="48" type="button">Buzlu Cam (%48)</button>
+        </div>
+        <div class="slider-row"><input type="range" id="glassSlider" min="5" max="85" step="5" value="36" /><span id="glassVal">36%</span></div>
+        <div class="slider-row"><input type="range" id="blurSlider" min="0" max="14" step="1" value="0" /><span id="blurVal">0px</span></div>
+        <div class="slider-row"><input type="range" id="veilSlider" min="0" max="75" step="5" value="18" /><span id="veilVal">18%</span></div>
+        <div class="chip-row" id="tintChips">
+          <button class="chip" data-tint="emerald" type="button">Zümrüt Ton</button>
+          <button class="chip" data-tint="amber" type="button">Kehribar</button>
+          <button class="chip" data-tint="none" type="button">Sade</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">Ezan Penceresi Süresi</div>
+        <div class="chip-row" id="adhanChips">
+          <button class="chip" data-sec="60" type="button">1 dk</button>
+          <button class="chip" data-sec="120" type="button">2 dk</button>
+          <button class="chip" data-sec="180" type="button">3 dk</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="toggle-row"><span>Derviş Selamı (Sabah / Akşam)</span><button class="btn" id="greetingToggle" type="button">Açık</button></div>
+      </div>
+      <div class="setting-group">
+        <div class="toggle-row"><span>Ramazan Modu (İftar &amp; Oruç Süresi)</span><button class="btn" id="ramadanToggle" type="button">Kapalı</button></div>
+      </div>
+      <div class="setting-group" style="border-bottom:none;padding-bottom:0;">
+        <div class="setting-head-row">
+          <div class="setting-label">Yedek Al / Geri Yükle (JSON)</div>
+          <div class="footer-actions">
+            <button class="btn" id="exportBackupBtn" type="button">Kopyala</button>
+            <button class="btn" id="importBackupBtn" type="button">Yükle</button>
+          </div>
+        </div>
+        <textarea class="backup-area" id="backupArea" placeholder="Yedek metni burada görünür veya buraya yapıştırıp Yükle'ye basın" aria-label="Yedek JSON alanı"></textarea>
+        <div class="backup-status" id="backupStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODÜLLER ==================== -->
+  <script defer src="./app.js"    onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('app.js')"></script>
+  <script defer src="./takip.js"  onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('takip.js')"></script>
+  <script defer src="./gorunum.js" onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('gorunum.js')"></script>
+  <script defer src="./hatim.js"  onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('hatim.js')"></script>
+  <script defer src="./takvim.js" onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('takvim.js')"></script>
+  <script defer src="./ekstra.js" onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('ekstra.js')"></script>
+  <script defer src="./yay.js"    onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('yay.js')"></script>
+  <script defer src="./yeni.js"   onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('yeni.js')"></script>
+  <script defer src="./ozel.js"   onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('ozel.js')"></script>
+  <script defer src="./semazen.js" onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('semazen.js')"></script>
+  <script defer src="./menu.js"   onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('menu.js')"></script>
+  <script defer src="./hadis.js"  onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('hadis.js')"></script>
+
+  <!-- ESC + backdrop kapatma + klavye + hata gösterimi -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var MODALS = [
+        { modal: "settingsModal", close: "closeSettingsBtn" }
+      ];
+      function isVisible(el) {
+        if (!el) return false;
+        var r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) return false;
+        var cs = window.getComputedStyle(el);
+        return cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0;
+      }
+      MODALS.forEach(function (p) {
+        var m = document.getElementById(p.modal);
+        if (!m) return;
+        m.addEventListener("click", function (e) {
+          if (e.target === m) {
+            var btn = document.getElementById(p.close);
+            if (btn) btn.click();
+          }
+        });
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape" && e.key !== "Esc") return;
+        MODALS.forEach(function (p) {
+          var m = document.getElementById(p.modal);
+          if (!isVisible(m)) return;
+          var btn = document.getElementById(p.close);
+          if (btn) btn.click();
+        });
+      });
+      document.querySelectorAll("[data-keyboard-click]").forEach(function (el) {
+        el.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
+        });
+      });
+    });
+    (function () {
+      var shown = false;
+      function check() {
+        if (shown) return;
+        var failed = window.__yuklemeHatalari || [];
+        if (!failed.length) return;
+        shown = true;
+        console.error("Yüklenemeyen modüller:", failed);
+        try {
+          var banner = document.createElement("div");
+          banner.setAttribute("role", "alert");
+          banner.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;padding:10px 14px;background:#7a1a1a;color:#fff;border-radius:10px;font:13px/1.4 system-ui,-apple-system,sans-serif;z-index:99999;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)";
+          banner.textContent = "Bazı modüller yüklenemedi: " + failed.join(", ") + ". Sayfayı yenileyin.";
+          document.body.appendChild(banner);
+        } catch (e) {}
+      }
+      if (document.readyState === "complete") check();
+      else window.addEventListener("load", check, { once: true });
+    })();
+  </script>
+</body>
+</html>

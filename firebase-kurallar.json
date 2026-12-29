@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "hatim": {
+      "$kod": {
+        ".read": "$kod.length >= 6",
+        "$cuz": {
+          ".write": "$kod.length >= 6 && $cuz.matches(/^([1-9]|[12][0-9]|30)$/) && (!data.exists() || !newData.exists())",
+          ".validate": "newData.hasChildren(['ad','bitti'])",
+          "ad": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "bitti": { ".write": "data.parent().exists()", ".validate": "newData.isBoolean()" },
+          "$diger": { ".validate": false }
+        }
+      }
+    }
+  }
+}

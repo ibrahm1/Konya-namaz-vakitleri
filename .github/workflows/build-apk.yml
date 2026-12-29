@@ -36,20 +36,22 @@ jobs:
             app.js \
             ekstra.js \
             gorunum.js \
+            hadis.js \
             hatim.js \
             menu.js \
             ozel.js \
             semazen.js \
-            soz.js \
             takip.js \
             takvim.js \
             yay.js \
             yeni.js \
             duyurular.json \
-            sozler.json \
             firebase-kurallar.json \
-            BENIOKU.md \
             app_src/www/
+
+          # Hadis klasörü / yedek json varsa kopyala (yoksa build bozulmasın)
+          if [ -d hadisler ]; then cp -r hadisler app_src/www/; fi
+          if [ -f riyazussalihin_hadisler.json ]; then cp riyazussalihin_hadisler.json app_src/www/; fi
 
           cat << 'EOF' > app_src/package.json
           {

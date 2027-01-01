@@ -296,6 +296,10 @@ window._edepstate = (function () {
     let lastAutoThemeHour = -1;
     let splashDismissed = false, fetchController = null, fetchGen = 0, lastSyncSuccessMs = 0, lastStatusMode = "cached", storageWarningActive = false;
 
+    // Yerel vakitler önbelleği
+    let LOCAL_VAKITLER = null;
+    let localVakitlerPromise = null;
+
     // ---------- Yardımcılar ----------
     function lockPortraitOrientation() {
       try {
@@ -697,7 +701,7 @@ window._edepstate = (function () {
     }
 
     function formatTurkishDate(apiDate, targetDate = new Date()) { const nowTr = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" }).format(targetDate); const hMonth = HIJRI_MONTHS_TR[apiDate?.hijri?.month?.en] || apiDate?.hijri?.month?.en || "", hDay = apiDate?.hijri?.day || ""; return `${nowTr}${hDay && hMonth ? ` · ${hDay} ${hMonth}` : ""}${targetDate.getDay() === 5 ? " · Cumâ" : ""}`; }
-    function updateStatusLabel(mode = lastStatusMode) { lastStatusMode = mode; if (storageWarningActive) return; const cityLabel = getCityLabel(), todayIso = getLocalIsoDate(); if (mode === "loading") { statusEl.textContent = `${cityLabel} · Güncelleniyor`; return; } if (mode === "live") { statusEl.textContent = `${cityLabel} · Aladhan · +10dk`; return; } statusEl.textContent = `${cityLabel} · Yedek${currentData.lastSyncDate && currentData.lastSyncDate !== todayIso ? " · ±1g" : ""}`; }
+    function updateStatusLabel(mode = lastStatusMode) { lastStatusMode = mode; if (storageWarningActive) return; const cityLabel = getCityLabel(), todayIso = getLocalIsoDate(); if (mode === "loading") { statusEl.textContent = `${cityLabel} · Güncelleniyor`; return; } if (mode === "live") { statusEl.textContent = `${cityLabel} · Aladhan · +10dk`; return; } if (mode === "local") { statusEl.textContent = `${cityLabel} · Yerel Veri`; return; } statusEl.textContent = `${cityLabel} · Yedek${currentData.lastSyncDate && currentData.lastSyncDate !== todayIso ? " · ±1g" : ""}`; }
     function renderPageTwoSummary(times) { pageTwoCityEl.textContent = `${getCityLabel()} · Tesbihat ve Ders`; const fastMin = Math.max(0, parseMinutes(times.Akşam) - parseMinutes(times.İmsak)); ramadanInfoEl.textContent = `İmsak–Akşam: ${Math.floor(fastMin / 60)} sa ${fastMin % 60} dk`; }
 
     function getTimelineColorByRemaining(diffSec) {
@@ -763,21 +767,74 @@ window._edepstate = (function () {
       if (syncMeta) renderPageTwoSummary(times);
     }
 
+    async function loadLocalVakitler() {
+      if (LOCAL_VAKITLER) return LOCAL_VAKITLER;
+      if (localVakitlerPromise) return localVakitlerPromise;
+      localVakitlerPromise = fetch("./vakitler.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => { LOCAL_VAKITLER = data; return data; })
+        .catch(() => null);
+      return localVakitlerPromise;
+    }
+
+    function getLocalDayData(cityKey, isoDate) {
+      if (!LOCAL_VAKITLER || !LOCAL_VAKITLER.cities) return null;
+      const city = LOCAL_VAKITLER.cities[cityKey];
+      if (!city) return null;
+      return city[isoDate] || null;
+    }
+
     async function fetchTimingsForDate(cityKey, dateObj, signal) { const res = await fetch(`https://api.aladhan.com/v1/timingsByCity/${formatAladhanDate(dateObj)}?city=${encodeURIComponent(cityKey)}&country=Turkey&method=${ALADHAN_METHOD}`, { signal }); if (!res.ok) throw new Error("HTTP"); return res.json(); }
+
     async function fetchTimes() {
-      const cityKey = settings.city, gen = ++fetchGen; if (fetchController) fetchController.abort();
-      const controller = new AbortController(); fetchController = controller; const timeoutId = setTimeout(() => controller.abort(), 8000); updateStatusLabel("loading");
+      const cityKey = settings.city, gen = ++fetchGen;
+      if (fetchController) fetchController.abort();
+      const controller = new AbortController(); fetchController = controller;
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+      // 1) Önce yerel vakitler.json dosyasını dene (offline + kotasız)
+      try { await loadLocalVakitler(); } catch (_) {}
+      if (controller.signal.aborted || gen !== fetchGen) { clearTimeout(timeoutId); if (fetchController === controller) fetchController = null; return; }
+
+      const todayIso = getLocalIsoDate();
+      const todayLocal = getLocalDayData(cityKey, todayIso);
+      if (todayLocal) {
+        clearTimeout(timeoutId);
+        if (fetchController === controller) fetchController = null;
+        const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
+        const tomorrowLocal = getLocalDayData(cityKey, getLocalIsoDate(tmr));
+        const cityData = normalizeCityData({
+          date: formatTurkishDate({ hijri: todayLocal.hijri }, new Date()),
+          times: todayLocal.times,
+          tomorrow: tomorrowLocal?.times || FALLBACK_TODAY.tomorrow,
+          updatedAt: "Yerel",
+          lastSyncDate: todayIso
+        });
+        saveCityCache(cityKey, cityData);
+        if (settings.city === cityKey && gen === fetchGen) {
+          currentData = cityData;
+          window._edepstate.set("currentData", currentData);
+          lastSyncSuccessMs = Date.now();
+          updateStatusLabel("local");
+          lastCountdownSignature = "";
+          renderTimes(true);
+        }
+        return;
+      }
+
+      // 2) Yerel veri yoksa Aladhan API'den çek
+      updateStatusLabel("loading");
       try {
         const now = new Date(), tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
         const json = await fetchTimingsForDate(cityKey, now, controller.signal); if (controller.signal.aborted || gen !== fetchGen) return;
         const t = json.data.timings, d = json.data.date; let tmr = cacheMap[cityKey]?.tomorrow || FALLBACK_TODAY.tomorrow;
         try {
           const tj = await fetchTimingsForDate(cityKey, tomorrowDate, controller.signal);
-          const rawTmrImsak = sanitizeClock(tj.data.timings.Imsak, tmr.İmsak);
+          const rawTmrImsak = sanitizeClock(tj.data.timings.Imsak || tj.data.timings.Fajr, tmr.İmsak);
           tmr = { İmsak: addMinutesToClock(rawTmrImsak, IMSAK_API_CORRECTION_MIN), Güneş: sanitizeClock(tj.data.timings.Sunrise, tmr.Güneş) };
         } catch (_) {}
         if (controller.signal.aborted || gen !== fetchGen) return;
-        const correctedImsak = addMinutesToClock(t.Imsak, IMSAK_API_CORRECTION_MIN);
+        const correctedImsak = addMinutesToClock(t.Imsak || t.Fajr, IMSAK_API_CORRECTION_MIN);
         const cityData = normalizeCityData({ date: formatTurkishDate(d, now), times: { İmsak: correctedImsak, Güneş: t.Sunrise, Öğle: t.Dhuhr, İkindi: t.Asr, Akşam: t.Maghrib, Yatsı: t.Isha }, tomorrow: tmr, updatedAt: new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(now), lastSyncDate: getLocalIsoDate(now) });
         saveCityCache(cityKey, cityData);
         if (settings.city === cityKey && gen === fetchGen) {
@@ -790,7 +847,8 @@ window._edepstate = (function () {
         if (settings.city === cityKey && gen === fetchGen) { updateStatusLabel("cached"); lastCountdownSignature = ""; renderTimes(true); }
       } finally { clearTimeout(timeoutId); if (fetchController === controller) fetchController = null; }
     }
-    function maybeAutoSync(force = false) { if (!navigator.onLine) return; const nowMs = Date.now(), todayIso = getLocalIsoDate(new Date(nowMs)); if (force || (currentData.lastSyncDate && currentData.lastSyncDate !== todayIso) || (nowMs - lastSyncSuccessMs >= AUTO_SYNC_INTERVAL_MS) || lastSyncSuccessMs === 0) { fetchTimes(); } }
+
+    function maybeAutoSync(force = false) { const nowMs = Date.now(), todayIso = getLocalIsoDate(new Date(nowMs)); if (force || (currentData.lastSyncDate && currentData.lastSyncDate !== todayIso) || (nowMs - lastSyncSuccessMs >= AUTO_SYNC_INTERVAL_MS) || lastSyncSuccessMs === 0) { fetchTimes(); } }
 
     function compressImageToDataUrl(file, maxEdge = 1080, quality = 0.78) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onerror = () => reject(new Error("read")); reader.onload = () => { const img = new Image(); img.onerror = () => reject(new Error("img")); img.onload = () => { const scale = Math.min(1, maxEdge / Math.max(img.width || 1, img.height || 1)); const canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale)); const ctx = canvas.getContext("2d"); if (!ctx) return reject(new Error("ctx")); ctx.drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL("image/jpeg", quality)); }; img.src = String(reader.result); }; reader.readAsDataURL(file); }); }
 
@@ -810,6 +868,18 @@ window._edepstate = (function () {
     }
 
     function setupPwaSupport() {
+      // Capacitor APK (native) içinde Service Worker sorun çıkarıyor — devre dışı bırak
+      const isNative = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+      if (isNative) {
+        try {
+          if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.getRegistrations()
+              .then((regs) => regs.forEach((r) => r.unregister()))
+              .catch(() => {});
+          }
+        } catch (_) {}
+        return;
+      }
       if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
         return;
       }

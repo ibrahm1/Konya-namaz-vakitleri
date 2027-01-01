@@ -1,6 +1,6 @@
 // Sürümü artırınca bu uygulamanın eski önbelleği silinir.
-const CACHE_NAME = "konya-vakitler-v14";
-const CORE = ["./", "./index.html", "./manifest.json", "./style.css", "./app.js", "./takip.js", "./gorunum.js", "./hatim.js", "./takvim.js", "./ekstra.js", "./soz.js", "./yay.js", "./menu.js", "./semazen.js", "./ozel.js", "./yeni.js", "./sozler.json", "./duyurular.json", "./icons/icon-192.png", "./icons/icon-512.png"];
+const CACHE_NAME = "konya-vakitler-v15";
+const CORE = ["./", "./index.html", "./manifest.json", "./style.css", "./app.js", "./diyanet.js", "./takip.js", "./gorunum.js", "./hatim.js", "./takvim.js", "./ekstra.js", "./soz.js", "./yay.js", "./menu.js", "./semazen.js", "./ozel.js", "./yeni.js", "./sozler.json", "./duyurular.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;
-  
+
   // Vakitler: önce ağ, olmazsa önbellek
   if (url.hostname === "api.aladhan.com") {
     const network = fetch(request);
@@ -40,7 +40,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(network.catch(() => caches.match(request)));
     return;
   }
-  
+
   // Sayfa: önce ağ, 2,5 saniyede gelmezse önbellek
   if (request.mode === "navigate" && sameOrigin) {
     const network = fetch(request, { cache: "no-cache" });
@@ -54,7 +54,7 @@ self.addEventListener("fetch", (event) => {
     })());
     return;
   }
-  
+
   // Kod ve sözler: önce ağ, 2,5 saniyede gelmezse önbellek
   if (sameOrigin && /\.(js|css|json)$/.test(url.pathname)) {
     const network = fetch(request, { cache: "no-cache" });
@@ -65,7 +65,7 @@ self.addEventListener("fetch", (event) => {
     ])));
     return;
   }
-  
+
   // İkonlar, yazı tipleri ve diğer dosyalar: önbellekten ver, arkada güncelle
   const isFont = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (!sameOrigin && !isFont) return;

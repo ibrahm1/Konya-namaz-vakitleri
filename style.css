@@ -56,3 +56,8 @@ body[data-theme="light"] .page-four .gear-btn { background: #12433a; }
 body[data-theme="light"] .hadis-grade-sahih { background: rgba(15, 118, 110, 0.14); color: #0f766e; border-color: rgba(15, 118, 110, 0.35); }
 body[data-theme="light"] .hadis-grade-hasan { background: rgba(138, 90, 20, 0.14); color: #8a5a14; border-color: rgba(138, 90, 20, 0.35); }
 body[data-theme="light"] .hadis-grade-daif  { background: rgba(180, 35, 24, 0.14); color: #b42318; border-color: rgba(180, 35, 24, 0.35); }
+body[data-theme="light"] .page-four .gear-btn {
+  background: #12433a;
+  color: #e9fbf7;
+}
+

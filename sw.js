@@ -1,6 +1,28 @@
 // Sürümü artırınca bu uygulamanın eski önbelleği silinir.
-const CACHE_NAME = "konya-vakitler-v15";
-const CORE = ["./", "./index.html", "./manifest.json", "./style.css", "./app.js", "./diyanet.js", "./takip.js", "./gorunum.js", "./hatim.js", "./takvim.js", "./ekstra.js", "./soz.js", "./yay.js", "./menu.js", "./semazen.js", "./ozel.js", "./yeni.js", "./sozler.json", "./duyurular.json", "./icons/icon-192.png", "./icons/icon-512.png"];
+const CACHE_NAME = "konya-vakitler-v16";
+const CORE = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./style.css",
+  "./app.js",
+  "./diyanet.js",
+  "./takip.js",
+  "./gorunum.js",
+  "./hatim.js",
+  "./takvim.js",
+  "./ekstra.js",
+  "./yay.js",
+  "./yeni.js",
+  "./ozel.js",
+  "./semazen.js",
+  "./menu.js",
+  "./hadis.js",
+  "./riyazussalihin_hadisler.json",
+  "./duyurular.json",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -55,7 +77,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Kod ve sözler: önce ağ, 2,5 saniyede gelmezse önbellek
+  // Kod ve hadis dosyaları: önce ağ, 2,5 saniyede gelmezse önbellek
   if (sameOrigin && /\.(js|css|json)$/.test(url.pathname)) {
     const network = fetch(request, { cache: "no-cache" });
     event.waitUntil(network.then((r) => save(request, r)).catch(() => {}));

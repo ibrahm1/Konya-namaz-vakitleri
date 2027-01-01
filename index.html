@@ -454,77 +454,18 @@
   </div>
 
   <!-- ==================== MODÜLLER ==================== -->
-  <script defer src="./app.js"     onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('app.js')"></script>
-  <script defer src="./diyanet.js" onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('diyanet.js')"></script>
-  <script defer src="./takip.js"   onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('takip.js')"></script>
-  <script defer src="./gorunum.js" onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('gorunum.js')"></script>
-  <script defer src="./hatim.js"   onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('hatim.js')"></script>
-  <script defer src="./takvim.js"  onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('takvim.js')"></script>
-  <script defer src="./ekstra.js"  onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('ekstra.js')"></script>
-  <script defer src="./yay.js"     onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('yay.js')"></script>
-  <script defer src="./yeni.js"    onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('yeni.js')"></script>
-  <script defer src="./ozel.js"    onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('ozel.js')"></script>
-  <script defer src="./semazen.js" onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('semazen.js')"></script>
-  <script defer src="./menu.js"    onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('menu.js')"></script>
-  <script defer src="./hadis.js"   onerror="(window.__yuklemeHatalari=window.__yuklemeHatalari||[]).push('hadis.js')"></script>
-
-  <!-- ESC + backdrop kapatma + klavye + hata gösterimi -->
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      var MODALS = [
-        { modal: "settingsModal", close: "closeSettingsBtn" }
-      ];
-      function isVisible(el) {
-        if (!el) return false;
-        var r = el.getBoundingClientRect();
-        if (r.width === 0 && r.height === 0) return false;
-        var cs = window.getComputedStyle(el);
-        return cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0;
-      }
-      MODALS.forEach(function (p) {
-        var m = document.getElementById(p.modal);
-        if (!m) return;
-        m.addEventListener("click", function (e) {
-          if (e.target === m) {
-            var btn = document.getElementById(p.close);
-            if (btn) btn.click();
-          }
-        });
-      });
-      document.addEventListener("keydown", function (e) {
-        if (e.key !== "Escape" && e.key !== "Esc") return;
-        MODALS.forEach(function (p) {
-          var m = document.getElementById(p.modal);
-          if (!isVisible(m)) return;
-          var btn = document.getElementById(p.close);
-          if (btn) btn.click();
-        });
-      });
-      document.querySelectorAll("[data-keyboard-click]").forEach(function (el) {
-        el.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
-        });
-      });
-    });
-    (function () {
-      var shown = false;
-      function check() {
-        if (shown) return;
-        var failed = window.__yuklemeHatalari || [];
-        if (!failed.length) return;
-        shown = true;
-        console.error("Yüklenemeyen modüller:", failed);
-        try {
-          var banner = document.createElement("div");
-          banner.setAttribute("role", "alert");
-          banner.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;padding:10px 14px;background:#7a1a1a;color:#fff;border-radius:10px;font:13px/1.4 system-ui,-apple-system,sans-serif;z-index:99999;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)";
-          banner.textContent = "Bazı modüller yüklenemedi: " + failed.join(", ") + ". Sayfayı yenileyin.";
-          document.body.appendChild(banner);
-        } catch (e) {}
-      }
-      if (document.readyState === "complete") check();
-      else window.addEventListener("load", check, { once: true });
-    })();
-  </script>
+  <script defer src="./app.js"></script>
+  <script defer src="./diyanet.js"></script>
+  <script defer src="./takip.js"></script>
+  <script defer src="./gorunum.js"></script>
+  <script defer src="./hatim.js"></script>
+  <script defer src="./takvim.js"></script>
+  <script defer src="./ekstra.js"></script>
+  <script defer src="./yay.js"></script>
+  <script defer src="./yeni.js"></script>
+  <script defer src="./ozel.js"></script>
+  <script defer src="./semazen.js"></script>
+  <script defer src="./menu.js"></script>
+  <script defer src="./hadis.js"></script>
 </body>
 </html>

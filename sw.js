@@ -1,5 +1,5 @@
 // Sürümü artırınca bu uygulamanın eski önbelleği silinir.
-const CACHE_NAME = "konya-vakitler-v16";
+const CACHE_NAME = "konya-vakitler-v18";
 const CORE = [
   "./",
   "./index.html",

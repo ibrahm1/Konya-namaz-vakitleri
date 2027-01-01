@@ -286,35 +286,6 @@
     listEl.scrollTop = 0;
   }
 
-  // --- Hadis yazısı üzerinde yatay kaydırma ile sayfa geçişi ---
-  if (listEl) {
-    let hStartX = 0, hStartY = 0, hTracking = false;
-    listEl.addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1) return;
-      hStartX = e.touches[0].clientX;
-      hStartY = e.touches[0].clientY;
-      hTracking = true;
-    }, { passive: true });
-
-    listEl.addEventListener("touchend", (e) => {
-      if (!hTracking) return;
-      hTracking = false;
-      const t = e.changedTouches && e.changedTouches[0];
-      if (!t) return;
-      const dx = t.clientX - hStartX;
-      const dy = t.clientY - hStartY;
-      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.45) {
-        if (dx > 0) {
-          if (typeof window.edepGoPage === "function") window.edepGoPage(3);
-          else {
-            const pager = document.getElementById("pager");
-            if (pager) pager.scrollTo({ left: 2 * pager.clientWidth, behavior: "smooth" });
-          }
-        }
-      }
-    }, { passive: true });
-  }
-
   // --- Olaylar ---
   booksEl.addEventListener("click", (e) => {
     const btn = e.target.closest(".hadis-book-chip");

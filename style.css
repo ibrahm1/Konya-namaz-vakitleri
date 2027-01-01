@@ -969,9 +969,10 @@ body[data-theme="light"] .page-four .gear-btn {
   flex-direction: column;
   gap: 8px;
   padding-right: 4px;
-  overscroll-behavior: contain;
+  overflow-x: hidden;
+  overscroll-behavior: auto contain; /* yatay kaydırma sayfaya geçsin */
   -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
 }
 
 .hadis-item {

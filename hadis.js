@@ -9,6 +9,7 @@
   const booksEl = document.getElementById("hadisBooks");
   if (!booksEl) return;
 
+  const pageFourEl  = document.getElementById("pageFour");
   const kitabSelect = document.getElementById("hadisKitabSelect");
   const searchEl    = document.getElementById("hadisSearch");
   const statusEl    = document.getElementById("hadisStatus");
@@ -17,6 +18,52 @@
   const randomBtn   = document.getElementById("hadisRandomBtn");
   const summaryEl   = document.getElementById("pageFourSummary");
   const headerEl    = document.getElementById("pageFourHeader");
+
+  // --- Yazı boyutu butonu (Normal / Büyük / Çok Büyük) ---
+  const FONT_KEY = "hadis_font_scale_v1";
+  const FONT_LEVELS = [
+    { key: "normal", label: "A",   title: "Yazı boyutu: Normal" },
+    { key: "large",  label: "A+",  title: "Yazı boyutu: Büyük" },
+    { key: "xlarge", label: "A++", title: "Yazı boyutu: Çok Büyük" }
+  ];
+
+  function ensureFontButton() {
+    let btn = document.getElementById("hadisFontBtn");
+    if (!btn && arabicBtn && arabicBtn.parentElement) {
+      btn = document.createElement("button");
+      btn.id = "hadisFontBtn";
+      btn.type = "button";
+      btn.className = arabicBtn.className || "hadis-arabic-btn";
+      btn.setAttribute("aria-label", "Hadis yazı boyutu");
+      arabicBtn.parentElement.insertBefore(btn, arabicBtn);
+    }
+    return btn;
+  }
+  const fontBtn = ensureFontButton();
+
+  function applyFontScale(key) {
+    const idx = Math.max(0, FONT_LEVELS.findIndex((l) => l.key === key));
+    const lvl = FONT_LEVELS[idx];
+    if (pageFourEl) pageFourEl.setAttribute("data-hadis-font", lvl.key);
+    if (fontBtn) {
+      fontBtn.textContent = lvl.label;
+      fontBtn.title = lvl.title;
+      fontBtn.dataset.fontScale = lvl.key;
+    }
+    try { localStorage.setItem(FONT_KEY, lvl.key); } catch (_) {}
+  }
+
+  let savedFont = "normal";
+  try { savedFont = localStorage.getItem(FONT_KEY) || "normal"; } catch (_) {}
+  applyFontScale(savedFont);
+
+  if (fontBtn) {
+    fontBtn.addEventListener("click", () => {
+      const cur = pageFourEl?.getAttribute("data-hadis-font") || "normal";
+      const nextIdx = (FONT_LEVELS.findIndex((l) => l.key === cur) + 1) % FONT_LEVELS.length;
+      applyFontScale(FONT_LEVELS[nextIdx].key);
+    });
+  }
 
   let mode = "none";           // "kulliyat" | "riyaz"
   let index = null;
@@ -125,7 +172,6 @@
     currentKitab = Math.max(1, Math.min(kitabNo, book.totalKitabs || 1));
     booksEl.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.slug === slug));
 
-    // Meta'yı yükle (başlıklar için)
     currentMeta = (mode === "kulliyat") ? await loadMeta(slug) : null;
 
     renderKitabs();
@@ -238,6 +284,35 @@
     }
     listEl.replaceChildren(frag);
     listEl.scrollTop = 0;
+  }
+
+  // --- Hadis yazısı üzerinde yatay kaydırma ile sayfa geçişi ---
+  if (listEl) {
+    let hStartX = 0, hStartY = 0, hTracking = false;
+    listEl.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      hStartX = e.touches[0].clientX;
+      hStartY = e.touches[0].clientY;
+      hTracking = true;
+    }, { passive: true });
+
+    listEl.addEventListener("touchend", (e) => {
+      if (!hTracking) return;
+      hTracking = false;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - hStartX;
+      const dy = t.clientY - hStartY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+        if (dx > 0) {
+          if (typeof window.edepGoPage === "function") window.edepGoPage(3);
+          else {
+            const pager = document.getElementById("pager");
+            if (pager) pager.scrollTo({ left: 2 * pager.clientWidth, behavior: "smooth" });
+          }
+        }
+      }
+    }, { passive: true });
   }
 
   // --- Olaylar ---

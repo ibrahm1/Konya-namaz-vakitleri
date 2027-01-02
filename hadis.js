@@ -1,7 +1,7 @@
 // Hadis Külliyatı — 4. sayfa
 // Öncelik 1: ./hadisler/ (yerel / paketlenmiş klasör)
-// Öncelik 2: IndexedDB (GitHub Release hadisler.zip'ten tek seferde açılmış)
-// Fallback: ./riyazussalihin_hadisler.json
+// Öncelik 2: IndexedDB (kullanıcının indirip açtığı hadisler.zip)
+// Fallback: ./riyazussalihin_hadisler.json + isteğe bağlı indirme butonu
 (() => {
   const INDEX_URL    = "./hadisler/hadisler_index.json";
   const BASE_URL     = "./hadisler/";
@@ -161,7 +161,6 @@
     const decoder = new TextDecoder("utf-8");
     const entries = [];
 
-    // End of central directory (EOCD) ara
     let eocdOffset = -1;
     for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
       if (view.getUint32(i, true) === 0x06054b50) {
@@ -188,7 +187,6 @@
       if (rawName.startsWith("hadisler/")) rawName = rawName.slice("hadisler/".length);
 
       cdOffset += 46 + nameLen + extraLen + commentLen;
-
       if (!rawName || rawName.endsWith("/") || !rawName.endsWith(".json")) continue;
 
       const lhNameLen = view.getUint16(localHeaderOffset + 26, true);
@@ -220,11 +218,43 @@
       const entries = await extractZipEntries(buf);
       if (!entries.length) throw new Error("ZIP içinde JSON bulunamadı");
       await idbPutBatch(entries, ZIP_VERSION);
+      kitabCache.clear();
+      metaCache.clear();
       return true;
     })().finally(() => {
       zipInstallPromise = null;
     });
     return zipInstallPromise;
+  }
+
+  function renderDownloadPrompt(errorMsg = "") {
+    if (!listEl) return;
+    const errHtml = errorMsg
+      ? `<div style="margin-bottom:10px;font-size:12px;opacity:.8">Hata: ${errorMsg}</div>`
+      : "";
+    listEl.innerHTML = `
+      <div class="hadis-empty" style="padding:20px 12px;text-align:center">
+        <div style="margin-bottom:8px">8 kitaplık hadis külliyatı cihazda kurulu değil.</div>
+        ${errHtml}
+        <button id="hadisDownloadBtn" type="button" class="chip active" style="cursor:pointer;padding:10px 16px">
+          Hadis Paketini İndir (17,6 MB)
+        </button>
+      </div>
+    `;
+    const btn = document.getElementById("hadisDownloadBtn");
+    if (!btn) return;
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      btn.textContent = "İndiriliyor…";
+      try {
+        await installZipFromRelease();
+        await init(true);
+      } catch (e) {
+        const msg = e?.message || String(e);
+        statusEl.textContent = "İndirme hatası: " + msg;
+        renderDownloadPrompt(msg);
+      }
+    }, { once: true });
   }
 
   async function readJsonFromSource(relPath) {
@@ -475,7 +505,7 @@
   });
 
   // --- Fallback: Riyâzü's-Sâlihîn ---
-  async function initFallback() {
+  async function initFallback(reason = "") {
     try {
       const r = await fetch(FALLBACK_URL);
       if (!r.ok) throw new Error("HTTP " + r.status);
@@ -492,15 +522,16 @@
       renderBooks();
       if (headerEl) headerEl.textContent = `Hadis · Riyâzü's-Sâlihîn (${parsed.length})`;
       await selectBook("riyaz", 1);
-    } catch (e) {
+    } catch (_) {
       statusEl.textContent = "Hadis kaynağı bulunamadı.";
-      console.error("[hadis fallback]", e);
+      renderDownloadPrompt(reason);
     }
   }
 
   // --- Başlat ---
-  async function init() {
+  async function init(skipFallback = false) {
     statusEl.textContent = "Katalog yükleniyor…";
+    index = null;
 
     // 1) Yerel ./hadisler/ dene
     try {
@@ -522,27 +553,19 @@
           mode = "kulliyat";
           index = JSON.parse(rawIndex);
         }
-      } catch (_) {}
-    }
-
-    // 3) Release ZIP indir ve IndexedDB'ye kur
-    if (!index) {
-      try {
-        await installZipFromRelease();
-        const rawIndex = await idbGet(DB_STORE, "hadisler_index.json");
-        if (rawIndex) {
-          sourceType = "idb";
-          mode = "kulliyat";
-          index = JSON.parse(rawIndex);
-        }
       } catch (e) {
-        console.warn("[hadis] ZIP kurulamadı, fallback deneniyor…", e);
+        console.warn("[hadis] IDB okunamadı:", e);
       }
     }
 
-    // 4) Fallback
+    // 3) Yoksa fallback dene; o da yoksa indirme butonu göster
     if (!index || !Array.isArray(index.books) || !index.books.length) {
-      await initFallback();
+      if (!skipFallback) {
+        await initFallback();
+      } else {
+        statusEl.textContent = "Katalog okunamadı.";
+        renderDownloadPrompt("IndexedDB indeksi bulunamadı");
+      }
       return;
     }
 

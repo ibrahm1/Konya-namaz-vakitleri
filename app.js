@@ -1,3 +1,5 @@
+// SAYFA GEÇİŞ SÜRESİ (milisaniye): sayıyı büyütürsen yavaşlar, küçültürsen hızlanır
+const GECIS_SURESI = 550;
 // Ana kod: vakitler, ayarlar, tesbih, ders, kaza, cüz
 // ============================================================
 // _edepstate — Merkezi Uygulama Deposu (v3)
@@ -519,7 +521,7 @@ function setPage(page, speed = 0) {
   activePage = target;
   // Süre parmağın hızına göre: hızlı atınca hızlı, yavaş bırakınca yumuşak
   const left = Math.abs(offsetNow() - (1 - target) * pagerEl.clientWidth);
-  const ms = Math.round(Math.max(220, Math.min(420, speed ? 3.2 * left / speed : 360)));
+  const ms = Math.round(speed ? Math.max(GECIS_SURESI * 0.8, Math.min(GECIS_SURESI * 1.15, 3.2 * left / speed)) : GECIS_SURESI);
   markScrolling(ms + 40);
   place(target, 0, ms);
   document.querySelectorAll(".dots .dot").forEach((d) => d.classList.toggle("active", Number(d.dataset.page) === target));

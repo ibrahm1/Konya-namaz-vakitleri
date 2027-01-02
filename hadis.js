@@ -1,10 +1,13 @@
 // Hadis Külliyatı — 4. sayfa
-// Öncelik: ./hadisler/ (6 kitap, 34.410 hadis, her kitapta meta.json)
-// Fallback: ./riyazussalihin_hadisler.json (545 hadis)
+// Öncelik 1: ./hadisler/ (yerel / paketlenmiş klasör)
+// Öncelik 2: IndexedDB (GitHub Release hadisler.zip'ten tek seferde açılmış)
+// Fallback: ./riyazussalihin_hadisler.json
 (() => {
-  const INDEX_URL   = "./hadisler/hadisler_index.json";
-  const BASE_URL    = "./hadisler/";
+  const INDEX_URL    = "./hadisler/hadisler_index.json";
+  const BASE_URL     = "./hadisler/";
   const FALLBACK_URL = "./riyazussalihin_hadisler.json";
+  const ZIP_URL      = "https://github.com/ibrahm1/Konya-namaz-vakitleri/releases/download/v1.0.0-hadis/hadisler.zip";
+  const ZIP_VERSION  = "v1.0.0-hadis";
 
   const booksEl = document.getElementById("hadisBooks");
   if (!booksEl) return;
@@ -66,22 +69,20 @@
   }
 
   let mode = "none";           // "kulliyat" | "riyaz"
+  let sourceType = "local";    // "local" | "idb" | "fallback"
   let index = null;
   let currentBook = null;
   let currentKitab = 1;
-  let currentMeta = null;      // aktif kitabın meta.json'u
+  let currentMeta = null;
   let currentHadiths = [];
   let showArabic = false;
   let searchQuery = "";
   let fetchGen = 0;
+  let zipInstallPromise = null;
 
   const kitabCache = new Map();
-  const META_KEY   = "hadis_meta_v1";
+  const metaCache  = new Map();
   const LAST_KEY   = "hadis_last_v1";
-
-  let metaCache = {};
-  try { metaCache = JSON.parse(localStorage.getItem(META_KEY)) || {}; } catch (_) {}
-  function saveMetaCache() { try { localStorage.setItem(META_KEY, JSON.stringify(metaCache)); } catch (_) {} }
 
   let lastSel = null;
   try { lastSel = JSON.parse(localStorage.getItem(LAST_KEY) || "null"); } catch (_) {}
@@ -93,8 +94,152 @@
   const SHORT_NAME = {
     buhari: "Buhârî", muslim: "Müslim", nesai: "Nesâî",
     ebudavud: "Ebû Dâvûd", tirmizi: "Tirmizî", ibnmace: "İbn Mâce",
+    malik: "Muvatta", riyazussalihin: "Riyâzü's-Sâlihîn",
     riyaz: "Riyâzü's-Sâlihîn"
   };
+
+  // --- IndexedDB yardımcıları ---
+  const DB_NAME = "hadis_kulliyat_db";
+  const DB_STORE = "files";
+  const META_STORE = "meta";
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) return reject(new Error("IndexedDB yok"));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+        if (!db.objectStoreNames.contains(META_STORE)) db.createObjectStore(META_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("IndexedDB açılamadı"));
+    });
+  }
+
+  async function idbGet(storeName, key) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readonly");
+      const req = tx.objectStore(storeName).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbPutBatch(entries, version) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction([DB_STORE, META_STORE], "readwrite");
+      const filesStore = tx.objectStore(DB_STORE);
+      filesStore.clear();
+      for (const [path, text] of entries) {
+        filesStore.put(text, path);
+      }
+      tx.objectStore(META_STORE).put(version, "version");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  // --- Standart ZIP okuyucu (Store ve Deflate destekli) ---
+  async function inflateRawDeflate(bytes) {
+    if ("DecompressionStream" in window) {
+      const ds = new DecompressionStream("deflate-raw");
+      const writer = ds.writable.getWriter();
+      writer.write(bytes);
+      writer.close();
+      const buf = await new Response(ds.readable).arrayBuffer();
+      return new Uint8Array(buf);
+    }
+    throw new Error("Bu WebView deflate-raw desteklemiyor");
+  }
+
+  async function extractZipEntries(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const bytes = new Uint8Array(arrayBuffer);
+    const decoder = new TextDecoder("utf-8");
+    const entries = [];
+
+    // End of central directory (EOCD) ara
+    let eocdOffset = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset < 0) throw new Error("Geçersiz ZIP arşivi");
+
+    const totalEntries = view.getUint16(eocdOffset + 10, true);
+    let cdOffset = view.getUint32(eocdOffset + 16, true);
+
+    for (let i = 0; i < totalEntries; i++) {
+      if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
+      const method = view.getUint16(cdOffset + 10, true);
+      const compSize = view.getUint32(cdOffset + 20, true);
+      const nameLen = view.getUint16(cdOffset + 28, true);
+      const extraLen = view.getUint16(cdOffset + 30, true);
+      const commentLen = view.getUint16(cdOffset + 32, true);
+      const localHeaderOffset = view.getUint32(cdOffset + 42, true);
+
+      let rawName = decoder.decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+      rawName = rawName.replace(/^\/+/, "");
+      if (rawName.startsWith("hadisler/")) rawName = rawName.slice("hadisler/".length);
+
+      cdOffset += 46 + nameLen + extraLen + commentLen;
+
+      if (!rawName || rawName.endsWith("/") || !rawName.endsWith(".json")) continue;
+
+      const lhNameLen = view.getUint16(localHeaderOffset + 26, true);
+      const lhExtraLen = view.getUint16(localHeaderOffset + 28, true);
+      const dataStart = localHeaderOffset + 30 + lhNameLen + lhExtraLen;
+      const compBytes = bytes.subarray(dataStart, dataStart + compSize);
+
+      let outBytes;
+      if (method === 0) {
+        outBytes = compBytes;
+      } else if (method === 8) {
+        outBytes = await inflateRawDeflate(compBytes);
+      } else {
+        continue;
+      }
+      entries.push([rawName, decoder.decode(outBytes)]);
+    }
+    return entries;
+  }
+
+  async function installZipFromRelease() {
+    if (zipInstallPromise) return zipInstallPromise;
+    zipInstallPromise = (async () => {
+      statusEl.textContent = "Hadis paketi indiriliyor (17,6 MB)…";
+      const res = await fetch(ZIP_URL);
+      if (!res.ok) throw new Error("ZIP HTTP " + res.status);
+      const buf = await res.arrayBuffer();
+      statusEl.textContent = "Hadis paketi açılıyor ve kaydediliyor…";
+      const entries = await extractZipEntries(buf);
+      if (!entries.length) throw new Error("ZIP içinde JSON bulunamadı");
+      await idbPutBatch(entries, ZIP_VERSION);
+      return true;
+    })().finally(() => {
+      zipInstallPromise = null;
+    });
+    return zipInstallPromise;
+  }
+
+  async function readJsonFromSource(relPath) {
+    if (sourceType === "local") {
+      const r = await fetch(`${BASE_URL}${relPath}`);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }
+    if (sourceType === "idb") {
+      const raw = await idbGet(DB_STORE, relPath);
+      if (!raw) throw new Error("IDB kaydı yok: " + relPath);
+      return JSON.parse(raw);
+    }
+    throw new Error("Kaynak aktif değil");
+  }
 
   // --- Riyâzü's-Sâlihîn fallback parse ---
   function parseRiyaz(hadis, idx) {
@@ -123,15 +268,12 @@
     };
   }
 
-  // --- meta.json yükle (bir kere, cache'li) ---
+  // --- meta.json yükle ---
   async function loadMeta(slug) {
-    if (metaCache[slug]) return metaCache[slug];
+    if (metaCache.has(slug)) return metaCache.get(slug);
     try {
-      const r = await fetch(`${BASE_URL}${slug}/meta.json`);
-      if (!r.ok) throw new Error("meta HTTP " + r.status);
-      const data = await r.json();
-      metaCache[slug] = data;
-      saveMetaCache();
+      const data = await readJsonFromSource(`${slug}/meta.json`);
+      metaCache.set(slug, data);
       return data;
     } catch (e) {
       console.warn("[hadis] meta yüklenemedi:", slug, e);
@@ -143,18 +285,18 @@
   function renderBooks() {
     booksEl.innerHTML = index.books.map((b) => {
       const short = SHORT_NAME[b.slug] || b.name;
-      return `<button class="chip hadis-book-chip" data-slug="${b.slug}" type="button">${short} <small>${b.hadith_count.toLocaleString("tr-TR")}</small></button>`;
+      return `<button class="chip hadis-book-chip" data-slug="${b.slug}" type="button">${short} <small>${Number(b.hadith_count || 0).toLocaleString("tr-TR")}</small></button>`;
     }).join("");
   }
 
-  // --- Kitab dropdown (meta'dan başlıklar) ---
+  // --- Kitab dropdown ---
   function renderKitabs() {
     if (!currentBook) { kitabSelect.innerHTML = ""; return; }
-    const total = currentBook.totalKitabs || 1;
-    const list  = currentMeta?.kitabs || [];
+    const kitabs = Array.isArray(currentMeta?.kitabs) ? currentMeta.kitabs : [];
+    const total = Math.max(currentBook.totalKitabs || 1, kitabs.length || 1);
     let html = "";
     for (let i = 1; i <= total; i++) {
-      const item  = list.find((k) => Number(k.number) === i);
+      const item  = kitabs.find((k) => Number(k.number) === i);
       const title = item?.title || "";
       const range = item ? ` (${item.first}–${item.last})` : "";
       html += `<option value="${i}">${i}. ${title || "Kitab " + i}${range}</option>`;
@@ -197,12 +339,9 @@
         renderHadiths();
         return;
       }
-      const url = `${BASE_URL}${slug}/kitab_${no}.json`;
       let data = kitabCache.get(cacheKey);
       if (!data) {
-        const r = await fetch(url);
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        data = await r.json();
+        data = await readJsonFromSource(`${slug}/kitab_${no}.json`);
         kitabCache.set(cacheKey, data);
       }
       if (myGen !== fetchGen) return;
@@ -223,7 +362,8 @@
     const filtered = q
       ? currentHadiths.filter((h) =>
           (h.turkish || "").toLocaleLowerCase("tr").includes(q) ||
-          (h.arabic  || "").toLocaleLowerCase("tr").includes(q)
+          (h.arabic  || "").toLocaleLowerCase("tr").includes(q) ||
+          String(h.number || "").includes(q)
         )
       : currentHadiths;
 
@@ -343,6 +483,7 @@
       const parsed = (arr || []).map(parseRiyaz).filter(Boolean);
       if (!parsed.length) throw new Error("boş");
       mode = "riyaz";
+      sourceType = "fallback";
       index = {
         total_hadiths: parsed.length,
         books: [{ slug: "riyaz", name: "Riyâzü's-Sâlihîn", totalKitabs: 1, hadith_count: parsed.length }]
@@ -352,7 +493,7 @@
       if (headerEl) headerEl.textContent = `Hadis · Riyâzü's-Sâlihîn (${parsed.length})`;
       await selectBook("riyaz", 1);
     } catch (e) {
-      statusEl.textContent = "Hadis kaynağı bulunamadı. hadisler/ klasörünü index.html yanına koy.";
+      statusEl.textContent = "Hadis kaynağı bulunamadı.";
       console.error("[hadis fallback]", e);
     }
   }
@@ -360,28 +501,64 @@
   // --- Başlat ---
   async function init() {
     statusEl.textContent = "Katalog yükleniyor…";
+
+    // 1) Yerel ./hadisler/ dene
     try {
       const r = await fetch(INDEX_URL);
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      mode = "kulliyat";
-      index = await r.json();
-      renderBooks();
-      if (headerEl) headerEl.textContent = `Hadis Külliyatı · ${index.total_hadiths.toLocaleString("tr-TR")}`;
-
-      let startSlug = index.books[0].slug;
-      let startKitab = 1;
-      if (lastSel && lastSel.slug) {
-        const found = index.books.find((b) => b.slug === lastSel.slug);
-        if (found) {
-          startSlug = found.slug;
-          startKitab = Math.max(1, Math.min(Number(lastSel.kitab) || 1, found.totalKitabs || 1));
-        }
+      if (r.ok) {
+        sourceType = "local";
+        mode = "kulliyat";
+        index = await r.json();
       }
-      await selectBook(startSlug, startKitab);
-    } catch (e) {
-      console.warn("[hadis] Külliyat yok, fallback deneniyor…", e);
-      await initFallback();
+    } catch (_) {}
+
+    // 2) IndexedDB dene
+    if (!index) {
+      try {
+        const ver = await idbGet(META_STORE, "version");
+        const rawIndex = await idbGet(DB_STORE, "hadisler_index.json");
+        if (ver === ZIP_VERSION && rawIndex) {
+          sourceType = "idb";
+          mode = "kulliyat";
+          index = JSON.parse(rawIndex);
+        }
+      } catch (_) {}
     }
+
+    // 3) Release ZIP indir ve IndexedDB'ye kur
+    if (!index) {
+      try {
+        await installZipFromRelease();
+        const rawIndex = await idbGet(DB_STORE, "hadisler_index.json");
+        if (rawIndex) {
+          sourceType = "idb";
+          mode = "kulliyat";
+          index = JSON.parse(rawIndex);
+        }
+      } catch (e) {
+        console.warn("[hadis] ZIP kurulamadı, fallback deneniyor…", e);
+      }
+    }
+
+    // 4) Fallback
+    if (!index || !Array.isArray(index.books) || !index.books.length) {
+      await initFallback();
+      return;
+    }
+
+    renderBooks();
+    if (headerEl) headerEl.textContent = `Hadis Külliyatı · ${Number(index.total_hadiths || 0).toLocaleString("tr-TR")}`;
+
+    let startSlug = index.books[0].slug;
+    let startKitab = 1;
+    if (lastSel && lastSel.slug) {
+      const found = index.books.find((b) => b.slug === lastSel.slug);
+      if (found) {
+        startSlug = found.slug;
+        startKitab = Math.max(1, Math.min(Number(lastSel.kitab) || 1, found.totalKitabs || 1));
+      }
+    }
+    await selectBook(startSlug, startKitab);
   }
 
   init();

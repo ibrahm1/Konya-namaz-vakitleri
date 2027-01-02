@@ -1,5 +1,5 @@
 // SAYFA GEÇİŞ SÜRESİ (milisaniye): sayıyı büyütürsen yavaşlar, küçültürsen hızlanır
-const GECIS_SURESI = 650;
+const GECIS_SURESI = 750;
 // Ana kod: vakitler, ayarlar, tesbih, ders, kaza, cüz
 // ============================================================
 // _edepstate — Merkezi Uygulama Deposu (v3)

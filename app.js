@@ -140,17 +140,14 @@ window._edepstate = (function () {
     }
     html body .pager > .page-panel {
       scroll-snap-align: start !important;
-      scroll-snap-stop: always !important; /* her kaydırmada en fazla 1 sayfa */
+      scroll-snap-stop: always !important;
     }
-    /* Hadis kartının üstünden kaydırınca da sayfa değişsin */
     html body .hadis-card,
     html body .hadis-card * { touch-action: manipulation !important; }
     html body .hadis-list { overflow-x: hidden !important; overscroll-behavior-x: auto !important; }
     html body .hadis-books { overscroll-behavior-x: contain !important; }
-    /* Sayfalar kaydırma ile değil transform ile geçer */
     #pager { overflow: hidden !important; overflow: clip !important; scroll-snap-type: none !important; touch-action: pan-y pinch-zoom !important; }
     #pager > .page-panel { will-change: transform; }
-    /* Kayarken gölge/iz yapan cam bulanıklığı kartlarda kapalı */
     #pager .card, #pager .header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
     html body[data-look="ebru"] #bgLayer {
@@ -190,7 +187,7 @@ window._edepstate = (function () {
       count = 0;
       lastTs = ts;
     }
-    if (stableRounds >= 3) return; // sürekli ölçme: pil ve akıcılık
+    if (stableRounds >= 3) return;
     requestAnimationFrame(measure);
   }
   requestAnimationFrame(measure);
@@ -198,9 +195,7 @@ window._edepstate = (function () {
 
 // ---------- Sabitler ----------
 const APP_VERSION = "v1.9-pwa";
-const ALADHAN_METHOD = 13;
-const IMSAK_API_CORRECTION_MIN = 10;
-const AUTO_SYNC_INTERVAL_MS = 60 * 60 * 1000;
+const AUTO_SYNC_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
 const LEGACY_CACHE_KEY = "konya_vakitler_cache_v1";
 const CACHE_MAP_KEY = "konya_vakitler_cache_v2";
 const SETTINGS_KEY = "konya_vakitler_settings_v12";
@@ -324,10 +319,6 @@ function safeStorageRemove(key) { try { localStorage.removeItem(key); } catch (_
 
 function getLocalIsoDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-
-function formatAladhanDate(date = new Date()) {
-  return `${String(date.getDate()).padStart(2, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${date.getFullYear()}`;
 }
 
 function sanitizeClock(val, fallback) {
@@ -499,12 +490,12 @@ function syncDots(page) {
   document.querySelectorAll(".dots .dot").forEach((dot) => dot.classList.toggle("active", Number(dot.dataset.page) === activePage));
 }
 let settleId = 0;
-let pendingPage = 0; // noktaya basınca gidilen hedef sayfa
+let pendingPage = 0;
 function updateDotsFromScroll() {
   const w = pagerEl.clientWidth || 1;
   const nextPage = Math.min(4, Math.max(1, Math.round(pagerEl.scrollLeft / w) + 1));
   if (pendingPage) {
-    if (nextPage !== pendingPage) return; // ara sayfalarda noktalar titremesin
+    if (nextPage !== pendingPage) return;
     pendingPage = 0;
   }
   if (nextPage !== activePage) syncDots(nextPage);
@@ -519,13 +510,11 @@ function markScrolling(ms = 120) {
 function setPage(page, speed = 0) {
   const target = [1, 2, 3, 4].includes(page) ? page : 1;
   activePage = target;
-  // Süre parmağın hızına göre: hızlı atınca hızlı, yavaş bırakınca yumuşak
   const left = Math.abs(offsetNow() - (1 - target) * pagerEl.clientWidth);
   const ms = Math.round(speed ? Math.max(GECIS_SURESI * 0.8, Math.min(GECIS_SURESI * 1.15, 3.2 * left / speed)) : GECIS_SURESI);
   markScrolling(ms + 40);
   place(target, 0, ms);
   document.querySelectorAll(".dots .dot").forEach((d) => d.classList.toggle("active", Number(d.dataset.page) === target));
-  // Geri tuşu geçmişi vb. işler animasyon bitince çalışsın
   clearTimeout(settleId);
   settleId = setTimeout(() => syncDots(target), ms + 40);
 }
@@ -571,7 +560,6 @@ function loadSettings() {
 }
 function saveSettings() { safeStorageSet(SETTINGS_KEY, JSON.stringify(settings)); }
 function parseMinutes(hhmm) { const [h, m] = sanitizeClock(hhmm, "00:00").split(":").map(Number); return h * 60 + m; }
-function addMinutesToClock(hhmm, deltaMin) { const total = (((parseMinutes(hhmm) + deltaMin) % 1440) + 1440) % 1440; return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`; }
 function getEffectiveTimes() { const out = {}; ORDER.forEach((n) => { out[n] = sanitizeClock(currentData.times[n], FALLBACK_TODAY.times[n]); }); return out; }
 function getDervisGreeting(nowMin, times) {
   if (nowMin >= parseMinutes(times.İmsak) && nowMin < parseMinutes(times.Öğle)) return "Hayırlı sabahlar Dervişan";
@@ -727,7 +715,7 @@ function updateStatusLabel(mode = lastStatusMode) {
   if (storageWarningActive) return;
   const cityLabel = getCityLabel(), todayIso = getLocalIsoDate();
   if (mode === "loading") { statusEl.textContent = `${cityLabel} · Güncelleniyor`; return; }
-  if (mode === "live") { statusEl.textContent = `${cityLabel} · Aladhan · +10dk`; return; }
+  if (mode === "live") { statusEl.textContent = `${cityLabel} · Diyanet · 1 Yıl`; return; }
   statusEl.textContent = `${cityLabel} · Yedek${currentData.lastSyncDate && currentData.lastSyncDate !== todayIso ? " · ±1g" : ""}`;
 }
 
@@ -798,62 +786,13 @@ function renderTimes(syncMeta = false) {
   if (syncMeta) renderPageTwoSummary(times);
 }
 
-async function fetchTimingsForDate(cityKey, dateObj, signal) {
-  const res = await fetch(`https://api.aladhan.com/v1/timingsByCity/${formatAladhanDate(dateObj)}?city=${encodeURIComponent(cityKey)}&country=Turkey&method=${ALADHAN_METHOD}`, { signal });
-  if (!res.ok) throw new Error("HTTP");
-  return res.json();
-}
-
 async function fetchTimes(force = false) {
   if (typeof window.__diyanetFetchTimes === "function") {
     return window.__diyanetFetchTimes(force);
   }
-  const cityKey = settings.city, gen = ++fetchGen;
-  if (fetchController) fetchController.abort();
-  const controller = new AbortController(); fetchController = controller;
-  const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-  updateStatusLabel("loading");
-  try {
-    const now = new Date(), tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const json = await fetchTimingsForDate(cityKey, now, controller.signal);
-    if (controller.signal.aborted || gen !== fetchGen) return;
-    const t = json.data.timings, d = json.data.date;
-    let tmr = cacheMap[cityKey]?.tomorrow || FALLBACK_TODAY.tomorrow;
-    try {
-      const tj = await fetchTimingsForDate(cityKey, tomorrowDate, controller.signal);
-      const rawTmrImsak = sanitizeClock(tj.data.timings.Imsak || tj.data.timings.Fajr, tmr.İmsak);
-      tmr = { İmsak: addMinutesToClock(rawTmrImsak, IMSAK_API_CORRECTION_MIN), Güneş: sanitizeClock(tj.data.timings.Sunrise, tmr.Güneş) };
-    } catch (_) {}
-    if (controller.signal.aborted || gen !== fetchGen) return;
-    const correctedImsak = addMinutesToClock(t.Imsak || t.Fajr, IMSAK_API_CORRECTION_MIN);
-    const cityData = normalizeCityData({
-      date: formatTurkishDate(d, now),
-      times: { İmsak: correctedImsak, Güneş: t.Sunrise, Öğle: t.Dhuhr, İkindi: t.Asr, Akşam: t.Maghrib, Yatsı: t.Isha },
-      tomorrow: tmr,
-      updatedAt: new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(now),
-      lastSyncDate: getLocalIsoDate(now)
-    });
-    saveCityCache(cityKey, cityData);
-    if (settings.city === cityKey && gen === fetchGen) {
-      currentData = cityData;
-      window._edepstate.set("currentData", currentData);
-      lastSyncSuccessMs = Date.now();
-      updateStatusLabel("live");
-      lastCountdownSignature = "";
-      renderTimes(true);
-    }
-  } catch (err) {
-    if (err?.name === "AbortError" && gen !== fetchGen) return;
-    if (settings.city === cityKey && gen === fetchGen) {
-      updateStatusLabel("cached");
-      lastCountdownSignature = "";
-      renderTimes(true);
-    }
-  } finally {
-    clearTimeout(timeoutId);
-    if (fetchController === controller) fetchController = null;
-  }
+  updateStatusLabel("cached");
+  lastCountdownSignature = "";
+  renderTimes(true);
 }
 
 function maybeAutoSync(force = false) {
@@ -949,11 +888,8 @@ pagerEl.addEventListener("scroll", () => {
   if (!rafId) rafId = requestAnimationFrame(() => { rafId = null; updateDotsFromScroll(); });
 }, { passive: true });
 
-// Parmakla kaydırmayı yalnızca tarayıcının scroll-snap'i yönetir.
-// (Ayrıca JS ile sayfa atlatmak çift geçişe ve titremeye yol açıyordu.)
 ["touchstart", "wheel"].forEach((ev) => pagerEl.addEventListener(ev, () => { pendingPage = 0; }, { passive: true }));
 
-// Piksel değeri: animasyonu telefonun ekran kartı yürütebilsin
 function place(page, dx, ms) {
   const x = (1 - page) * pagerEl.clientWidth + dx;
   for (const p of pagerEl.children) {
@@ -961,7 +897,7 @@ function place(page, dx, ms) {
     p.style.setProperty("transform", `translate3d(${x}px, 0, 0)`, "important");
   }
 }
-function offsetNow() { // animasyonun o anki konumu
+function offsetNow() {
   const t = getComputedStyle(pagerEl.children[0]).transform;
   return t === "none" ? 0 : new DOMMatrixReadOnly(t).m41;
 }
@@ -972,7 +908,6 @@ window.addEventListener("resize", () => {
   place(activePage, 0, 0);
 }, { passive: true });
 
-// Yatay sürükleme (en fazla 1 sayfa)
 {
   let mode = "off", sx = 0, sy = 0, lastX = 0, lastT = 0, vx = 0, base = 0, startPage = 1;
   const ownsX = (el) => {
@@ -995,7 +930,7 @@ window.addEventListener("resize", () => {
       if (mode !== "x") return;
       clearTimeout(settleId);
       startPage = activePage;
-      base = offsetNow() - (1 - startPage) * w; // yarıda yakalanırsa zıplamasın
+      base = offsetNow() - (1 - startPage) * w;
       sx = lastX = x; lastT = e.timeStamp; vx = 0;
     }
     if (e.cancelable) e.preventDefault();
@@ -1003,7 +938,7 @@ window.addEventListener("resize", () => {
     lastX = x; lastT = e.timeStamp;
     markScrolling(200);
     let d = base + x - sx;
-    if ((startPage === 1 && d > 0) || (startPage === 4 && d < 0)) d *= 0.3; // uçlarda esneme
+    if ((startPage === 1 && d > 0) || (startPage === 4 && d < 0)) d *= 0.3;
     place(startPage, Math.max(-w, Math.min(w, d)), 0);
   }, { passive: false });
   const finish = (e) => {

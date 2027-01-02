@@ -188,6 +188,7 @@ window._edepstate = (function () {
       count = 0;
       lastTs = ts;
     }
+    if (stableRounds >= 3) return; // sürekli ölçme: pil ve akıcılık
     requestAnimationFrame(measure);
   }
   requestAnimationFrame(measure);
@@ -513,15 +514,18 @@ function markScrolling(ms = 120) {
   scrollIdleTimer = setTimeout(() => pagerEl.classList.remove("is-scrolling"), ms);
 }
 
-function setPage(page) {
+function setPage(page, speed = 0) {
   const target = [1, 2, 3, 4].includes(page) ? page : 1;
   activePage = target;
-  markScrolling(300);
-  place(target, 0, true);
+  // Süre parmağın hızına göre: hızlı atınca hızlı, yavaş bırakınca yumuşak
+  const left = Math.abs(offsetNow() - (1 - target) * pagerEl.clientWidth);
+  const ms = Math.round(Math.max(220, Math.min(420, speed ? 3.2 * left / speed : 360)));
+  markScrolling(ms + 40);
+  place(target, 0, ms);
   document.querySelectorAll(".dots .dot").forEach((d) => d.classList.toggle("active", Number(d.dataset.page) === target));
   // Geri tuşu geçmişi vb. işler animasyon bitince çalışsın
   clearTimeout(settleId);
-  settleId = setTimeout(() => syncDots(target), 280);
+  settleId = setTimeout(() => syncDots(target), ms + 40);
 }
 window.edepGoPage = setPage;
 
@@ -947,16 +951,28 @@ pagerEl.addEventListener("scroll", () => {
 // (Ayrıca JS ile sayfa atlatmak çift geçişe ve titremeye yol açıyordu.)
 ["touchstart", "wheel"].forEach((ev) => pagerEl.addEventListener(ev, () => { pendingPage = 0; }, { passive: true }));
 
-function place(page, dx, animate) {
+// Piksel değeri: animasyonu telefonun ekran kartı yürütebilsin
+function place(page, dx, ms) {
+  const x = (1 - page) * pagerEl.clientWidth + dx;
   for (const p of pagerEl.children) {
-    p.style.setProperty("transition", animate ? "transform .25s ease-out" : "none", "important");
-    p.style.setProperty("transform", `translate3d(calc(${(1 - page) * 100}% + ${dx}px), 0, 0)`, "important");
+    p.style.setProperty("transition", ms ? `transform ${ms}ms cubic-bezier(.25,.8,.25,1)` : "none", "important");
+    p.style.setProperty("transform", `translate3d(${x}px, 0, 0)`, "important");
   }
 }
+function offsetNow() { // animasyonun o anki konumu
+  const t = getComputedStyle(pagerEl.children[0]).transform;
+  return t === "none" ? 0 : new DOMMatrixReadOnly(t).m41;
+}
+let lastPagerWidth = pagerEl.clientWidth;
+window.addEventListener("resize", () => {
+  if (pagerEl.clientWidth === lastPagerWidth) return;
+  lastPagerWidth = pagerEl.clientWidth;
+  place(activePage, 0, 0);
+}, { passive: true });
 
 // Yatay sürükleme (en fazla 1 sayfa)
 {
-  let mode = "off", sx = 0, sy = 0, lastX = 0, lastT = 0, vx = 0, startPage = 1;
+  let mode = "off", sx = 0, sy = 0, lastX = 0, lastT = 0, vx = 0, base = 0, startPage = 1;
   const ownsX = (el) => {
     for (; el && !el.matches(".page-panel"); el = el.parentElement) {
       if (el.matches("input,select,textarea") || (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true;
@@ -977,21 +993,25 @@ function place(page, dx, animate) {
       if (mode !== "x") return;
       clearTimeout(settleId);
       startPage = activePage;
+      base = offsetNow() - (1 - startPage) * w; // yarıda yakalanırsa zıplamasın
       sx = lastX = x; lastT = e.timeStamp; vx = 0;
     }
     if (e.cancelable) e.preventDefault();
-    if (e.timeStamp > lastT) vx = (x - lastX) / (e.timeStamp - lastT);
+    if (e.timeStamp > lastT) vx = 0.3 * vx + 0.7 * (x - lastX) / (e.timeStamp - lastT);
     lastX = x; lastT = e.timeStamp;
     markScrolling(200);
-    place(startPage, Math.max(startPage < 4 ? -w : 0, Math.min(startPage > 1 ? w : 0, x - sx)), false);
+    let d = base + x - sx;
+    if ((startPage === 1 && d > 0) || (startPage === 4 && d < 0)) d *= 0.3; // uçlarda esneme
+    place(startPage, Math.max(-w, Math.min(w, d)), 0);
   }, { passive: false });
   const finish = (e) => {
     if (mode !== "x") return;
     mode = "off";
+    if (e.timeStamp - lastT > 80) vx = 0;
     const dx = lastX - sx, back = vx * dx < 0 && Math.abs(vx) > 0.2;
     let page = startPage;
     if (e.type === "touchend" && !back && Math.abs(dx) > 20 && (Math.abs(dx) > pagerEl.clientWidth * 0.25 || Math.abs(vx) > 0.3)) page += dx < 0 ? 1 : -1;
-    setPage(Math.min(4, Math.max(1, page)));
+    setPage(Math.min(4, Math.max(1, page)), Math.abs(vx) > 0.3 ? Math.abs(vx) : 0);
   };
   pagerEl.addEventListener("touchend", finish, { passive: true });
   pagerEl.addEventListener("touchcancel", finish, { passive: true });

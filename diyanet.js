@@ -2,9 +2,11 @@
 (function () {
   const API = "https://ezanvakti.imsakiyem.com/api/v2/times";
   const ILCE = { Konya: 9676, Ankara: 9206, Istanbul: 9541, Izmir: 9560, Bursa: 9335, Antalya: 9225 };
+  const SEED_URL = "./vakitler_konya_2027.json"; // İsteğe bağlı 1 yıllık paket (yoksa sessizce atlanır)
   const KEY = "diyanet_v1_";
   const SYNC_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000; // 30 gün
   const bellek = {};
+  let lastErrorText = "";
 
   const gun = (n = 0) => {
     const d = new Date();
@@ -29,9 +31,37 @@
 
   function hasFullYearCoverage(record, todayKey) {
     if (!record || !record.days) return false;
-    // En az bugün, yarın ve ileriye dönük ~300+ gün kayıtlıysa 1 yıllık paket tam kabul et
     if (!record.days[todayKey] || !record.days[gun(1)]) return false;
     return daysCount(record.days) >= 300 || Boolean(record.days[gun(330)]);
+  }
+
+  function normalizeDaysMap(rawDays) {
+    if (!rawDays || typeof rawDays !== "object") return {};
+    const out = {};
+    for (const [k, v] of Object.entries(rawDays)) {
+      if (Array.isArray(v) && v.length >= 6) out[k] = v;
+    }
+    return out;
+  }
+
+  async function trySeedFromLocal(city) {
+    if (city !== "Konya") return null;
+    const globalSeed = window.DIYANET_SEED_DAYS;
+    if (globalSeed && typeof globalSeed === "object") {
+      const days = normalizeDaysMap(globalSeed);
+      if (Object.keys(days).length) return { at: 0, days, seeded: true };
+    }
+    try {
+      const res = await fetch(SEED_URL, { cache: "force-cache" });
+      if (!res.ok) return null;
+      const json = await res.json();
+      const raw = json?.days || json;
+      const days = normalizeDaysMap(raw);
+      if (!Object.keys(days).length) return null;
+      return { at: 0, days, seeded: true };
+    } catch (_) {
+      return null;
+    }
   }
 
   function goster(city) {
@@ -68,10 +98,12 @@
   updateStatusLabel = function (mode = lastStatusMode) {
     lastStatusMode = mode;
     if (storageWarningActive) return;
+    const record = oku(settings.city);
+    const count = daysCount(record?.days);
     const metin = mode === "loading"
       ? "Güncelleniyor"
       : gecerli()
-        ? "Diyanet · 1 Yıl"
+        ? (count >= 300 ? "Diyanet · 1 Yıl" : `Diyanet · ${count} gün`)
         : "İnternet gerekli";
     statusEl.textContent = `${getCityLabel()} · ${metin}`;
   };
@@ -87,7 +119,9 @@
       r.val.textContent = "--:--";
     });
     dateEl.textContent = "Diyanet vakti bekleniyor";
-    nextTitleEl.textContent = "İlk 1 yıllık paket için Yenile'ye dokun";
+    nextTitleEl.textContent = lastErrorText
+      ? `Yenile'ye dokun (${lastErrorText})`
+      : "İlk 1 yıllık paket için Yenile'ye dokun";
     countdownEl.textContent = "--:--:--";
     nextTimeEl.textContent = "Vakit saati: --:--";
     tomorrowEl.textContent = "İmsak --:-- · Güneş --:--";
@@ -102,16 +136,32 @@
     if (fetchController) fetchController.abort();
     fetchController = null;
 
+    let s = oku(city);
+    const todayKey = gun();
+
+    if (!s?.days?.[todayKey]) {
+      const seed = await trySeedFromLocal(city);
+      if (seed) {
+        s = seed;
+        bellek[city] = s;
+        safeStorageSet(KEY + city, JSON.stringify(s));
+      }
+    }
+
     goster(city);
 
-    const todayKey = gun();
-    const s = oku(city);
     const hasToday = Boolean(s?.days?.[todayKey]);
     const ageOk = Boolean(s?.at && (Date.now() - s.at) < SYNC_INTERVAL_MS);
     const yearOk = hasFullYearCoverage(s, todayKey);
 
-    // İnternet yokken bile bugünü kapsayan kayıt varsa bozma
     if (!force && hasToday && ageOk && yearOk) return;
+
+    const districtId = ILCE[city];
+    if (!districtId) {
+      lastErrorText = "İlçe tanımı yok";
+      updateStatusLabel("cached");
+      return;
+    }
 
     updateStatusLabel("loading");
     const c = new AbortController();
@@ -121,7 +171,7 @@
     try {
       const fromDate = force ? gun(-1) : todayKey;
       const toDate = gun(365);
-      const url = `${API}?district=${ILCE[city]}&from=${fromDate}&to=${toDate}`;
+      const url = `${API}?district=${districtId}&from=${fromDate}&to=${toDate}`;
       const res = await fetch(url, { signal: c.signal, cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const json = await res.json();
@@ -146,8 +196,13 @@
 
       const mergedDays = { ...(s?.days || {}), ...days };
       bellek[city] = { at: Date.now(), days: mergedDays };
-      safeStorageSet(KEY + city, JSON.stringify(bellek[city]));
+      const ok = safeStorageSet(KEY + city, JSON.stringify(bellek[city]));
+      if (ok === false) {
+        console.warn("Diyanet: localStorage kotası doldu");
+      }
+      lastErrorText = "";
     } catch (e) {
+      lastErrorText = e?.name === "AbortError" ? "Zaman aşımı" : (e?.message || "Ağ hatası");
       console.warn("Diyanet:", e);
     } finally {
       clearTimeout(t);

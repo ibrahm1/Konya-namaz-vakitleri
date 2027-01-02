@@ -131,14 +131,26 @@ window._edepstate = (function () {
     }
     html body .pager {
       contain: layout style !important;
-      scroll-snap-type: x mandatory;
+      scroll-snap-type: x mandatory !important;
+      touch-action: manipulation !important;
       overflow-x: auto;
       overscroll-behavior-x: contain;
     }
     html body .pager > .page-panel {
-      scroll-snap-align: start;
-      scroll-snap-stop: normal;
+      scroll-snap-align: start !important;
+      scroll-snap-stop: always !important; /* her kaydırmada en fazla 1 sayfa */
     }
+    /* Hadis kartının üstünden kaydırınca da sayfa değişsin */
+    html body .hadis-card,
+    html body .hadis-card * { touch-action: manipulation !important; }
+    html body .hadis-list { overflow-x: hidden !important; overscroll-behavior-x: auto !important; }
+    html body .hadis-books { overscroll-behavior-x: contain !important; }
+    /* Dokunmatikte yatay hareketi yalnızca kendi kodumuz yönetir (tarayıcı snap'i yok) */
+    @media (pointer: coarse) {
+      html body .pager { scroll-snap-type: none !important; scroll-behavior: auto !important; touch-action: pan-y pinch-zoom !important; }
+    }
+    /* Kayarken gölge/iz yapan cam bulanıklığı kartlarda kapalı */
+    #pager .card, #pager .header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
     html body[data-look="ebru"] #bgLayer {
       background: transparent !important;
@@ -484,9 +496,15 @@ function syncDots(page) {
   window._edepstate.set("page", activePage);
   document.querySelectorAll(".dots .dot").forEach((dot) => dot.classList.toggle("active", Number(dot.dataset.page) === activePage));
 }
+let glideId = 0;
+let pendingPage = 0; // noktaya basınca gidilen hedef sayfa
 function updateDotsFromScroll() {
   const w = pagerEl.clientWidth || 1;
   const nextPage = Math.min(4, Math.max(1, Math.round(pagerEl.scrollLeft / w) + 1));
+  if (pendingPage) {
+    if (nextPage !== pendingPage) return; // ara sayfalarda noktalar titremesin
+    pendingPage = 0;
+  }
   if (nextPage !== activePage) syncDots(nextPage);
 }
 
@@ -501,11 +519,8 @@ function setPage(page) {
   syncDots(targetPage);
   markScrolling(240);
   const targetLeft = (targetPage - 1) * (pagerEl.clientWidth || 1);
-  if (typeof pagerEl.scrollTo === "function") {
-    pagerEl.scrollTo({ left: targetLeft, behavior: "smooth" });
-  } else {
-    pagerEl.scrollLeft = targetLeft;
-  }
+  pendingPage = Math.abs(pagerEl.scrollLeft - targetLeft) > 2 ? targetPage : 0;
+  glide(targetLeft);
 }
 
 window.edepGoPage = setPage;
@@ -928,51 +943,75 @@ pagerEl.addEventListener("scroll", () => {
   if (!rafId) rafId = requestAnimationFrame(() => { rafId = null; updateDotsFromScroll(); });
 }, { passive: true });
 
-let swipeStartX = 0, swipeStartY = 0, swipeTracking = false, swipeCommitted = false;
-pagerEl.addEventListener("touchstart", (e) => {
-  if (e.touches.length !== 1) return;
-  if (e.target.closest("input, textarea, select, button, .hadis-books")) {
-    swipeTracking = false;
-    return;
-  }
-  swipeStartX = e.touches[0].clientX;
-  swipeStartY = e.touches[0].clientY;
-  swipeTracking = true;
-  swipeCommitted = false;
-}, { passive: true });
+// Parmakla kaydırmayı yalnızca tarayıcının scroll-snap'i yönetir.
+// (Ayrıca JS ile sayfa atlatmak çift geçişe ve titremeye yol açıyordu.)
+["touchstart", "wheel"].forEach((ev) => pagerEl.addEventListener(ev, () => { pendingPage = 0; }, { passive: true }));
 
-pagerEl.addEventListener("touchmove", (e) => {
-  if (!swipeTracking || e.touches.length !== 1) return;
-  const dx = e.touches[0].clientX - swipeStartX;
-  const dy = e.touches[0].clientY - swipeStartY;
-  if (!swipeCommitted && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-    swipeCommitted = true;
-    markScrolling(240);
-  }
-}, { passive: true });
+// Tek animasyon: parmak bırakılınca da noktaya basınca da
+function glide(to) {
+  cancelAnimationFrame(glideId);
+  const from = pagerEl.scrollLeft, t0 = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, Math.max(0, (now - t0) / 240));
+    pagerEl.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k, 3));
+    if (k < 1) glideId = requestAnimationFrame(step);
+  };
+  glideId = requestAnimationFrame(step);
+}
 
-pagerEl.addEventListener("touchend", (e) => {
-  if (!swipeTracking) return;
-  const touch = e.changedTouches && e.changedTouches[0];
-  if (touch && swipeCommitted) {
-    const dx = touch.clientX - swipeStartX;
-    const dy = touch.clientY - swipeStartY;
-    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-      if (dx < 0 && activePage < 4) setPage(activePage + 1);
-      else if (dx > 0 && activePage > 1) setPage(activePage - 1);
+// Yatay sürükleme (en fazla 1 sayfa)
+{
+  let mode = "off", sx = 0, sy = 0, lastX = 0, lastT = 0, vx = 0, base = 0, startPage = 1;
+  const ownsX = (el) => {
+    for (; el && !el.matches(".page-panel"); el = el.parentElement) {
+      if (el.matches("input,select,textarea") || (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true;
     }
-  }
-  swipeTracking = false;
-  swipeCommitted = false;
-}, { passive: true });
+    return false;
+  };
+  pagerEl.addEventListener("touchstart", (e) => {
+    mode = e.touches.length === 1 && !ownsX(e.target) ? null : "off";
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  pagerEl.addEventListener("touchmove", (e) => {
+    if (mode === "off" || e.touches.length !== 1) return;
+    const x = e.touches[0].clientX, w = pagerEl.clientWidth || 1;
+    if (!mode) {
+      const dx = Math.abs(x - sx), dy = Math.abs(e.touches[0].clientY - sy);
+      if (dx < 8 && dy < 8) return;
+      mode = dx > dy && e.cancelable ? "x" : "off";
+      if (mode !== "x") return;
+      cancelAnimationFrame(glideId);
+      pendingPage = 0;
+      base = pagerEl.scrollLeft;
+      startPage = Math.round(base / w) + 1;
+      sx = lastX = x; lastT = e.timeStamp; vx = 0;
+    }
+    if (e.cancelable) e.preventDefault();
+    if (e.timeStamp > lastT) vx = (x - lastX) / (e.timeStamp - lastT);
+    lastX = x; lastT = e.timeStamp;
+    markScrolling(200);
+    pagerEl.scrollLeft = Math.min(startPage * w, Math.max((startPage - 2) * w, base - (x - sx)));
+  }, { passive: false });
+  const finish = (e) => {
+    if (mode !== "x") return;
+    mode = "off";
+    const dx = lastX - sx, back = vx * dx < 0 && Math.abs(vx) > 0.2;
+    let page = startPage;
+    if (e.type === "touchend" && !back && Math.abs(dx) > 20 && (Math.abs(dx) > pagerEl.clientWidth * 0.25 || Math.abs(vx) > 0.3)) page += dx < 0 ? 1 : -1;
+    setPage(Math.min(4, Math.max(1, page)));
+  };
+  pagerEl.addEventListener("touchend", finish, { passive: true });
+  pagerEl.addEventListener("touchcancel", finish, { passive: true });
+}
 
-pagerEl.addEventListener("touchcancel", () => {
-  swipeTracking = false;
-  swipeCommitted = false;
+// Yalnızca genişlik değişince hizala (adres çubuğu / klavye açılınca oynamasın)
+let lastPagerWidth = pagerEl.clientWidth;
+window.addEventListener("resize", () => {
+  const w = pagerEl.clientWidth;
+  if (w === lastPagerWidth) return;
+  lastPagerWidth = w;
+  pagerEl.scrollTo({ left: (activePage - 1) * w, behavior: "instant" });
 }, { passive: true });
-
-window.addEventListener("resize", () => setPage(activePage), { passive: true });
-window.addEventListener("orientationchange", () => setTimeout(() => setPage(activePage), 120), { passive: true });
 document.querySelectorAll(".dots .dot").forEach((dot) => dot.addEventListener("pointerdown", (e) => { e.preventDefault(); setPage(Number(dot.dataset.page)); }));
 
 function openSettings() { backupStatusEl.textContent = ""; applyTheme(); modalEl.classList.add("open"); }

@@ -145,10 +145,9 @@ window._edepstate = (function () {
     html body .hadis-card * { touch-action: manipulation !important; }
     html body .hadis-list { overflow-x: hidden !important; overscroll-behavior-x: auto !important; }
     html body .hadis-books { overscroll-behavior-x: contain !important; }
-    /* Dokunmatikte yatay hareketi yalnızca kendi kodumuz yönetir (tarayıcı snap'i yok) */
-    @media (pointer: coarse) {
-      html body .pager { scroll-snap-type: none !important; scroll-behavior: auto !important; touch-action: pan-y pinch-zoom !important; }
-    }
+    /* Sayfalar kaydırma ile değil transform ile geçer */
+    #pager { overflow: hidden !important; overflow: clip !important; scroll-snap-type: none !important; touch-action: pan-y pinch-zoom !important; }
+    #pager > .page-panel { will-change: transform; }
     /* Kayarken gölge/iz yapan cam bulanıklığı kartlarda kapalı */
     #pager .card, #pager .header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
@@ -496,7 +495,7 @@ function syncDots(page) {
   window._edepstate.set("page", activePage);
   document.querySelectorAll(".dots .dot").forEach((dot) => dot.classList.toggle("active", Number(dot.dataset.page) === activePage));
 }
-let glideId = 0;
+let settleId = 0;
 let pendingPage = 0; // noktaya basınca gidilen hedef sayfa
 function updateDotsFromScroll() {
   const w = pagerEl.clientWidth || 1;
@@ -515,14 +514,15 @@ function markScrolling(ms = 120) {
 }
 
 function setPage(page) {
-  const targetPage = [1, 2, 3, 4].includes(page) ? page : 1;
-  syncDots(targetPage);
-  markScrolling(240);
-  const targetLeft = (targetPage - 1) * (pagerEl.clientWidth || 1);
-  pendingPage = Math.abs(pagerEl.scrollLeft - targetLeft) > 2 ? targetPage : 0;
-  glide(targetLeft);
+  const target = [1, 2, 3, 4].includes(page) ? page : 1;
+  activePage = target;
+  markScrolling(300);
+  place(target, 0, true);
+  document.querySelectorAll(".dots .dot").forEach((d) => d.classList.toggle("active", Number(d.dataset.page) === target));
+  // Geri tuşu geçmişi vb. işler animasyon bitince çalışsın
+  clearTimeout(settleId);
+  settleId = setTimeout(() => syncDots(target), 280);
 }
-
 window.edepGoPage = setPage;
 
 function ensureRowsMounted() {
@@ -947,21 +947,16 @@ pagerEl.addEventListener("scroll", () => {
 // (Ayrıca JS ile sayfa atlatmak çift geçişe ve titremeye yol açıyordu.)
 ["touchstart", "wheel"].forEach((ev) => pagerEl.addEventListener(ev, () => { pendingPage = 0; }, { passive: true }));
 
-// Tek animasyon: parmak bırakılınca da noktaya basınca da
-function glide(to) {
-  cancelAnimationFrame(glideId);
-  const from = pagerEl.scrollLeft, t0 = performance.now();
-  const step = (now) => {
-    const k = Math.min(1, Math.max(0, (now - t0) / 240));
-    pagerEl.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k, 3));
-    if (k < 1) glideId = requestAnimationFrame(step);
-  };
-  glideId = requestAnimationFrame(step);
+function place(page, dx, animate) {
+  for (const p of pagerEl.children) {
+    p.style.setProperty("transition", animate ? "transform .25s ease-out" : "none", "important");
+    p.style.setProperty("transform", `translate3d(calc(${(1 - page) * 100}% + ${dx}px), 0, 0)`, "important");
+  }
 }
 
 // Yatay sürükleme (en fazla 1 sayfa)
 {
-  let mode = "off", sx = 0, sy = 0, lastX = 0, lastT = 0, vx = 0, base = 0, startPage = 1;
+  let mode = "off", sx = 0, sy = 0, lastX = 0, lastT = 0, vx = 0, startPage = 1;
   const ownsX = (el) => {
     for (; el && !el.matches(".page-panel"); el = el.parentElement) {
       if (el.matches("input,select,textarea") || (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true;
@@ -980,17 +975,15 @@ function glide(to) {
       if (dx < 8 && dy < 8) return;
       mode = dx > dy && e.cancelable ? "x" : "off";
       if (mode !== "x") return;
-      cancelAnimationFrame(glideId);
-      pendingPage = 0;
-      base = pagerEl.scrollLeft;
-      startPage = Math.round(base / w) + 1;
+      clearTimeout(settleId);
+      startPage = activePage;
       sx = lastX = x; lastT = e.timeStamp; vx = 0;
     }
     if (e.cancelable) e.preventDefault();
     if (e.timeStamp > lastT) vx = (x - lastX) / (e.timeStamp - lastT);
     lastX = x; lastT = e.timeStamp;
     markScrolling(200);
-    pagerEl.scrollLeft = Math.min(startPage * w, Math.max((startPage - 2) * w, base - (x - sx)));
+    place(startPage, Math.max(startPage < 4 ? -w : 0, Math.min(startPage > 1 ? w : 0, x - sx)), false);
   }, { passive: false });
   const finish = (e) => {
     if (mode !== "x") return;
@@ -1004,14 +997,6 @@ function glide(to) {
   pagerEl.addEventListener("touchcancel", finish, { passive: true });
 }
 
-// Yalnızca genişlik değişince hizala (adres çubuğu / klavye açılınca oynamasın)
-let lastPagerWidth = pagerEl.clientWidth;
-window.addEventListener("resize", () => {
-  const w = pagerEl.clientWidth;
-  if (w === lastPagerWidth) return;
-  lastPagerWidth = w;
-  pagerEl.scrollTo({ left: (activePage - 1) * w, behavior: "instant" });
-}, { passive: true });
 document.querySelectorAll(".dots .dot").forEach((dot) => dot.addEventListener("pointerdown", (e) => { e.preventDefault(); setPage(Number(dot.dataset.page)); }));
 
 function openSettings() { backupStatusEl.textContent = ""; applyTheme(); modalEl.classList.add("open"); }
